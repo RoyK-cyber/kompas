@@ -1,24 +1,795 @@
-// 1. Eenmalige CSV-koppeling (blijft bewaard bij nieuwe imports)
-const csvProfile = {
-  delimiter: ';',
-  dateCol: 0,
-  descCols: [1, 5],       // bijv. Tegenpartij + Mededelingen
-  directionCol: 3,      // Kolom D: Bijschrijving = +, Afschrijving = -
-  amountCol: 4,
-  rules: [
-    { match: 'hypotheek|huur|vattenfall|eneco|zorg|cz|vg|vitens', bucket: 'vast' },
-    { match: 'spaar|eigen rekening|beleggen', bucket: 'negeer' }
-  ]
-};
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Kompas" />
+  <meta name="theme-color" id="theme-color-meta" content="#0A0A0C" />
+  <title>Kompas 2.0 — Financieel Overzicht</title>
+  <style>
+    :root {
+      --bg: #FFFFFF;
+      --bg-alt: #F5F5F7;
+      --surface: rgba(255, 255, 255, 0.84);
+      --text: #1D1D1F;
+      --text-secondary: #6E6E73;
+      --text-tertiary: #86868B;
+      --border: rgba(0, 0, 0, 0.08);
+      --accent: #0071E3;
+      --green: #248A3D;
+      --green-bg: rgba(52, 199, 89, 0.14);
+      --red: #D70015;
+      --red-bg: rgba(255, 59, 48, 0.14);
+      --amber: #B25000;
+      --amber-bg: rgba(255, 149, 0, 0.16);
+      --hero-text: #F5F5F7;
+      --hero-sub: #A8B0BC;
+      --header-dark-bg: rgba(10, 10, 14, 0.68);
+      --header-light-bg: rgba(255, 255, 255, 0.76);
+      --dock-bg: rgba(255, 255, 255, 0.82);
+      --melt-1: #F4F6FA;
+      --melt-2: #EEF3F9;
+      --radius-lg: 26px;
+      --radius-md: 18px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
 
-// 2. Per post een handmatige override bewaren op genormaliseerde sleutel
-function classifyTransaction(tx, state) {
-  const key = normalizeKey(tx.desc);
-  if (state.overrides[key]) {
-    return state.overrides[key]; // 'vast' | 'variabel' | 'inkomen' | 'negeer'
-  }
-  for (const rule of state.csvProfile.rules) {
-    if (new RegExp(rule.match, 'i').test(tx.desc)) return rule.bucket;
-  }
-  return tx.amount < 0 ? 'variabel' : 'inkomen';
-}
+    [data-theme="dark"] {
+      --bg: #050608;
+      --bg-alt: #0C0E14;
+      --surface: rgba(24, 26, 33, 0.84);
+      --text: #F5F5F7;
+      --text-secondary: #A1A1A6;
+      --text-tertiary: #8E8E93;
+      --border: rgba(255, 255, 255, 0.12);
+      --accent: #2997FF;
+      --green: #30D158;
+      --green-bg: rgba(48, 209, 88, 0.18);
+      --red: #FF453A;
+      --red-bg: rgba(255, 69, 58, 0.18);
+      --amber: #FF9F0A;
+      --amber-bg: rgba(255, 159, 10, 0.18);
+      --header-light-bg: rgba(5, 6, 8, 0.76);
+      --dock-bg: rgba(24, 26, 33, 0.86);
+      --melt-1: #0A0D16;
+      --melt-2: #081214;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--bg); color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    .tabular { font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+    /* Header */
+    .app-header {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 40;
+      height: calc(56px + var(--safe-top)); padding: var(--safe-top) 20px 0;
+      display: flex; align-items: center; justify-content: space-between;
+      backdrop-filter: saturate(180%) blur(22px); -webkit-backdrop-filter: saturate(180%) blur(22px);
+      transition: background 260ms ease, color 260ms ease, border-color 260ms ease;
+      border-bottom: 0.5px solid transparent;
+    }
+    .app-header.header-on-dark { background: var(--header-dark-bg); color: #F5F5F7; border-bottom-color: rgba(255,255,255,0.08); }
+    .app-header.header-on-light { background: var(--header-light-bg); color: var(--text); border-bottom-color: var(--border); }
+
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 17px; letter-spacing: -0.02em; }
+    .brand-badge { font-size: 11px; font-weight: 500; padding: 3px 8px; border-radius: 999px; background: rgba(120,120,128,0.2); }
+    .header-actions { display: flex; align-items: center; gap: 8px; }
+    .icon-btn {
+      width: 38px; height: 38px; border-radius: 999px; border: 0;
+      background: rgba(120,120,128,0.16); color: inherit;
+      display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+    }
+
+    .view { display: none; min-height: 100vh; padding-bottom: calc(116px + var(--safe-bottom)); }
+    .view.active { display: block; }
+
+    /* Seamless Ambient Flow */
+    .hero-band {
+      position: relative;
+      background:
+        radial-gradient(95% 75% at 15% 5%, rgba(41, 151, 255, 0.34) 0%, transparent 62%),
+        radial-gradient(85% 70% at 88% 12%, rgba(48, 209, 88, 0.22) 0%, transparent 58%),
+        linear-gradient(180deg, #0A0D16 0%, #0A0A0C 78%, var(--melt-1) 100%);
+      color: var(--hero-text);
+      padding: calc(80px + var(--safe-top)) 20px 44px;
+    }
+    .melt-band-1 {
+      position: relative;
+      background:
+        radial-gradient(70% 60% at 82% 20%, rgba(41, 151, 255, 0.10) 0%, transparent 65%),
+        linear-gradient(180deg, var(--melt-1) 0%, var(--bg) 52%, var(--melt-2) 100%);
+      padding: 28px 20px 34px;
+    }
+    .melt-band-2 {
+      position: relative;
+      background:
+        radial-gradient(75% 65% at 18% 35%, rgba(255, 159, 10, 0.10) 0%, transparent 65%),
+        linear-gradient(180deg, var(--melt-2) 0%, var(--bg-alt) 55%, var(--bg) 100%);
+      padding: 28px 20px 34px;
+    }
+    .band-top { padding-top: calc(80px + var(--safe-top)); }
+    .hero-inner, .band-inner { max-width: 980px; margin: 0 auto; position: relative; }
+
+    .hero-eyebrow { font-size: 13px; color: var(--hero-sub); margin: 0 0 6px; }
+    .hero-amount {
+      font-size: clamp(42px, 11vw, 64px); font-weight: 700; letter-spacing: -0.035em; line-height: 1.04; margin: 0;
+      background: linear-gradient(180deg, #FFFFFF 0%, #C4CDD9 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .hero-subline { margin: 8px 0 18px; font-size: 15px; color: var(--hero-sub); }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
+
+    /* Month Strip */
+    .month-strip {
+      display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 16px;
+      scrollbar-width: none;
+    }
+    .month-strip::-webkit-scrollbar { display: none; }
+    .month-pill {
+      border: 0.5px solid rgba(255,255,255,0.18);
+      background: rgba(255,255,255,0.08);
+      color: #E5E7EB;
+      border-radius: 999px; padding: 7px 14px; font-size: 12px; font-weight: 600;
+      cursor: pointer; white-space: nowrap;
+    }
+    .month-pill.active { background: #FFFFFF; color: #0A0A0C; border-color: #FFFFFF; }
+
+    .pill-btn {
+      border: 0; border-radius: 999px; padding: 11px 18px; font-size: 14px; font-weight: 600;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 7px; min-height: 44px;
+    }
+    .pill-btn:active { transform: scale(0.96); }
+    .pill-primary { background: var(--accent); color: #fff; }
+    .pill-secondary { background: rgba(255,255,255,0.14); color: #fff; }
+    .pill-ghost { background: var(--surface); color: var(--text); border: 0.5px solid var(--border); }
+    .pill-danger { background: var(--red-bg); color: var(--red); }
+
+    .cashflow-bar { height: 8px; border-radius: 999px; background: rgba(255,255,255,0.14); overflow: hidden; display: flex; margin-bottom: 10px; }
+    .cashflow-bar > div { height: 100%; transition: width 320ms ease; }
+    .hero-legend { display: flex; justify-content: space-between; gap: 12px; font-size: 12px; color: var(--hero-sub); flex-wrap: wrap; }
+    .hero-legend b { color: #F5F5F7; }
+
+    .section-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; gap: 10px; flex-wrap: wrap; }
+    .section-title { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; margin: 0; }
+    .round-add {
+      width: 34px; height: 34px; border-radius: 999px; border: 0;
+      background: var(--text); color: var(--bg);
+      display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+    }
+
+    .bento-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    @media (min-width: 760px) { .bento-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+    .bento-card {
+      background: var(--surface); backdrop-filter: blur(14px);
+      border: 0.5px solid var(--border); border-radius: var(--radius-md); padding: 16px;
+    }
+    .bento-label { font-size: 12px; color: var(--text-secondary); margin-bottom: 6px; font-weight: 500; }
+    .bento-value { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
+
+    /* Donut */
+    .donut-layout { display: grid; grid-template-columns: 1fr; gap: 20px; align-items: center; }
+    @media (min-width: 680px) { .donut-layout { grid-template-columns: 220px 1fr; } }
+    .donut-wrap { position: relative; width: 200px; height: 200px; margin: 0 auto; }
+    .donut-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; text-align: center; }
+    .donut-seg { cursor: pointer; }
+    .legend-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 0.5px solid var(--border);
+      cursor: pointer; margin-bottom: 8px;
+    }
+    .legend-item.active { border-color: var(--accent); }
+    .dot { width: 10px; height: 10px; border-radius: 999px; display: inline-block; margin-right: 8px; }
+
+    /* Lists & Role Switches */
+    .list-group { background: var(--surface); border-radius: var(--radius-md); border: 0.5px solid var(--border); overflow: hidden; }
+    .list-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 13px 16px; border-bottom: 0.5px solid var(--border); flex-wrap: wrap; }
+    .list-row:last-child { border-bottom: 0; }
+    .row-main { min-width: 180px; flex: 1; }
+    .row-title { font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .row-meta { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+    .row-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .role-select {
+      padding: 6px 10px; border-radius: 999px; border: 0.5px solid var(--border);
+      background: var(--bg-alt); color: var(--text); font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .del-btn {
+      width: 28px; height: 28px; border-radius: 999px; border: 0;
+      background: rgba(120,120,128,0.14); color: var(--text-secondary);
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+    }
+
+    .badge { display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 600; background: var(--bg-alt); color: var(--text-secondary); }
+    .badge-green { background: var(--green-bg); color: var(--green); }
+    .badge-red { background: var(--red-bg); color: var(--red); }
+
+    .segmented { display: flex; background: rgba(120,120,128,0.14); padding: 3px; border-radius: 12px; gap: 2px; margin-bottom: 14px; }
+    .seg-btn { flex: 1; border: 0; background: transparent; color: var(--text-secondary); padding: 8px 10px; border-radius: 9px; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .seg-btn.active { background: var(--surface); color: var(--text); box-shadow: 0 1px 4px rgba(0,0,0,0.1); }
+
+    /* Forecast */
+    .chart-card { background: #11131A; border: 0.5px solid rgba(255,255,255,0.12); border-radius: var(--radius-lg); padding: 18px; color: #F5F5F7; }
+    .chart-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 10px; flex-wrap: wrap; }
+    .chart-wrap { position: relative; touch-action: none; user-select: none; }
+
+    /* CSV multi-col */
+    .col-chip-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; margin: 8px 0 14px; }
+    .col-chip { display: flex; align-items: flex-start; gap: 8px; padding: 10px 12px; border-radius: 12px; border: 0.5px solid var(--border); background: var(--bg-alt); cursor: pointer; font-size: 12px; line-height: 1.35; }
+    .col-chip.selected { border-color: var(--accent); background: rgba(0,113,227,0.08); }
+    .col-sample { color: var(--text-secondary); font-size: 11px; margin-top: 2px; word-break: break-word; }
+
+    /* Dock & Sheets */
+    .dock-wrap { position: fixed; left: 0; right: 0; bottom: calc(12px + var(--safe-bottom)); z-index: 45; display: flex; justify-content: center; padding: 0 12px; pointer-events: none; }
+    .dock {
+      pointer-events: auto; display: flex; gap: 2px; padding: 5px; border-radius: 999px;
+      background: var(--dock-bg); backdrop-filter: saturate(180%) blur(24px); -webkit-backdrop-filter: saturate(180%) blur(24px);
+      border: 0.5px solid var(--border); box-shadow: 0 10px 30px rgba(0,0,0,0.16); max-width: 480px; width: 100%;
+    }
+    .tab-btn { flex: 1; border: 0; background: transparent; color: var(--text-secondary); border-radius: 999px; padding: 8px 4px; font-size: 11px; font-weight: 600; cursor: pointer; min-height: 46px; }
+    .tab-btn.active { background: var(--text); color: var(--bg); }
+
+    .sheet-backdrop { display: none; position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,0.45); backdrop-filter: blur(8px); align-items: flex-end; justify-content: center; }
+    .sheet-backdrop.open { display: flex; }
+    .sheet { background: var(--bg); color: var(--text); width: 100%; max-width: 780px; max-height: 92vh; overflow-y: auto; border-radius: 24px 24px 0 0; padding: 12px 20px calc(24px + var(--safe-bottom)); }
+    .sheet-handle { width: 36px; height: 4px; border-radius: 999px; background: rgba(120,120,128,0.35); margin: 0 auto 14px; }
+    .sheet-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+    .sheet-title { font-size: 18px; font-weight: 700; margin: 0; }
+
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-bottom: 5px; }
+    .field input, .field select { width: 100%; padding: 11px 12px; border-radius: 12px; border: 0.5px solid var(--border); background: var(--bg-alt); color: var(--text); font-size: 15px; font-family: inherit; }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .row-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    @media (max-width: 600px) { .row-3 { grid-template-columns: 1fr; } }
+
+    .table-wrap { overflow-x: auto; border: 0.5px solid var(--border); border-radius: 12px; margin: 12px 0; }
+    table.csv-table { width: 100%; border-collapse: collapse; font-size: 12px; min-width: 620px; }
+    table.csv-table th, table.csv-table td { padding: 8px 10px; text-align: left; border-bottom: 0.5px solid var(--border); }
+    table.csv-table th { background: var(--bg-alt); color: var(--text-secondary); }
+    .status-box { padding: 11px 14px; border-radius: 12px; font-size: 13px; margin: 10px 0; background: var(--bg-alt); border: 0.5px solid var(--border); }
+    .status-box.ok { background: var(--green-bg); color: var(--green); border-color: transparent; }
+    .status-box.err { background: var(--red-bg); color: var(--red); border-color: transparent; }
+
+    .toast {
+      position: fixed; left: 50%; bottom: calc(88px + var(--safe-bottom)); transform: translateX(-50%) translateY(16px);
+      background: var(--text); color: var(--bg); padding: 10px 16px; border-radius: 999px; font-size: 13px; font-weight: 600;
+      opacity: 0; pointer-events: none; transition: opacity 200ms ease, transform 200ms ease; z-index: 90;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+
+  <header class="app-header header-on-dark" id="app-header">
+    <div class="brand">
+      <span>Kompas</span>
+      <span class="brand-badge">Lokaal</span>
+    </div>
+    <div class="header-actions">
+      <button class="icon-btn" type="button" data-open-sheet="csv" aria-label="CSV koppelen">CSV</button>
+      <button class="icon-btn" type="button" data-action="toggle-theme" aria-label="Thema">◑</button>
+    </div>
+  </header>
+
+  <!-- OVERZICHT -->
+  <main class="view active" id="view-overview">
+    <section class="hero-band" id="overview-hero">
+      <div class="hero-inner">
+        <div class="month-strip" id="month-strip"></div>
+        <p class="hero-eyebrow" id="hero-eyebrow">Vrije maandruimte</p>
+        <h1 class="hero-amount tabular" id="hero-free">€ 0</h1>
+        <p class="hero-subline" id="hero-sub">Laden...</p>
+        <div class="hero-actions">
+          <button class="pill-btn pill-primary" type="button" data-open-sheet="csv">CSV &amp; Koppeling</button>
+          <button class="pill-btn pill-secondary" type="button" data-open-sheet="expense">+ Post</button>
+        </div>
+        <div class="cashflow-bar">
+          <div id="bar-fixed" style="background:#2997FF;width:0%"></div>
+          <div id="bar-var" style="background:#FF9F0A;width:0%"></div>
+          <div id="bar-free" style="background:#30D158;width:0%"></div>
+        </div>
+        <div class="hero-legend">
+          <span>Vast: <b class="tabular" id="leg-fixed">€ 0</b></span>
+          <span>Variabel: <b class="tabular" id="leg-var">€ 0</b></span>
+          <span>Inkomen: <b class="tabular" id="leg-inc">€ 0</b></span>
+        </div>
+      </div>
+    </section>
+
+    <section class="melt-band-1">
+      <div class="band-inner">
+        <div class="section-head"><h2 class="section-title">Uitgavenverdeling</h2></div>
+        <div class="donut-layout">
+          <div class="donut-wrap">
+            <svg id="donut-svg" viewBox="0 0 200 200" width="200" height="200"></svg>
+            <div class="donut-center">
+              <span style="font-size:11px;color:var(--text-secondary);" id="donut-label">Inkomen</span>
+              <span class="tabular" style="font-size:20px;font-weight:700;" id="donut-val">€ 0</span>
+              <span class="tabular" style="font-size:11px;color:var(--text-tertiary);" id="donut-pct">100%</span>
+            </div>
+          </div>
+          <div id="donut-legend"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="melt-band-2">
+      <div class="band-inner">
+        <div class="section-head">
+          <h2 class="section-title">Posten &amp; Vaste kosten</h2>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <button class="pill-btn pill-ghost" style="min-height:34px;padding:6px 12px;font-size:12px;" type="button" data-action="reapply-rules">Regels opnieuw toepassen</button>
+            <button class="round-add" type="button" data-open-sheet="expense" aria-label="Post toevoegen">+</button>
+          </div>
+        </div>
+        <div class="segmented">
+          <button class="seg-btn active" type="button" data-role-filter="all">Alles</button>
+          <button class="seg-btn" type="button" data-role-filter="vast">Vast</button>
+          <button class="seg-btn" type="button" data-role-filter="variabel">Variabel</button>
+          <button class="seg-btn" type="button" data-role-filter="inkomen">Inkomen</button>
+        </div>
+        <div class="list-group" id="tx-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- SCENARIO -->
+  <main class="view" id="view-scenario">
+    <section class="melt-band-1 band-top">
+      <div class="band-inner">
+        <h1 class="section-title" style="font-size:32px;margin-bottom:6px;">Scenario &amp; Verdeling</h1>
+        <div class="bento-grid" style="margin-bottom:16px;">
+          <div class="bento-card"><div class="bento-label">Inkomen (selectie)</div><div class="bento-value tabular" id="sc-inc">€ 0</div></div>
+          <div class="bento-card"><div class="bento-label">Vaste lasten</div><div class="bento-value tabular" id="sc-fixed">€ 0</div></div>
+          <div class="bento-card"><div class="bento-label">Variabel</div><div class="bento-value tabular" id="sc-var">€ 0</div></div>
+          <div class="bento-card"><div class="bento-label">Ruimte</div><div class="bento-value tabular" id="sc-free">€ 0</div></div>
+        </div>
+        <div class="segmented">
+          <button class="seg-btn active" type="button" data-split="ratio">Naar rato</button>
+          <button class="seg-btn" type="button" data-split="even">50 / 50</button>
+        </div>
+        <div class="bento-card" style="margin-bottom:14px;">
+          <div class="row-2">
+            <div class="field"><label for="sc-p1">Partner 1 netto (€/mnd)</label><input type="number" id="sc-p1" value="3100" /></div>
+            <div class="field"><label for="sc-p2">Partner 2 netto (€/mnd)</label><input type="number" id="sc-p2" value="2250" /></div>
+          </div>
+          <div id="sc-split-out" class="tabular" style="font-size:14px;font-weight:600;"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- PROGNOSE -->
+  <main class="view" id="view-forecast">
+    <section class="hero-band" id="forecast-hero">
+      <div class="hero-inner">
+        <p class="hero-eyebrow">5-Jaars Vermogensprognose</p>
+        <h1 class="hero-amount tabular" id="fc-end">€ 0</h1>
+        <p class="hero-subline">Op basis van je actieve maandruimte (of gekozen maand).</p>
+        <div class="chart-card">
+          <div class="chart-head">
+            <span style="font-size:12px;color:#A1A1A6;" id="fc-label">Sleep over de grafiek</span>
+            <span class="tabular" style="font-size:15px;font-weight:700;color:#30D158;" id="fc-val"></span>
+          </div>
+          <div class="chart-wrap"><svg id="fc-svg" viewBox="0 0 600 210" width="100%" height="210" preserveAspectRatio="none"></svg></div>
+        </div>
+      </div>
+    </section>
+    <section class="melt-band-1">
+      <div class="band-inner">
+        <div class="row-2">
+          <div class="field"><label for="fc-buf">Startbuffer (€)</label><input type="number" id="fc-buf" step="250" /></div>
+          <div class="field"><label for="fc-ret">Jaarrendement (%)</label><input type="number" id="fc-ret" step="0.5" min="0" max="8" /></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="dock-wrap">
+    <div class="dock">
+      <button class="tab-btn active" type="button" data-tab="overview">Overzicht</button>
+      <button class="tab-btn" type="button" data-tab="scenario">Scenario</button>
+      <button class="tab-btn" type="button" data-tab="forecast">Prognose</button>
+    </div>
+  </nav>
+
+  <!-- SHEET CSV + KOPPELING -->
+  <div class="sheet-backdrop" id="sheet-csv">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head"><h3 class="sheet-title">CSV Koppeling &amp; Kolom D</h3><button class="del-btn" type="button" data-close-sheet>&times;</button></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+        <label class="pill-btn pill-primary" style="cursor:pointer;"><span>Kies CSV</span><input type="file" id="csv-file" accept=".csv,.txt,text/csv" multiple style="display:none;" /></label>
+        <button class="pill-btn pill-ghost" type="button" data-action="demo-csv">Testvoorbeeld</button>
+      </div>
+      <div class="status-box" id="csv-status">Kolom D (Bijschrijving = +, Afschrijving = -) stuurt het teken. Koppel je kolommen eenmalig.</div>
+      <div id="csv-area" style="display:none;">
+        <div class="row-3">
+          <div class="field"><label for="csv-date-col">Datumkolom</label><select id="csv-date-col"></select></div>
+          <div class="field"><label for="csv-dc-col">Kolom D (Bij/Af)</label><select id="csv-dc-col"></select></div>
+          <div class="field"><label for="csv-amt-col">Bedragkolom</label><select id="csv-amt-col"></select></div>
+        </div>
+        <div class="field"><label>Omschrijvingskolommen (voorbeeld uit rij 1)</label><div class="col-chip-grid" id="csv-desc-chips"></div></div>
+        <div class="table-wrap">
+          <table class="csv-table">
+            <thead><tr><th>Maand</th><th>Datum</th><th>Omschrijving</th><th>Kolom D</th><th>Bedrag</th></tr></thead>
+            <tbody id="csv-preview-body"></tbody>
+          </table>
+        </div>
+        <div style="display:flex;gap:10px;">
+          <button class="pill-btn pill-primary" style="flex:1;justify-content:center;" type="button" data-action="import-replace">Vervang transacties</button>
+          <button class="pill-btn pill-ghost" style="flex:1;justify-content:center;" type="button" data-action="import-merge">Voeg toe</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SHEET POST -->
+  <div class="sheet-backdrop" id="sheet-expense">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head"><h3 class="sheet-title">Nieuwe post</h3><button class="del-btn" type="button" data-close-sheet>&times;</button></div>
+      <div class="field"><label for="f-name">Omschrijving</label><input id="f-name" type="text" /></div>
+      <div class="row-3">
+        <div class="field"><label for="f-amt">Bedrag (€)</label><input id="f-amt" type="number" /></div>
+        <div class="field"><label for="f-role">Type</label><select id="f-role"><option value="vast">Vast</option><option value="variabel">Variabel</option><option value="inkomen">Inkomen</option></select></div>
+        <div class="field"><label for="f-month">Maand</label><input id="f-month" type="month" value="2026-12" /></div>
+      </div>
+      <button class="pill-btn pill-primary" style="width:100%;justify-content:center;" type="button" data-action="save-tx">Opslaan</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      'use strict';
+      const KEY = 'kompas_2_0_months_v1';
+      let tab = 'overview', selectedMonth = 'all', roleFilter = 'all', splitMode = 'ratio', activeSlice = 'all';
+      let loadedFiles = [], draftTxs = [], fcSeries = [];
+
+      const defaults = {
+        theme: 'light', buffer: 12000, retPct: 3,
+        profile: { dateCol: 0, dcCol: 3, amtCol: 4, descCols: [1, 5] },
+        ruleOverrides: {},
+        monthOverrides: {},
+        txs: [
+          { id: 't1', month: '2026-11', date: '2026-11-01', desc: 'Salaris Partner 1', amount: 3100, autoRole: 'inkomen' },
+          { id: 't2', month: '2026-11', date: '2026-11-02', desc: 'Hypotheek / Huur', amount: -1380, autoRole: 'vast' },
+          { id: 't3', month: '2026-11', date: '2026-11-06', desc: 'Albert Heijn', amount: -420, autoRole: 'variabel' },
+          { id: 't4', month: '2026-12', date: '2026-12-01', desc: 'Salaris Partner 1', amount: 3100, autoRole: 'inkomen' },
+          { id: 't5', month: '2026-12', date: '2026-12-02', desc: 'Hypotheek / Huur', amount: -1380, autoRole: 'vast' },
+          { id: 't6', month: '2026-12', date: '2026-12-05', desc: 'Vattenfall Energie', amount: -210, autoRole: 'vast' },
+          { id: 't7', month: '2026-12', date: '2026-12-09', desc: 'Albert Heijn', amount: -510, autoRole: 'variabel' }
+        ]
+      };
+
+      let state = Object.assign({}, defaults, JSON.parse(localStorage.getItem(KEY) || 'null') || {});
+      state.profile = Object.assign({}, defaults.profile, state.profile || {});
+      const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
+      const fmt = n => '€ ' + Math.round(Number(n) || 0).toLocaleString('nl-NL');
+      const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+      const colLetter = i => { let s = '', n = i; while (n >= 0) { s = String.fromCharCode((n % 26) + 65) + s; n = Math.floor(n / 26) - 1; } return s; };
+
+      function toast(m) {
+        const el = document.getElementById('toast'); el.textContent = m; el.classList.add('show');
+        clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove('show'), 2200);
+      }
+
+      function normKey(desc) {
+        return String(desc || '').toLowerCase().replace(/\b(sepa|incasso|betaalpas|ideal|iban|nl\d{2}[a-z0-9]{10,})\b/gi, ' ')
+          .replace(/\d{4,}/g, ' ').replace(/[^\p{L}\p{N}\s]+/gu, ' ').replace(/\s+/g, ' ').trim() || 'post';
+      }
+
+      function getRole(tx) {
+        const k = normKey(tx.desc);
+        return state.monthOverrides[`${tx.month}::${k}`] || state.ruleOverrides[k] || tx.autoRole || (tx.amount < 0 ? 'variabel' : 'inkomen');
+      }
+
+      function getMonths() {
+        return Array.from(new Set(state.txs.map(t => t.month).filter(Boolean))).sort();
+      }
+
+      function filteredTxs() {
+        if (selectedMonth === 'all') return state.txs;
+        return state.txs.filter(t => t.month === selectedMonth);
+      }
+
+      function calcMetrics() {
+        const list = filteredTxs();
+        const months = getMonths();
+        const divisor = selectedMonth === 'all' ? Math.max(1, months.length) : 1;
+        let inc = 0, fixed = 0, variable = 0;
+        list.forEach(t => {
+          const r = getRole(t);
+          if (r === 'negeer') return;
+          const a = Math.abs(+t.amount || 0);
+          if (r === 'inkomen') inc += a;
+          else if (r === 'vast') fixed += a;
+          else variable += a;
+        });
+        inc /= divisor; fixed /= divisor; variable /= divisor;
+        const exp = fixed + variable;
+        return { inc, fixed, variable, exp, free: inc - exp, divisor };
+      }
+
+      function updateHeader() {
+        const h = document.getElementById('app-header');
+        const hero = tab === 'overview' ? document.getElementById('overview-hero') : (tab === 'forecast' ? document.getElementById('forecast-hero') : null);
+        const onDark = Boolean(hero && hero.getBoundingClientRect().bottom > 70);
+        h.classList.toggle('header-on-dark', onDark); h.classList.toggle('header-on-light', !onDark);
+        document.getElementById('theme-color-meta').setAttribute('content', onDark ? '#0A0A0C' : (state.theme === 'dark' ? '#050608' : '#FFFFFF'));
+      }
+
+      function renderMonths() {
+        const months = getMonths();
+        if (selectedMonth !== 'all' && !months.includes(selectedMonth)) selectedMonth = 'all';
+        const pills = [`<button class="month-pill ${selectedMonth === 'all' ? 'active' : ''}" type="button" data-month="all">Gemiddelde / Alle</button>`]
+          .concat(months.map(m => `<button class="month-pill ${selectedMonth === m ? 'active' : ''}" type="button" data-month="${m}">${m}</button>`));
+        document.getElementById('month-strip').innerHTML = pills.join('');
+      }
+
+      function renderDonut(m) {
+        const segs = [
+          { key: 'vast', label: 'Vaste lasten', val: m.fixed, color: '#2997FF' },
+          { key: 'variabel', label: 'Variabel', val: m.variable, color: '#FF9F0A' },
+          { key: 'vrij', label: 'Vrije ruimte', val: Math.max(0, m.free), color: '#30D158' }
+        ];
+        const total = Math.max(1, segs.reduce((s, x) => s + x.val, 0));
+        const r = 72, circ = 2 * Math.PI * r;
+        let off = 0;
+        document.getElementById('donut-svg').innerHTML = segs.map(s => {
+          const dash = (s.val / total) * circ;
+          const el = `<circle class="donut-seg" data-slice="${s.key}" cx="100" cy="100" r="${r}" fill="none" stroke="${s.color}" stroke-width="22" stroke-dasharray="${dash.toFixed(1)} ${circ.toFixed(1)}" stroke-dashoffset="${(-off).toFixed(1)}" transform="rotate(-90 100 100)"/>`;
+          off += dash; return el;
+        }).join('');
+        const act = segs.find(s => s.key === activeSlice);
+        document.getElementById('donut-label').textContent = act ? act.label : 'Inkomen';
+        document.getElementById('donut-val').textContent = fmt(act ? act.val : m.inc);
+        document.getElementById('donut-pct').textContent = Math.round(((act ? act.val : m.inc) / Math.max(1, m.inc)) * 100) + '%';
+        document.getElementById('donut-legend').innerHTML = segs.map(s => `
+          <div class="legend-item ${activeSlice === s.key ? 'active' : ''}" data-slice="${s.key}">
+            <span><span class="dot" style="background:${s.color};"></span><b>${s.label}</b></span>
+            <span class="tabular">${fmt(s.val)}</span>
+          </div>`).join('');
+      }
+
+      function renderOverview() {
+        renderMonths();
+        const m = calcMetrics();
+        document.getElementById('hero-eyebrow').textContent = selectedMonth === 'all' ? `Vrije maandruimte (gem. ${m.divisor} mnd)` : `Vrije ruimte · ${selectedMonth}`;
+        document.getElementById('hero-free').textContent = fmt(m.free);
+        document.getElementById('hero-sub').textContent = `Inkomen ${fmt(m.inc)} · Vast ${fmt(m.fixed)} · Variabel ${fmt(m.variable)}`;
+        document.getElementById('leg-fixed').textContent = fmt(m.fixed);
+        document.getElementById('leg-var').textContent = fmt(m.variable);
+        document.getElementById('leg-inc').textContent = fmt(m.inc);
+        const base = Math.max(m.inc, m.exp, 1);
+        document.getElementById('bar-fixed').style.width = Math.min(100, (m.fixed / base) * 100) + '%';
+        document.getElementById('bar-var').style.width = Math.min(100, (m.variable / base) * 100) + '%';
+        document.getElementById('bar-free').style.width = m.free > 0 ? Math.min(100, (m.free / base) * 100) + '%' : '0%';
+
+        renderDonut(m);
+
+        const rows = filteredTxs().filter(t => roleFilter === 'all' || getRole(t) === roleFilter);
+        document.getElementById('tx-list').innerHTML = rows.map(t => {
+          const r = getRole(t);
+          const color = r === 'inkomen' ? 'var(--green)' : (r === 'negeer' ? 'var(--text-tertiary)' : 'var(--red)');
+          const sign = r === 'inkomen' ? '+' : '-';
+          return `<div class="list-row">
+            <div class="row-main"><div class="row-title">${esc(t.desc)}</div><div class="row-meta tabular">${esc(t.month)} · ${esc(t.date)}</div></div>
+            <div class="row-actions">
+              <span class="tabular" style="font-weight:700;color:${color};">${sign}${fmt(Math.abs(t.amount))}</span>
+              <select class="role-select" data-role-tx="${esc(t.id)}">
+                <option value="vast" ${r === 'vast' ? 'selected' : ''}>Vast</option>
+                <option value="variabel" ${r === 'variabel' ? 'selected' : ''}>Variabel</option>
+                <option value="inkomen" ${r === 'inkomen' ? 'selected' : ''}>Inkomen</option>
+                <option value="negeer" ${r === 'negeer' ? 'selected' : ''}>Negeer</option>
+              </select>
+              <button class="del-btn" type="button" data-del-tx="${esc(t.id)}">&times;</button>
+            </div>
+          </div>`;
+        }).join('') || '<div class="list-row"><div class="row-meta">Geen posten in deze weergave.</div></div>';
+      }
+
+      function renderScenario() {
+        const m = calcMetrics();
+        document.getElementById('sc-inc').textContent = fmt(m.inc);
+        document.getElementById('sc-fixed').textContent = fmt(m.fixed);
+        document.getElementById('sc-var').textContent = fmt(m.variable);
+        document.getElementById('sc-free').textContent = fmt(m.free);
+        const p1 = +document.getElementById('sc-p1').value || 0, p2 = +document.getElementById('sc-p2').value || 0, tot = Math.max(1, p1 + p2);
+        const r1 = splitMode === 'ratio' ? p1 / tot : 0.5, r2 = 1 - r1;
+        document.getElementById('sc-split-out').textContent = `Partner 1: ${fmt(m.exp * r1)} (${Math.round(r1 * 100)}%) · Partner 2: ${fmt(m.exp * r2)} (${Math.round(r2 * 100)}%)`;
+      }
+
+      function renderForecast() {
+        const m = calcMetrics();
+        const bufEl = document.getElementById('fc-buf'), retEl = document.getElementById('fc-ret');
+        if (document.activeElement !== bufEl) bufEl.value = state.buffer;
+        if (document.activeElement !== retEl) retEl.value = state.retPct;
+        const r = (+state.retPct || 0) / 100 / 12;
+        let v = +state.buffer || 0; fcSeries = [];
+        for (let i = 0; i <= 60; i++) { fcSeries.push(v); v = v * (1 + r) + m.free; }
+        document.getElementById('fc-end').textContent = fmt(fcSeries[60]);
+        document.getElementById('fc-val').textContent = fmt(fcSeries[60]);
+        const min = Math.min(...fcSeries, 0), max = Math.max(...fcSeries, 1000);
+        const pts = fcSeries.map((val, i) => [16 + (i / 60) * 568, 194 - ((val - min) / Math.max(max - min, 1)) * 178]);
+        const d = pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ');
+        document.getElementById('fc-svg').innerHTML = `<path d="${d} L584,194 L16,194 Z" fill="rgba(48,209,88,0.22)"/><path d="${d}" fill="none" stroke="#30D158" stroke-width="3"/><line id="fc-l" x1="584" x2="584" y1="16" y2="194" stroke="rgba(255,255,255,0.5)" stroke-dasharray="3 3"/>`;
+      }
+
+      // CSV parser (Kolom D leidend + multi-kolom omschrijving)
+      function splitCSV(line, delim) {
+        const out = []; let cur = '', q = false;
+        for (let i = 0; i < line.length; i++) {
+          const c = line[i];
+          if (c === '"') { if (q && line[i + 1] === '"') { cur += '"'; i++; } else q = !q; }
+          else if (c === delim && !q) { out.push(cur.trim()); cur = ''; }
+          else cur += c;
+        }
+        out.push(cur.trim()); return out;
+      }
+      function parseAmount(raw) {
+        let s = String(raw ?? '').trim().replace(/[€\s\u00A0]/g, '');
+        if (!s) return NaN;
+        const lc = s.lastIndexOf(','), ld = s.lastIndexOf('.');
+        if (lc > -1 && ld > -1) s = lc > ld ? s.replace(/\./g, '').replace(',', '.') : s.replace(/,/g, '');
+        else if (lc > -1) s = s.replace(/\./g, '').replace(',', '.');
+        else if (ld > -1 && /^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, '');
+        const n = parseFloat(s); return Number.isFinite(n) ? n : NaN;
+      }
+      function parseDir(raw) {
+        const v = String(raw ?? '').trim().toLowerCase();
+        if (!v) return 0;
+        if (v.includes('afschrijving') || v === 'af' || v === 'debit' || v === 'debet' || v === 'd' || v === '-') return -1;
+        if (v.includes('bijschrijving') || v === 'bij' || v === 'credit' || v === 'c' || v === '+') return 1;
+        return 0;
+      }
+      function toMonth(raw) {
+        const s = String(raw || '').trim();
+        let m;
+        if ((m = s.match(/^(\d{2})[-/](\d{2})[-/](\d{4})$/))) return `${m[3]}-${m[2]}`;
+        if ((m = s.match(/^(\d{4})[-/](\d{2})[-/](\d{2})/))) return `${m[1]}-${m[2]}`;
+        return '2026-12';
+      }
+      function parseFile(text, name) {
+        const lines = text.replace(/\r\n/g, '\n').split('\n').filter(l => l.trim());
+        const delim = ((lines[0] || '').match(/;/g) || []).length >= ((lines[0] || '').match(/,/g) || []).length ? ';' : ',';
+        const headers = splitCSV(lines[0] || '', delim);
+        const rows = lines.slice(1).map(l => splitCSV(l, delim)).filter(r => r.length >= 2);
+        return { name, headers, rows, dateCol: state.profile.dateCol, dcCol: state.profile.dcCol, amtCol: state.profile.amtCol, descCols: state.profile.descCols };
+      }
+      function rebuildDraft() {
+        const f = loadedFiles[0]; if (!f) return;
+        draftTxs = [];
+        f.rows.forEach((r, idx) => {
+          const num = parseAmount(r[f.amtCol]); if (!Number.isFinite(num) || num === 0) return;
+          const dcRaw = f.dcCol >= 0 ? (r[f.dcCol] || '') : '';
+          const dir = f.dcCol >= 0 ? parseDir(dcRaw) : 0;
+          const amt = dir === -1 ? -Math.abs(num) : dir === 1 ? Math.abs(num) : num;
+          const desc = (f.descCols || []).map(i => String(r[i] || '').trim()).filter(Boolean).join(' — ') || r[1] || 'Transactie';
+          const date = String(r[f.dateCol] || '').trim();
+          const month = toMonth(date);
+          const autoRole = amt > 0 ? 'inkomen' : (/hypotheek|huur|energie|water|zorg|verzekering/i.test(desc) ? 'vast' : 'variabel');
+          draftTxs.push({ id: 'csv_' + Date.now() + '_' + idx, month, date, desc, dc: dcRaw, amount: amt, autoRole });
+        });
+        document.getElementById('csv-status').className = 'status-box ok';
+        document.getElementById('csv-status').textContent = `${draftTxs.length} regels klaar in ${Array.from(new Set(draftTxs.map(t => t.month))).length} maand(en).`;
+        document.getElementById('csv-preview-body').innerHTML = draftTxs.slice(0, 6).map(t => `<tr><td class="tabular">${esc(t.month)}</td><td class="tabular">${esc(t.date)}</td><td>${esc(t.desc)}</td><td>${esc(t.dc)}</td><td class="tabular" style="color:${t.amount < 0 ? 'var(--red)' : 'var(--green)'};">${t.amount < 0 ? '-' : '+'}${fmt(Math.abs(t.amount))}</td></tr>`).join('');
+        document.getElementById('csv-area').style.display = 'block';
+      }
+      function populateCSVControls() {
+        const f = loadedFiles[0]; if (!f) return;
+        const opts = f.headers.map((h, i) => `<option value="${i}">Kolom ${colLetter(i)} (${esc(h || 'leeg')})</option>`).join('');
+        ['date', 'dc', 'amt'].forEach(k => {
+          const el = document.getElementById('csv-' + k + '-col');
+          el.innerHTML = (k === 'dc' ? `<option value="-1">Geen</option>` : '') + opts;
+          el.value = String(f[k + 'Col'] ?? 0);
+        });
+        const first = f.rows[0] || [], set = new Set(f.descCols || []);
+        document.getElementById('csv-desc-chips').innerHTML = f.headers.map((h, i) => `<label class="col-chip ${set.has(i) ? 'selected' : ''}"><input type="checkbox" data-dcol="${i}" ${set.has(i) ? 'checked' : ''}/><div><b>${colLetter(i)}</b> · ${esc(h || 'leeg')}<div class="col-sample">${esc(String(first[i] || '').slice(0, 40) || '—')}</div></div></label>`).join('');
+      }
+
+      document.getElementById('csv-file').addEventListener('change', async e => {
+        const files = Array.from(e.target.files || []); if (!files.length) return;
+        loadedFiles = [];
+        for (const f of files) loadedFiles.push(parseFile(await f.text(), f.name));
+        e.target.value = '';
+        populateCSVControls(); rebuildDraft();
+      });
+      ['date', 'dc', 'amt'].forEach(k => document.getElementById('csv-' + k + '-col').addEventListener('change', e => {
+        const v = parseInt(e.target.value, 10);
+        loadedFiles.forEach(f => { f[k + 'Col'] = v; });
+        state.profile[k + 'Col'] = v; save(); rebuildDraft();
+      }));
+      document.getElementById('csv-desc-chips').addEventListener('change', () => {
+        const sel = Array.from(document.querySelectorAll('#csv-desc-chips input:checked')).map(el => parseInt(el.dataset.dcol, 10));
+        loadedFiles.forEach(f => { f.descCols = sel; });
+        state.profile.descCols = sel; save(); populateCSVControls(); rebuildDraft();
+      });
+      document.getElementById('tx-list').addEventListener('change', e => {
+        const sel = e.target.closest('[data-role-tx]'); if (!sel) return;
+        const tx = state.txs.find(x => x.id === sel.dataset.roleTx); if (!tx) return;
+        const role = sel.value, k = normKey(tx.desc);
+        state.monthOverrides[`${tx.month}::${k}`] = role;
+        state.ruleOverrides[k] = role;
+        save(); renderOverview(); renderScenario(); renderForecast(); toast('Koppeling opgeslagen');
+      });
+      ['sc-p1', 'sc-p2'].forEach(id => document.getElementById(id).addEventListener('input', renderScenario));
+      document.getElementById('fc-buf').addEventListener('input', e => { state.buffer = +e.target.value || 0; save(); renderForecast(); });
+      document.getElementById('fc-ret').addEventListener('input', e => { state.retPct = +e.target.value || 0; save(); renderForecast(); });
+      document.addEventListener('scroll', updateHeader, { passive: true, capture: true });
+
+      const fcSvg = document.getElementById('fc-svg');
+      function scrub(e) {
+        if (!fcSeries.length) return;
+        const rect = fcSvg.getBoundingClientRect(), cx = e.touches ? e.touches[0].clientX : e.clientX;
+        const idx = Math.round(Math.max(0, Math.min(1, (cx - rect.left) / Math.max(1, rect.width))) * 60);
+        const line = document.getElementById('fc-l');
+        if (line) line.setAttribute('x1', 16 + (idx / 60) * 568), line.setAttribute('x2', 16 + (idx / 60) * 568);
+        document.getElementById('fc-label').textContent = `Maand ${idx}`;
+        document.getElementById('fc-val').textContent = fmt(fcSeries[idx]);
+      }
+      fcSvg.addEventListener('pointermove', e => { if (e.buttons || e.pointerType === 'touch') scrub(e); });
+      fcSvg.addEventListener('touchmove', scrub, { passive: true });
+
+      document.addEventListener('click', e => {
+        const mBtn = e.target.closest('[data-month]');
+        if (mBtn) { selectedMonth = mBtn.dataset.month; renderOverview(); renderScenario(); renderForecast(); return; }
+        const tBtn = e.target.closest('[data-tab]');
+        if (tBtn) {
+          tab = tBtn.dataset.tab;
+          document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b === tBtn));
+          document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + tab));
+          window.scrollTo(0, 0);
+          if (tab === 'overview') renderOverview(); else if (tab === 'scenario') renderScenario(); else renderForecast();
+          updateHeader(); return;
+        }
+        const open = e.target.closest('[data-open-sheet]');
+        if (open) { document.getElementById('sheet-' + open.dataset.openSheet).classList.add('open'); return; }
+        if (e.target.closest('[data-close-sheet]') || e.target.classList.contains('sheet-backdrop')) { document.querySelectorAll('.sheet-backdrop').forEach(s => s.classList.remove('open')); return; }
+        const rBtn = e.target.closest('[data-role-filter]');
+        if (rBtn) { roleFilter = rBtn.dataset.roleFilter; document.querySelectorAll('[data-role-filter]').forEach(b => b.classList.toggle('active', b === rBtn)); renderOverview(); return; }
+        const sBtn = e.target.closest('[data-split]');
+        if (sBtn) { splitMode = sBtn.dataset.split; document.querySelectorAll('[data-split]').forEach(b => b.classList.toggle('active', b === sBtn)); renderScenario(); return; }
+        const sl = e.target.closest('[data-slice]');
+        if (sl) { activeSlice = activeSlice === sl.dataset.slice ? 'all' : sl.dataset.slice; renderOverview(); return; }
+        const del = e.target.closest('[data-del-tx]');
+        if (del) { state.txs = state.txs.filter(x => x.id !== del.dataset.delTx); save(); renderOverview(); return; }
+
+        const act = e.target.closest('[data-action]'); if (!act) return;
+        const a = act.dataset.action;
+        if (a === 'toggle-theme') { state.theme = state.theme === 'dark' ? 'light' : 'dark'; save(); document.documentElement.setAttribute('data-theme', state.theme); updateHeader(); }
+        else if (a === 'reapply-rules') { state.ruleOverrides = {}; state.monthOverrides = {}; save(); renderOverview(); toast('Regels hersteld'); }
+        else if (a === 'save-tx') {
+          const desc = document.getElementById('f-name').value.trim(), amt = Math.abs(+document.getElementById('f-amt').value || 0);
+          const role = document.getElementById('f-role').value, month = document.getElementById('f-month').value || '2026-12';
+          if (!desc || !amt) return toast('Vul naam en bedrag in');
+          state.txs.unshift({ id: 'm_' + Date.now(), month, date: month + '-01', desc, amount: role === 'inkomen' ? amt : -amt, autoRole: role });
+          save(); renderOverview(); document.getElementById('sheet-expense').classList.remove('open'); toast('Post opgeslagen');
+        }
+        else if (a === 'demo-csv') {
+          const demo = ['Datum;Tegenpartij;Tegenrekening;Af Bij;Bedrag;Mededelingen','2026-11-01;Werkgever;NL01;Bijschrijving;3.100,00;Salaris','2026-11-02;Hypotheek;NL02;Afschrijving;1.380,00;Rente','2026-12-01;Werkgever;NL01;Bijschrijving;3.100,00;Salaris','2026-12-03;Albert Heijn;NL03;Afschrijving;184,50;Boodschappen'].join('\n');
+          loadedFiles = [parseFile(demo, 'demo.csv')]; populateCSVControls(); rebuildDraft();
+        }
+        else if (a === 'import-replace' || a === 'import-merge') {
+          state.txs = a === 'import-replace' ? draftTxs.slice() : state.txs.concat(draftTxs);
+          selectedMonth = 'all'; save(); renderOverview(); renderScenario(); renderForecast();
+          document.getElementById('sheet-csv').classList.remove('open'); toast(`${draftTxs.length} transacties gekoppeld`);
+        }
+      });
+
+      document.documentElement.setAttribute('data-theme', state.theme);
+      renderOverview(); renderScenario(); renderForecast(); updateHeader();
+    })();
+  </script>
+</body>
+</html>
