@@ -150,6 +150,15 @@
     .coach-list { margin: 8px 0 0; padding-left: 18px; font-size: 13px; line-height: 1.55; color: var(--text); }
     .coach-list li { margin-bottom: 4px; }
 
+    .ai-prose { font-size: 14px; line-height: 1.62; color: var(--text); }
+    .ai-prose h2, .ai-prose h3, .ai-prose h4 { margin: 16px 0 6px; font-weight: 700; letter-spacing: -0.015em; }
+    .ai-prose h2:first-child, .ai-prose h3:first-child { margin-top: 0; }
+    .ai-prose p { margin: 0 0 10px; }
+    .ai-prose ul, .ai-prose ol { margin: 4px 0 12px; padding-left: 20px; }
+    .ai-prose li { margin-bottom: 5px; }
+    .ai-prose hr { border: 0; border-top: 0.5px solid var(--border); margin: 14px 0; }
+    .ai-prose code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; padding: 2px 5px; border-radius: 6px; background: var(--bg-alt); }
+
     .donut-layout { display: grid; grid-template-columns: 1fr; gap: 20px; align-items: center; }
     @media (min-width: 680px) { .donut-layout { grid-template-columns: 210px 1fr; } }
     .donut-wrap { position: relative; width: 196px; height: 196px; margin: 0 auto; }
@@ -277,7 +286,7 @@
   <header class="app-header header-on-dark" id="app-header">
     <div class="brand">
       <span>Kompas</span>
-      <span class="brand-badge"><span class="sync-dot" id="hdr-sync-dot"></span>Knab v3.19</span>
+      <span class="brand-badge"><span class="sync-dot" id="hdr-sync-dot"></span>Knab v3.20</span>
     </div>
     <div class="header-actions">
       <button class="icon-btn" type="button" data-open-sheet="triage">Overig</button>
@@ -506,13 +515,39 @@
     <section class="melt-band-1 band-top">
       <div class="band-inner">
         <h1 class="section-title" style="font-size:30px;margin-bottom:6px;">Gemini Coach</h1>
-        <p style="color:var(--text-secondary);margin:0 0 16px;font-size:14px;">Geeft vrij advies op basis van je transacties, spaarpotjes, hypotheek/leningen/lease en maandcijfers.</p>
+        <p style="color:var(--text-secondary);margin:0 0 16px;font-size:14px;">Kies zelf hoeveel context, welke periode en welke stijl je meegeeft.</p>
         <div class="bento-card" style="margin-bottom:14px;">
+          <div class="row-3">
+            <div class="field">
+              <label for="ai-context-level">Context-niveau</label>
+              <select id="ai-context-level">
+                <option value="compact">Compact (alleen totalen)</option>
+                <option value="extended" selected>Uitgebreid (categorieën, potjes, contracten)</option>
+                <option value="full">Volledig (+ gegroepeerde posten)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="ai-period-mode">Periode</label>
+              <select id="ai-period-mode">
+                <option value="selected" selected>Actieve selectie</option>
+                <option value="avg_all">Maandgemiddelde (alle maanden)</option>
+                <option value="last3">Laatste 3 maanden</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="ai-style">Stijl</label>
+              <select id="ai-style">
+                <option value="analysis" selected>Analyse</option>
+                <option value="scan">Scan op frictie/overlap</option>
+                <option value="short">Kort (bullets)</option>
+              </select>
+            </div>
+          </div>
           <label style="display:flex;align-items:center;gap:8px;font-size:13px;margin:0 0 12px;cursor:pointer;">
             <input type="checkbox" id="ai-include-tx" checked />
-            <span>Neem gegroepeerde transacties, spaarpotjes &amp; lopende contracten mee (zonder IBAN's)</span>
+            <span>Neem gegroepeerde posten mee bij Volledig (zonder IBAN's)</span>
           </label>
-          <div class="field"><label for="ai-prompt">Vraag aan Gemini Coach</label><textarea id="ai-prompt" rows="3" placeholder="Waar zie je op transactieniveau uitschieters, dubbele of stijgende posten en kansen?"></textarea></div>
+          <div class="field"><label for="ai-prompt">Vraag aan Gemini Coach</label><textarea id="ai-prompt" rows="3" placeholder="Waar zie je uitschieters, dubbele of stijgende posten en kansen?"></textarea></div>
           <div style="display:flex;gap:10px;flex-wrap:wrap;">
             <button class="pill-btn pill-primary" type="button" data-action="run-gemini-coach" id="gemini-coach-btn">Vraag aan Gemini Coach</button>
             <button class="pill-btn pill-ghost" type="button" data-open-sheet="triage">Sorteer Overig met Gemini</button>
@@ -520,7 +555,7 @@
           </div>
         </div>
         <div class="status-box" id="ai-vault-preview">Context-overzicht verschijnt hier bij een vraag.</div>
-        <div class="bento-card" id="ai-answer">Stel een vraag om advies op transactieniveau te krijgen.</div>
+        <div class="bento-card ai-prose" id="ai-answer">Stel een vraag om advies op transactieniveau te krijgen.</div>
       </div>
     </section>
   </main>
@@ -680,6 +715,7 @@
 
       var defaults = {
         theme: 'dark', buffer: 12000, retPct: 3, geminiKey: '', geminiModel: 'gemini-3.5-flash-lite', includeTxInCoach: true,
+        coachPrefs: { contextLevel: 'extended', periodMode: 'selected', style: 'analysis' },
         ownAccounts: [],
         ownNames: ['krabben', 'r.v.'],
         baseline: { p1Salary: 3100, p2Salary: 2250, fixedCosts: 1652.5, variableCosts: 307.3, prevFixedCosts: null },
@@ -707,7 +743,7 @@
         ]
       };
 
-      function loadState() { try { var raw = localStorage.getItem(KEY); if (!raw) return Object.assign({}, defaults); var parsed = JSON.parse(raw); if (!parsed || typeof parsed !== 'object') return Object.assign({}, defaults); var st = Object.assign({}, defaults, parsed); if (!parsed.theme) st.theme = 'dark'; st.ownAccounts = Array.isArray(parsed.ownAccounts) ? parsed.ownAccounts : []; st.ownNames = Array.isArray(parsed.ownNames) ? parsed.ownNames : defaults.ownNames.slice(); st.profile = Object.assign({}, defaults.profile, st.profile || {}); st.baseline = Object.assign({}, defaults.baseline, st.baseline || {}); st.scenario = Object.assign({}, defaults.scenario, st.scenario || {}); st.scenario.overrides = (st.scenario.overrides && typeof st.scenario.overrides === 'object') ? st.scenario.overrides : {}; st.merchantRules = st.merchantRules || {}; st.customCategories = (parsed.customCategories && typeof parsed.customCategories === 'object') ? parsed.customCategories : {}; if (!Array.isArray(st.txs)) st.txs = defaults.txs.slice(); if (!Array.isArray(st.pots)) st.pots = defaults.pots.slice(); if (!Array.isArray(st.contracts)) st.contracts = defaults.contracts.slice(); return st; } catch (e) { return Object.assign({}, defaults); } }
+      function loadState() { try { var raw = localStorage.getItem(KEY); if (!raw) return Object.assign({}, defaults); var parsed = JSON.parse(raw); if (!parsed || typeof parsed !== 'object') return Object.assign({}, defaults); var st = Object.assign({}, defaults, parsed); if (!parsed.theme) st.theme = 'dark'; st.coachPrefs = Object.assign({}, defaults.coachPrefs, parsed.coachPrefs || {}); st.ownAccounts = Array.isArray(parsed.ownAccounts) ? parsed.ownAccounts : []; st.ownNames = Array.isArray(parsed.ownNames) ? parsed.ownNames : defaults.ownNames.slice(); st.profile = Object.assign({}, defaults.profile, st.profile || {}); st.baseline = Object.assign({}, defaults.baseline, st.baseline || {}); st.scenario = Object.assign({}, defaults.scenario, st.scenario || {}); st.scenario.overrides = (st.scenario.overrides && typeof st.scenario.overrides === 'object') ? st.scenario.overrides : {}; st.merchantRules = st.merchantRules || {}; st.customCategories = (parsed.customCategories && typeof parsed.customCategories === 'object') ? parsed.customCategories : {}; if (!Array.isArray(st.txs)) st.txs = defaults.txs.slice(); if (!Array.isArray(st.pots)) st.pots = defaults.pots.slice(); if (!Array.isArray(st.contracts)) st.contracts = defaults.contracts.slice(); return st; } catch (e) { return Object.assign({}, defaults); } }
 
       var state = loadState();
       function setSyncUI(msg, isOn, isOk) { var box = document.getElementById('cloud-sync-status'); if (box) { box.textContent = msg; box.className = 'status-box' + (isOk ? ' ok' : ''); } var dot = document.getElementById('hdr-sync-dot'); if (dot) dot.classList.toggle('on', Boolean(isOn)); var btn = document.getElementById('live-sync-btn'); if (btn) btn.textContent = isOn ? 'Live Sync uitzetten' : 'Live Sync aanzetten'; }
@@ -716,7 +752,7 @@
       function toast(m, undoFn) { var el = document.getElementById('toast'), msg = document.getElementById('toast-msg'), btn = document.getElementById('toast-undo'); if (!el || !msg) return; msg.textContent = m; undoAction = typeof undoFn === 'function' ? undoFn : null; if (btn) btn.style.display = undoAction ? 'inline-flex' : 'none'; el.classList.add('show'); clearTimeout(toast._t); toast._t = setTimeout(function () { el.classList.remove('show'); undoAction = null; }, undoAction ? 5500 : 2200); }
 
       async function pushToCloud(silent) { try { if (!window.KompasCloud) throw new Error('Firebase module nog niet geladen.'); var room = (document.getElementById('sync-room').value || localStorage.getItem(SYNC_ROOM_KEY) || '').trim(); var pass = (document.getElementById('sync-pass').value || localStorage.getItem(SYNC_PASS_KEY) || '').trim(); if (!room || pass.length < 6) throw new Error('Vul een huishoud-code en wachtwoord (min. 6 tekens) in.'); localStorage.setItem(SYNC_ROOM_KEY, room); localStorage.setItem(SYNC_PASS_KEY, pass); var blob = await cryptoPack(true, pass, JSON.stringify(state)); var ts = await window.KompasCloud.push(room, blob); localStorage.setItem(SYNC_TS_KEY, String(ts)); setSyncUI('Live verbonden (' + room + ') · laatst gepusht ' + new Date(ts).toLocaleTimeString('nl-NL'), liveSyncActive, true); if (!silent) toast('Naar cloud gepusht'); } catch (err) { setSyncUI('Sync fout: ' + (err && err.message ? err.message : err), liveSyncActive, false); if (!silent) showErr(err && err.message ? err.message : String(err)); } }
-      async function applyRemoteData(data, silent) { try { var pass = (document.getElementById('sync-pass').value || localStorage.getItem(SYNC_PASS_KEY) || '').trim(); if (!pass || !data || !data.blob) return; var localTs = +(localStorage.getItem(SYNC_TS_KEY) || 0); if (silent && (+data.updatedAt || 0) <= localTs) return; var parsed = JSON.parse(await cryptoPack(false, pass, data.blob)); state = Object.assign({}, defaults, parsed); state.ownAccounts = Array.isArray(parsed.ownAccounts) ? parsed.ownAccounts : []; state.ownNames = Array.isArray(parsed.ownNames) ? parsed.ownNames : defaults.ownNames.slice(); state.scenario = Object.assign({}, defaults.scenario, state.scenario || {}); state.scenario.overrides = (state.scenario.overrides && typeof state.scenario.overrides === 'object') ? state.scenario.overrides : {}; localStorage.setItem(SYNC_TS_KEY, String(data.updatedAt || Date.now())); didInitMonth = false; save(true); syncOwnAccountsInput(); syncScenarioFieldsFromState(); safeRender(); renderCustomCategories(); renderRulesList(); setSyncUI('Live gesynchroniseerd · ' + new Date(data.updatedAt || Date.now()).toLocaleTimeString('nl-NL'), liveSyncActive, true); if (!silent) toast('Cloud-data opgehaald'); } catch (err) { setSyncUI('Ontsleutelen mislukt (klopt het wachtwoord?)', liveSyncActive, false); } }
+      async function applyRemoteData(data, silent) { try { var pass = (document.getElementById('sync-pass').value || localStorage.getItem(SYNC_PASS_KEY) || '').trim(); if (!pass || !data || !data.blob) return; var localTs = +(localStorage.getItem(SYNC_TS_KEY) || 0); if (silent && (+data.updatedAt || 0) <= localTs) return; var parsed = JSON.parse(await cryptoPack(false, pass, data.blob)); state = Object.assign({}, defaults, parsed); state.coachPrefs = Object.assign({}, defaults.coachPrefs, parsed.coachPrefs || {}); state.ownAccounts = Array.isArray(parsed.ownAccounts) ? parsed.ownAccounts : []; state.ownNames = Array.isArray(parsed.ownNames) ? parsed.ownNames : defaults.ownNames.slice(); state.scenario = Object.assign({}, defaults.scenario, state.scenario || {}); state.scenario.overrides = (state.scenario.overrides && typeof state.scenario.overrides === 'object') ? state.scenario.overrides : {}; localStorage.setItem(SYNC_TS_KEY, String(data.updatedAt || Date.now())); didInitMonth = false; save(true); syncCoachPrefsUI(); syncOwnAccountsInput(); syncScenarioFieldsFromState(); safeRender(); renderCustomCategories(); renderRulesList(); setSyncUI('Live gesynchroniseerd · ' + new Date(data.updatedAt || Date.now()).toLocaleTimeString('nl-NL'), liveSyncActive, true); if (!silent) toast('Cloud-data opgehaald'); } catch (err) { setSyncUI('Ontsleutelen mislukt (klopt het wachtwoord?)', liveSyncActive, false); } }
       async function startLiveSync() { var room = document.getElementById('sync-room').value.trim(), pass = document.getElementById('sync-pass').value.trim(); if (!room || pass.length < 6) return toast('Vul huishoud-code en wachtwoord (min. 6 tekens) in'); if (!window.KompasCloud) return toast('Firebase laadt nog...'); localStorage.setItem(SYNC_ROOM_KEY, room); localStorage.setItem(SYNC_PASS_KEY, pass); localStorage.setItem(SYNC_AUTO_KEY, '1'); liveSyncActive = true; setSyncUI('Verbinden met ' + room + '...', true, false); await window.KompasCloud.listen(room, function (remote) { applyRemoteData(remote, true); }); setSyncUI('Live verbonden (' + room + ')', true, true); toast('Live Sync staat aan'); }
       function stopLiveSync() { liveSyncActive = false; localStorage.removeItem(SYNC_AUTO_KEY); clearTimeout(liveSyncTimer); if (window.KompasCloud) window.KompasCloud.stop(); setSyncUI('Live Sync staat uit.', false, false); toast('Live Sync uitgezet'); }
 
@@ -736,14 +772,27 @@
       function extractCounterIban(tx) { var direct = String((tx && tx.rawCounterAccount) || '').replace(/\s+/g, '').toUpperCase(); var mDirect = direct.match(/[A-Z]{2}\d{2}[A-Z0-9]{8,30}/); if (mDirect && !isOwnIban(mDirect[0])) return mDirect[0]; return ''; }
 
       function normalizeOwnNames() { return (state.ownNames || []).map(function (n) { return String(n || '').toLowerCase().trim(); }).filter(Boolean); }
-      function isOwnName(raw) {
-        var s = String(raw || '').toLowerCase().replace(/\s+/g, ' ').trim();
-        if (!s) return false;
-        var names = normalizeOwnNames();
-        for (var i = 0; i < names.length; i++) {
-          if (names[i].length >= 2 && s.indexOf(names[i]) > -1) return true;
+      function isOwnName(raw) { var s = String(raw || '').toLowerCase().replace(/\s+/g, ' ').trim(); if (!s) return false; var names = normalizeOwnNames(); for (var i = 0; i < names.length; i++) { if (names[i].length >= 2 && s.indexOf(names[i]) > -1) return true; } return false; }
+
+      function formatInlineMd(s) { var out = esc(s); out = out.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>'); out = out.replace(/`([^`]+)`/g, '<code>$1</code>'); return out; }
+      function formatAiResponse(text) {
+        var lines = String(text || '').replace(/\r\n/g, '\n').split('\n'), html = [], inUl = false, inOl = false, para = [];
+        function flushPara() { if (!para.length) return; html.push('<p>' + para.map(formatInlineMd).join('<br>') + '</p>'); para = []; }
+        function closeLists() { if (inUl) { html.push('</ul>'); inUl = false; } if (inOl) { html.push('</ol>'); inOl = false; } }
+        for (var i = 0; i < lines.length; i++) {
+          var line = lines[i].trim();
+          if (!line) { flushPara(); closeLists(); continue; }
+          if (/^[-*]{3,}$/.test(line)) { flushPara(); closeLists(); html.push('<hr>'); continue; }
+          var hMatch = line.match(/^(#{1,4})\s+(.+)$/);
+          if (hMatch) { flushPara(); closeLists(); var lvl = Math.min(4, Math.max(2, hMatch[1].length + 1)); html.push('<h' + lvl + '>' + formatInlineMd(hMatch[2]) + '</h' + lvl + '>'); continue; }
+          var ulMatch = line.match(/^[-*•]\s+(.+)$/);
+          if (ulMatch) { flushPara(); if (inOl) { html.push('</ol>'); inOl = false; } if (!inUl) { html.push('<ul>'); inUl = true; } html.push('<li>' + formatInlineMd(ulMatch[1]) + '</li>'); continue; }
+          var olMatch = line.match(/^\d+[.)]\s+(.+)$/);
+          if (olMatch) { flushPara(); if (inUl) { html.push('</ul>'); inUl = false; } if (!inOl) { html.push('<ol>'); inOl = true; } html.push('<li>' + formatInlineMd(olMatch[1]) + '</li>'); continue; }
+          para.push(line);
         }
-        return false;
+        flushPara(); closeLists();
+        return html.join('') || '<p>Geen antwoord ontvangen.</p>';
       }
 
       function detectCadence(monthsArr, isContract) { if (isContract) return { label: 'Maandelijks', isMonthly: true }; var n = (monthsArr || []).length; if (n <= 1) return { label: 'Incidenteel', isMonthly: false }; if (n <= 3) return { label: 'Kwartaal / wisselend', isMonthly: false }; if (n <= 8) return { label: 'Periodiek', isMonthly: false }; return { label: 'Maandelijks', isMonthly: true }; }
@@ -755,64 +804,89 @@
       function cleanMerchantName(raw) { var s = String(raw || '').trim().replace(/^(bea|sepa|incasso|ideal|betaalpas|euroincasso)\b[\s:*,-]*/i, '').replace(/\b(klantnr|pasnr|nr|iban|bic|bv|b\.v\.|n\.v\.|nv|nl\d{2}[a-z0-9]{10,})\b\.?/gi, ' ').replace(/\b\d{3,}\b/g, ' ').replace(/\s+/g, ' ').trim(); if (!s) return 'Onbekend'; return s.split(' ').slice(0, 3).map(function (w) { return w.charAt(0).toUpperCase() + w.slice(1).toLowerCase(); }).join(' '); }
       function isOwnOrPsp(raw) { var s = String(raw || '').trim(); return !s || /\ben\/of\b|mollie|adyen|buckaroo|paypal|klarna|riverty|cm\.com|stripe|tikkie/i.test(s) || isOwnName(s); }
       function extractNameFromNote(note) { var s = String(note || '').trim(); return s ? cleanMerchantName(s.split(/[:;,]/)[0]) : ''; }
+      function resolveBaseName(tx) { var rm = String((tx && tx.rawMerchant) || '').trim(), rn = String((tx && tx.rawNote) || '').trim(), ownMerchant = isOwnName(rm), combined = (ownMerchant ? '' : rm) + ' ' + rn, ownOrPsp = isOwnOrPsp(rm); for (var i = 0; i < NL_MERCHANTS.length; i++) { var m = NL_MERCHANTS[i], match = combined.match(m.rx); if (match) { var baseName = m.name ? m.name : ((m.keepMerchant && !ownOrPsp) ? cleanMerchantName(rm) : cleanMerchantName(match[0])); return { name: baseName, cat: m.cat, role: m.role, matched: true }; } } var fromNote = extractNameFromNote(rn); if (ownMerchant) return { name: (fromNote && fromNote !== 'Onbekend') ? fromNote : 'Eigen rekening', cat: tx.amount > 0 ? 'Inkomen' : 'Overig', role: tx.amount > 0 ? 'inkomen' : 'variabel', matched: false }; return { name: (ownOrPsp && fromNote && fromNote !== 'Onbekend') ? fromNote : cleanMerchantName(rm), cat: tx.amount > 0 ? 'Inkomen' : 'Overig', role: tx.amount > 0 ? 'inkomen' : 'variabel', matched: false }; }
 
-      function resolveBaseName(tx) {
-        var rm = String((tx && tx.rawMerchant) || '').trim();
-        var rn = String((tx && tx.rawNote) || '').trim();
-        var ownMerchant = isOwnName(rm);
-        var combined = (ownMerchant ? '' : rm) + ' ' + rn;
-        var ownOrPsp = isOwnOrPsp(rm);
-
-        for (var i = 0; i < NL_MERCHANTS.length; i++) {
-          var m = NL_MERCHANTS[i], match = combined.match(m.rx);
-          if (match) {
-            var baseName = m.name ? m.name : ((m.keepMerchant && !ownOrPsp) ? cleanMerchantName(rm) : cleanMerchantName(match[0]));
-            return { name: baseName, cat: m.cat, role: m.role, matched: true };
-          }
-        }
-        var fromNote = extractNameFromNote(rn);
-        if (ownMerchant) {
-          return { name: (fromNote && fromNote !== 'Onbekend') ? fromNote : 'Eigen rekening', cat: tx.amount > 0 ? 'Inkomen' : 'Overig', role: tx.amount > 0 ? 'inkomen' : 'variabel', matched: false };
-        }
-        return { name: (ownOrPsp && fromNote && fromNote !== 'Onbekend') ? fromNote : cleanMerchantName(rm), cat: tx.amount > 0 ? 'Inkomen' : 'Overig', role: tx.amount > 0 ? 'inkomen' : 'variabel', matched: false };
-      }
-
-      function rawMerchantKey(tx) {
-        var iban = extractCounterIban(tx);
-        var rm = String((tx && tx.rawMerchant) || '').toLowerCase().replace(/\s+/g, ' ').trim();
-        if (rm && !isOwnOrPsp(rm)) return 'rm:' + rm + (iban ? '|acc:' + iban : '');
-        var rn = String((tx && tx.rawNote) || '').toLowerCase().replace(/\s+/g, ' ').trim();
-        return 'rn:' + (rn || rm || 'onbekend') + (iban ? '|acc:' + iban : '');
-      }
-
+      function rawMerchantKey(tx) { var iban = extractCounterIban(tx), rm = String((tx && tx.rawMerchant) || '').toLowerCase().replace(/\s+/g, ' ').trim(); if (rm && !isOwnOrPsp(rm)) return 'rm:' + rm + (iban ? '|acc:' + iban : ''); var rn = String((tx && tx.rawNote) || '').toLowerCase().replace(/\s+/g, ' ').trim(); return 'rn:' + (rn || rm || 'onbekend') + (iban ? '|acc:' + iban : ''); }
       function merchantKey(txOrRaw) { if (txOrRaw && typeof txOrRaw === 'object') return rawMerchantKey(txOrRaw); return 'rm:' + String(txOrRaw || '').toLowerCase().replace(/\s+/g, ' ').trim(); }
       function computeRecurring() { var map = {}; state.txs.forEach(function (t) { if (t.amount >= 0) return; var k = rawMerchantKey(t); if (!map[k]) map[k] = {}; map[k][t.month] = true; }); recurringKeys = {}; Object.keys(map).forEach(function (k) { if (Object.keys(map[k]).length >= 2) recurringKeys[k] = true; }); }
 
-      function findRule(tx, cleanedKey) {
-        var rules = state.merchantRules || {};
-        var rk = rawMerchantKey(tx);
-        if (rules[rk]) return rules[rk];
-        var iban = extractCounterIban(tx);
-        if (iban && rules['acc:' + iban]) return rules['acc:' + iban];
-        var rmOnly = 'rm:' + String((tx && tx.rawMerchant) || '').toLowerCase().replace(/\s+/g, ' ').trim();
-        if (rules[rmOnly]) return rules[rmOnly];
-        if (cleanedKey && rules['clean:' + cleanedKey]) return rules['clean:' + cleanedKey];
-        return null;
-      }
-
+      function findRule(tx, cleanedKey) { var rules = state.merchantRules || {}, rk = rawMerchantKey(tx); if (rules[rk]) return rules[rk]; var iban = extractCounterIban(tx); if (iban && rules['acc:' + iban]) return rules['acc:' + iban]; var rmOnly = 'rm:' + String((tx && tx.rawMerchant) || '').toLowerCase().replace(/\s+/g, ' ').trim(); if (rules[rmOnly]) return rules[rmOnly]; if (cleanedKey && rules['clean:' + cleanedKey]) return rules['clean:' + cleanedKey]; return null; }
       function classifyTx(tx) { var allCats = getAllCategories(), base = resolveBaseName(tx), cleanedKey = base.name.toLowerCase(), rk = rawMerchantKey(tx), iban = extractCounterIban(tx); var userRule = findRule(tx, cleanedKey); var name = base.name, cat = base.cat, role = (tx.amount > 0 && base.role !== 'negeer') ? 'inkomen' : base.role; if (!base.matched && cat !== 'Overig' && role === 'variabel' && recurringKeys[rk]) role = 'vast'; if (userRule) { if (userRule.name) name = userRule.name; if (userRule.cat) cat = userRule.cat; if (userRule.role) role = userRule.role; } if (tx.customName) name = tx.customName; if (tx.customCat) cat = tx.customCat; if (tx.customRole) role = tx.customRole; return { key: rk, cleanedKey: cleanedKey, iban: iban, name: name, cat: cat, role: role, color: (allCats[cat] || CATEGORIES['Overig']).color }; }
 
       function getMonths() { return Array.from(new Set(state.txs.map(function (t) { return t.month; }).filter(Boolean))).sort(); }
       function filteredTxs() { return selectedMonth === 'all' ? state.txs : state.txs.filter(function (t) { return t.month === selectedMonth; }); }
       function getIncomeSources() { var map = {}; (state.txs || []).forEach(function (t) { var c = classifyTx(t); if (c.role !== 'inkomen' && (+t.amount || 0) <= 0) return; var key = c.key; if (!map[key]) map[key] = { name: c.name, byMonth: {}, total: 0, count: 0 }; var m = t.month || 'onbekend'; map[key].byMonth[m] = (map[key].byMonth[m] || 0) + Math.abs(+t.amount || 0); map[key].total += Math.abs(+t.amount || 0); map[key].count++; }); return Object.values(map).map(function (s) { var vals = Object.values(s.byMonth); return { name: s.name, months: vals.length, count: s.count, avgMonth: vals.length ? vals.reduce(function (a, b) { return a + b; }, 0) / vals.length : 0, medianMonth: median(vals), total: s.total }; }).sort(function (a, b) { return b.avgMonth - a.avgMonth; }); }
 
+      function buildCoachContext() {
+        computeRecurring();
+        var prefs = state.coachPrefs || defaults.coachPrefs;
+        var months = getMonths();
+        var periodMode = prefs.periodMode || 'selected';
+        var level = prefs.contextLevel || 'extended';
+        var list = filteredTxs(), divisor = selectedMonth === 'all' ? Math.max(1, months.length) : 1, periodLabel = selectedMonth === 'all' ? ('gemiddelde over ' + months.length + ' mnd') : selectedMonth;
+
+        if (periodMode === 'avg_all') {
+          list = state.txs.slice();
+          divisor = Math.max(1, months.length);
+          periodLabel = 'gemiddelde over alle ' + months.length + ' maanden';
+        } else if (periodMode === 'last3') {
+          var last3 = months.slice(-3);
+          list = state.txs.filter(function (t) { return last3.indexOf(t.month) > -1; });
+          divisor = Math.max(1, last3.length);
+          periodLabel = 'laatste 3 maanden (' + last3.join(', ') + ')';
+        }
+
+        var inc = 0, fixed = 0, variable = 0, cats = {}, incSources = {}, groups = {};
+        list.forEach(function (t) {
+          var c = classifyTx(t);
+          if (c.role === 'negeer') return;
+          var amt = Math.abs(+t.amount || 0);
+          if (c.role === 'inkomen') { inc += amt; incSources[c.name] = (incSources[c.name] || 0) + amt; }
+          else { if (c.role === 'vast') fixed += amt; else variable += amt; cats[c.cat] = (cats[c.cat] || 0) + amt; }
+          var gk = c.role + '|' + c.cat + '|' + c.name;
+          if (!groups[gk]) groups[gk] = { role: c.role, cat: c.cat, name: c.name, sum: 0, n: 0 };
+          groups[gk].sum += amt; groups[gk].n++;
+        });
+        inc /= divisor; fixed /= divisor; variable /= divisor;
+        var exp = fixed + variable, free = inc - exp;
+
+        var lines = [
+          'Periode: ' + periodLabel,
+          'Inkomen: ' + fmt(inc) + '/mnd',
+          'Vaste uitgaven: ' + fmt(fixed) + '/mnd',
+          'Variabele uitgaven: ' + fmt(variable) + '/mnd',
+          'Totale uitgaven: ' + fmt(exp) + '/mnd',
+          'Vrij saldo: ' + fmt(free) + '/mnd',
+          'Startbuffer (effectief): ' + fmt(getEffectiveBuffer())
+        ];
+
+        var catCount = Object.keys(cats).length;
+        if (level === 'extended' || level === 'full') {
+          var incLines = Object.entries(incSources).sort(function (a, b) { return b[1] - a[1]; }).map(function (p) { return '- ' + p[0] + ': ' + fmt(p[1] / divisor) + '/mnd'; });
+          var catLines = Object.entries(cats).sort(function (a, b) { return b[1] - a[1]; }).map(function (p) { var v = p[1] / divisor; return '- ' + p[0] + ': ' + fmt(v) + '/mnd (' + Math.round((v / Math.max(0.01, exp)) * 100) + '%)'; });
+          var conLines = (state.contracts || []).map(function (c) { var meta = calcContractMeta(c); return '- ' + c.name + ' (' + c.type + '): ' + fmt(c.amount) + '/mnd, nog ' + meta.remainingMonths + ' mnd'; });
+          var potLines = (state.pots || []).map(function (p) { return '- ' + p.name + ': ' + fmt(p.current) + ' / ' + fmt(p.target); });
+          lines.push('', 'Inkomstenbronnen:', incLines.join('\n') || '- Geen', '', 'Uitgaven per categorie:', catLines.join('\n') || '- Geen', '', 'Contracten:', conLines.join('\n') || '- Geen', '', 'Spaarpotjes:', potLines.join('\n') || '- Geen');
+        }
+
+        if (level === 'full' && state.includeTxInCoach !== false) {
+          var gLines = Object.values(groups).sort(function (a, b) { return b.sum - a.sum; }).slice(0, 35).map(function (g) { return '- [' + g.role + ' / ' + g.cat + '] ' + g.name + ': ' + fmt(g.sum / divisor) + '/mnd (' + g.n + 'x)'; });
+          lines.push('', 'Gegroepeerde posten (zonder IBAN):', gLines.join('\n') || '- Geen');
+        }
+
+        var styleInst = prefs.style === 'short' ? 'Antwoord kort in bullets.' : (prefs.style === 'scan' ? 'Focus op frictie, overlap en besparingskansen.' : 'Geef een heldere analyse met kopjes en korte opsommingen.');
+        return {
+          text: lines.join('\n'),
+          styleInst: styleInst,
+          summary: (level === 'compact' ? 'Compact' : (level === 'full' ? 'Volledig' : 'Uitgebreid')) + ' · ' + periodLabel + ' · Inkomen: ' + fmt(inc) + ' · Vast: ' + fmt(fixed) + ' · Variabel: ' + fmt(variable) + ' · Vrij: ' + fmt(free) + ' · ' + catCount + ' categorieën'
+        };
+      }
+
       function getSelectableCostItems() { var basis = (state.scenario && state.scenario.basis) || 'year12', overrides = (state.scenario && state.scenario.overrides) || {}, items = [], contractNames = {}; (state.contracts || []).forEach(function (c) { contractNames[String(c.name || '').toLowerCase().trim()] = true; var id = 'con:' + c.id, amt = Math.abs(+c.amount || 0), ov = Number(overrides[id]), hasOv = Number.isFinite(ov) && ov >= 0; items.push({ id: id, name: c.name, cat: c.type || 'Contract', cadence: 'Maandelijks', isMonthly: true, monthsCount: 12, yearTotal: amt * 12, avgActive: amt, avgYear12: amt, medianMonth: amt, amount: hasOv ? ov : amt, isOverride: hasOv, isDefaultFixed: c.includeFixed !== false }); }); var map = {}; (state.txs || []).forEach(function (t) { var c = classifyTx(t); if (c.role === 'inkomen' || c.role === 'negeer' || (+t.amount || 0) >= 0) return; var key = c.key; if (!map[key]) map[key] = { id: 'tx:' + key, name: c.name, cat: c.cat + ' · ' + c.role, byMonth: {}, isDefaultFixed: c.role === 'vast' }; var m = t.month || 'onbekend'; map[key].byMonth[m] = (map[key].byMonth[m] || 0) + Math.abs(+t.amount || 0); }); Object.values(map).forEach(function (s) { if (contractNames[String(s.name || '').toLowerCase().trim()]) return; var monthsArr = Object.keys(s.byMonth), vals = Object.values(s.byMonth), yearTotal = vals.reduce(function (a, b) { return a + b; }, 0); var avgActive = vals.length ? yearTotal / vals.length : 0, avgYear12 = yearTotal / 12, med = median(vals); var cad = detectCadence(monthsArr, false); var calcAmount = basis === 'active' ? avgActive : (basis === 'median' ? med : avgYear12); var ov = Number(overrides[s.id]), hasOv = Number.isFinite(ov) && ov >= 0; items.push({ id: s.id, name: s.name, cat: s.cat, cadence: cad.label, isMonthly: cad.isMonthly, monthsCount: vals.length, yearTotal: yearTotal, avgActive: avgActive, avgYear12: avgYear12, medianMonth: med, amount: hasOv ? ov : calcAmount, isOverride: hasOv, isDefaultFixed: s.isDefaultFixed && cad.isMonthly }); }); return items.sort(function (a, b) { return b.amount - a.amount; }); }
 
       function refreshScenarioSourceDropdowns() { var sources = getIncomeSources(), sc = state.scenario || defaults.scenario; var baseOpts = '<option value="">Handmatig bedrag</option>' + sources.map(function (s) { return '<option value="' + esc(s.name) + '">' + esc(s.name) + ' (gem. ' + fmt(s.avgMonth) + '/mnd · med. ' + fmt(s.medianMonth) + ')</option>'; }).join(''); var scOpts = '<option value="">Handmatig / % knoppen</option>' + sources.map(function (s) { return '<option value="' + esc(s.name) + '">' + esc(s.name) + ' (gem. ' + fmt(s.avgMonth) + '/mnd · med. ' + fmt(s.medianMonth) + ')</option>'; }).join(''); var map = { 'base-p1-src': [baseOpts, sc.baseP1Src || ''], 'base-p2-src': [baseOpts, sc.baseP2Src || ''], 'sc-p1-src': [scOpts, sc.scP1Src || ''], 'sc-p2-src': [scOpts, sc.scP2Src || ''] }; Object.keys(map).forEach(function (id) { var el = document.getElementById(id); if (el) { el.innerHTML = map[id][0]; el.value = map[id][1]; } }); }
-      function syncOwnAccountsInput() {
-        var el = document.getElementById('own-ibans'); if (el && document.activeElement !== el) el.value = (state.ownAccounts || []).join('\n');
-        var en = document.getElementById('own-names'); if (en && document.activeElement !== en) en.value = (state.ownNames || []).join('\n');
-      }
+      function syncCoachPrefsUI() { var p = state.coachPrefs || defaults.coachPrefs; var cl = document.getElementById('ai-context-level'), pm = document.getElementById('ai-period-mode'), st = document.getElementById('ai-style'); if (cl) cl.value = p.contextLevel || 'extended'; if (pm) pm.value = p.periodMode || 'selected'; if (st) st.value = p.style || 'analysis'; }
+      function syncOwnAccountsInput() { var el = document.getElementById('own-ibans'); if (el && document.activeElement !== el) el.value = (state.ownAccounts || []).join('\n'); var en = document.getElementById('own-names'); if (en && document.activeElement !== en) en.value = (state.ownNames || []).join('\n'); }
       function syncScenarioFieldsFromState() { var b = state.baseline || defaults.baseline, sc = state.scenario || defaults.scenario; var vals = { 'base-p1': fmtInput(b.p1Salary), 'base-p2': fmtInput(b.p2Salary), 'base-fixed': fmtInput(b.fixedCosts), 'base-var': fmtInput(b.variableCosts), 'sc-p1': fmtInput(sc.p1New), 'sc-p2': fmtInput(sc.p2New), 'sc-extra': fmtInput(sc.extraDelta), 'sc-fixed-delta': fmtInput(sc.fixedDelta) }; Object.keys(vals).forEach(function (id) { var el = document.getElementById(id); if (el && document.activeElement !== el) el.value = vals[id]; }); var undoBtn = document.getElementById('undo-fixed-btn'); if (undoBtn) undoBtn.style.display = (typeof b.prevFixedCosts === 'number' && Number.isFinite(b.prevFixedCosts)) ? 'inline-flex' : 'none'; }
       function renderScenarioCostPicker() { var basis = (state.scenario && state.scenario.basis) || 'year12', items = getSelectableCostItems(); var picked = Array.isArray(state.scenario.selectedIds) ? state.scenario.selectedIds : [], pickedSet = {}, total = 0; picked.forEach(function (id) { pickedSet[id] = true; }); document.getElementById('sc-cost-picker').innerHTML = items.slice(0, 40).map(function (it) { var checked = Boolean(pickedSet[it.id]); if (checked) total += it.amount; var basisLabel = basis === 'active' ? 'gem. actief' : (basis === 'median' ? 'mediaan' : '/12 mnd'); var secondary = 'jaar ' + fmt(it.yearTotal) + ' · ' + it.monthsCount + ' mnd · /12: ' + fmt(it.avgYear12); var cadCls = it.isMonthly ? 'badge-vast' : 'badge-warn'; return '<div class="check-row"><input type="checkbox" data-sc-cost="' + esc(it.id) + '"' + (checked ? ' checked' : '') + ' /><div class="check-meta"><div class="check-title">' + esc(it.name) + ' <span class="badge ' + cadCls + '">' + esc(it.cadence) + '</span>' + (it.isOverride ? ' <span class="badge badge-warn">handmatig</span>' : '') + '</div><div class="check-sub"><span class="badge">' + esc(it.cat) + '</span><span>' + esc(secondary) + '</span></div></div><div class="check-right"><div class="check-amt-wrap"><div class="check-amt tabular">' + fmt(it.amount) + '</div><div class="check-sub-amt tabular">' + (it.isOverride ? 'override' : basisLabel) + '</div></div><input class="override-inp tabular" type="text" inputmode="decimal" data-cost-override="' + esc(it.id) + '" value="' + fmtInput(it.amount) + '" />' + (it.isOverride ? '<button class="mini-reset" type="button" data-reset-override="' + esc(it.id) + '">↺</button>' : '') + '</div></div>'; }).join('') || '<div class="list-row"><div class="bento-sub">Geen kosten gevonden.</div></div>'; var basisBtn = document.getElementById('sc-basis-btn'); if (basisBtn) basisBtn.textContent = basis === 'active' ? 'Basis: Actieve mnd' : (basis === 'median' ? 'Basis: Mediaan' : 'Basis: Jaar / 12'); return total; }
 
@@ -834,7 +908,7 @@
       function renderScenarioTotalsOnly(pickedTotal) { var b = state.baseline || defaults.baseline, sc = state.scenario || defaults.scenario; var baseInc = (+b.p1Salary || 0) + (+b.p2Salary || 0), baseExp = (+b.fixedCosts || 0) + (+b.variableCosts || 0), baseFree = baseInc - baseExp; var newInc = (+sc.p1New || 0) + (+sc.p2New || 0) + (+sc.extraDelta || 0), newFixed = Math.max(0, (+b.fixedCosts || 0) + (+sc.fixedDelta || 0)), newFree = newInc - (newFixed + (+b.variableCosts || 0)), diffM = newFree - baseFree; document.getElementById('sc-base-free').textContent = fmt(baseFree); document.getElementById('sc-free').textContent = fmt(newFree); var diffEl = document.getElementById('sc-diff-m'); diffEl.textContent = (diffM >= 0 ? '+' : '') + fmt(diffM); diffEl.style.color = diffM >= 0 ? 'var(--green)' : 'var(--red)'; document.getElementById('sc-diff-y').textContent = (diffM >= 0 ? '+' : '') + fmt(diffM * 12 * 1.08); var quote = Math.round((newFixed / Math.max(1, newInc)) * 100); document.getElementById('sc-cost-picked-total').textContent = 'Geselecteerd: ' + fmt(pickedTotal) + ' omgerekend/mnd · Woon/vast-quote: ' + quote + '%'; var ratioBase = Math.max(0.01, (+sc.p1New || 0) + (+sc.p2New || 0)), r1 = splitMode === 'ratio' ? (+sc.p1New || 0) / ratioBase : 0.5, r2 = 1 - r1, totalExp = newFixed + (+b.variableCosts || 0); document.getElementById('sc-split-list').innerHTML = '<div class="list-row"><div class="tx-main">Partner 1 (' + Math.round(r1 * 100) + '%)</div><span class="tx-amt tabular">' + fmt(totalExp * r1) + '</span></div><div class="list-row"><div class="tx-main">Partner 2 (' + Math.round(r2 * 100) + '%)</div><span class="tx-amt tabular">' + fmt(totalExp * r2) + '</span></div>'; var loan = parseAmount(document.getElementById('mort-loan').value) || 0, rate = (parseAmount(document.getElementById('mort-rate').value) || 0) / 100 / 12, n = 360; var mp = rate > 0 ? loan * (rate * Math.pow(1 + rate, n)) / (Math.pow(1 + rate, n) - 1) : loan / n; document.getElementById('mort-out').textContent = fmt(mp) + ' / mnd'; document.getElementById('management-plan').innerHTML = '<div class="bento-label">Managementplan (50/30/20)</div><div class="alloc-bar"><div style="width:50%;background:var(--green);"></div><div style="width:30%;background:var(--accent);"></div><div style="width:20%;background:var(--amber);"></div></div><div style="font-size:14px;"><b>' + fmt(diffM * 0.5) + '</b> buffer · <b>' + fmt(diffM * 0.3) + '</b> leefruimte · <b>' + fmt(diffM * 0.2) + '</b> belasting</div>'; document.getElementById('job-checklist').innerHTML = '<li>Check <b>toeslagen</b> &amp; <b>voorlopige aanslag</b>.</li><li>Vergelijk <b>pensioen</b> &amp; <b>vakantiegeld</b>.</li>'; }
       function renderScenario() { refreshScenarioSourceDropdowns(); syncScenarioFieldsFromState(); var pickedTotal = renderScenarioCostPicker(); renderScenarioTotalsOnly(pickedTotal); }
       function renderForecast() { var m = calcMetrics(), effBuf = getEffectiveBuffer(), bufEl = document.getElementById('fc-buf'), retEl = document.getElementById('fc-ret'); if (document.activeElement !== bufEl) bufEl.value = fmtInput(effBuf); retEl.value = state.retPct; document.getElementById('fc-ret-label').textContent = Number(state.retPct).toFixed(1).replace('.', ',') + '%'; var r = (+state.retPct || 0) / 100 / 12, v = +effBuf || 0; fcSeries = []; for (var i = 0; i <= 60; i++) { fcSeries.push(v); v = v * (1 + r) + m.free; } document.getElementById('fc-end').textContent = fmt(fcSeries[60]); document.getElementById('fc-val').textContent = fmt(fcSeries[60]); document.getElementById('fc-monthly').textContent = (m.free >= 0 ? '+' : '') + fmt(m.free); document.getElementById('fc-cov').textContent = m.exp > 0 ? (effBuf / m.exp).toFixed(1).replace('.', ',') + ' mnd' : '∞'; document.getElementById('fc-1y').textContent = fmt(fcSeries[12]); document.getElementById('fc-3y').textContent = fmt(fcSeries[36]); var min = Math.min.apply(null, fcSeries.concat([0])), max = Math.max.apply(null, fcSeries.concat([1000])), W = 600, H = 220, pad = 18; var pts = fcSeries.map(function (val, idx) { return [pad + (idx / 60) * (W - pad * 2), H - pad - ((val - min) / Math.max(max - min, 1)) * (H - pad * 2)]; }); var lp = 'M' + pts[0][0].toFixed(1) + ',' + pts[0][1].toFixed(1); for (var j = 1; j < pts.length; j++) { var cx = (pts[j - 1][0] + pts[j][0]) / 2; lp += ' C' + cx.toFixed(1) + ',' + pts[j - 1][1].toFixed(1) + ' ' + cx.toFixed(1) + ',' + pts[j][1].toFixed(1) + ' ' + pts[j][0].toFixed(1) + ',' + pts[j][1].toFixed(1); } var ap = lp + ' L' + pts[60][0].toFixed(1) + ',' + (H - pad) + ' L' + pts[0][0].toFixed(1) + ',' + (H - pad) + ' Z'; document.getElementById('fc-svg').innerHTML = '<defs><linearGradient id="fcA" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#30D158" stop-opacity="0.36"/><stop offset="100%" stop-color="#30D158" stop-opacity="0"/></linearGradient></defs><path d="' + ap + '" fill="url(#fcA)"></path><path d="' + lp + '" fill="none" stroke="#30D158" stroke-width="3" stroke-linecap="round"></path><line id="fc-l" x1="' + pts[60][0].toFixed(1) + '" x2="' + pts[60][0].toFixed(1) + '" y1="' + pad + '" y2="' + (H - pad) + '" stroke="rgba(255,255,255,0.5)" stroke-dasharray="3 3"/><circle id="fc-d" cx="' + pts[60][0].toFixed(1) + '" cy="' + pts[60][1].toFixed(1) + '" r="5.5" fill="#30D158" stroke="#fff" stroke-width="2"/>'; }
-      function switchTab(nextTab) { tab = nextTab; document.querySelectorAll('.tab-btn').forEach(function (b) { b.classList.toggle('active', b.dataset.tab === tab); }); document.querySelectorAll('.view').forEach(function (v) { v.classList.toggle('active', v.id === 'view-' + tab); }); window.scrollTo(0, 0); safeRender(); renderCustomCategories(); renderRulesList(); syncOwnAccountsInput(); updateHeader(); }
+      function switchTab(nextTab) { tab = nextTab; document.querySelectorAll('.tab-btn').forEach(function (b) { b.classList.toggle('active', b.dataset.tab === tab); }); document.querySelectorAll('.view').forEach(function (v) { v.classList.toggle('active', v.id === 'view-' + tab); }); window.scrollTo(0, 0); safeRender(); renderCustomCategories(); renderRulesList(); syncCoachPrefsUI(); syncOwnAccountsInput(); updateHeader(); }
 
       async function callGemini(promptText, jsonMode) { clearErr(); var key = (state.geminiKey || (document.getElementById('ai-gemini-key') ? document.getElementById('ai-gemini-key').value : '') || '').trim(); var model = (state.geminiModel || (document.getElementById('ai-gemini-model') ? document.getElementById('ai-gemini-model').value : '') || 'gemini-3.5-flash-lite').trim(); if (!key) throw new Error('Vul eerst je Google Gemini API-sleutel in onder Instellingen.'); var cfg = jsonMode ? { responseMimeType: 'application/json' } : {}; var res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent?key=' + encodeURIComponent(key), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ contents: [{ parts: [{ text: promptText }] }], generationConfig: cfg }) }); var data = await res.json(); if (data && data.error) throw new Error(data.error.message || 'Gemini API fout'); return (data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text) || ''; }
 
@@ -852,26 +926,7 @@
 
       function populateCSVControls() { var f = loadedFiles[0]; if (!f) return; var p = state.profile || defaults.profile; var opts = f.headers.map(function (h, i) { return '<option value="' + i + '">Kolom ' + colLetter(i) + ' (' + esc(h || 'leeg') + ')</option>'; }).join(''); var map = { 'csv-own-col': p.ownCol, 'csv-date-col': p.dateCol, 'csv-dc-col': p.dcCol, 'csv-amt-col': p.amtCol, 'csv-counter-col': p.counterCol, 'csv-merch-col': p.merchCol, 'csv-note-col': p.noteCol }; Object.keys(map).forEach(function (id) { var el = document.getElementById(id); if (!el) return; el.innerHTML = '<option value="-1">Geen</option>' + opts; var val = map[id]; el.value = String(val < f.headers.length ? val : -1); }); }
 
-      function rebuildDraft() {
-        var f = loadedFiles[0]; if (!f) return;
-        var p = { ownCol: +document.getElementById('csv-own-col').value, dateCol: +document.getElementById('csv-date-col').value, dcCol: +document.getElementById('csv-dc-col').value, amtCol: +document.getElementById('csv-amt-col').value, counterCol: +document.getElementById('csv-counter-col').value, merchCol: +document.getElementById('csv-merch-col').value, noteCol: +document.getElementById('csv-note-col').value };
-        state.profile = p; var ownSet = new Set(normalizeOwnAccounts()); draftTxs = [];
-        f.rows.forEach(function (r, idx) {
-          var num = parseAmount(r[p.amtCol]); if (!Number.isFinite(num) || num === 0) return;
-          var dir = p.dcCol >= 0 ? parseDir(r[p.dcCol] || '') : 0, amt = dir === -1 ? -Math.abs(num) : (dir === 1 ? Math.abs(num) : num);
-          var ownIban = p.ownCol >= 0 ? String(r[p.ownCol] || '').replace(/\s+/g, '').toUpperCase() : '';
-          if (ownIban) ownSet.add(ownIban);
-          var counterIban = p.counterCol >= 0 ? String(r[p.counterCol] || '').replace(/\s+/g, '').toUpperCase() : '';
-          if (ownSet.has(counterIban)) counterIban = '';
-          var merch = p.merchCol >= 0 ? String(r[p.merchCol] || '').trim() : '';
-          var note = p.noteCol >= 0 ? String(r[p.noteCol] || '').trim() : '';
-          draftTxs.push({ id: 'csv_' + Date.now() + '_' + idx, month: toMonth(r[p.dateCol]), date: String(r[p.dateCol] || '').trim(), rawMerchant: merch || 'Onbekend', rawCounterAccount: counterIban, rawNote: note, amount: amt });
-        });
-        state.ownAccounts = Array.from(ownSet); syncOwnAccountsInput();
-        document.getElementById('csv-status').className = 'status-box ok'; document.getElementById('csv-status').textContent = 'Gelezen: ' + draftTxs.length + ' regels (' + state.ownAccounts.length + ' eigen IBAN uitgesloten).';
-        document.getElementById('csv-preview-body').innerHTML = draftTxs.slice(0, 6).map(function (t) { var c = classifyTx(t); return '<tr><td>' + esc(t.month) + '</td><td>' + esc(c.name) + '</td><td>' + esc(c.cat) + '</td><td>' + esc(c.role) + '</td><td class="tabular">' + fmt(Math.abs(t.amount)) + '</td></tr>'; }).join('');
-        document.getElementById('csv-area').style.display = 'block';
-      }
+      function rebuildDraft() { var f = loadedFiles[0]; if (!f) return; var p = { ownCol: +document.getElementById('csv-own-col').value, dateCol: +document.getElementById('csv-date-col').value, dcCol: +document.getElementById('csv-dc-col').value, amtCol: +document.getElementById('csv-amt-col').value, counterCol: +document.getElementById('csv-counter-col').value, merchCol: +document.getElementById('csv-merch-col').value, noteCol: +document.getElementById('csv-note-col').value }; state.profile = p; var ownSet = new Set(normalizeOwnAccounts()); draftTxs = []; f.rows.forEach(function (r, idx) { var num = parseAmount(r[p.amtCol]); if (!Number.isFinite(num) || num === 0) return; var dir = p.dcCol >= 0 ? parseDir(r[p.dcCol] || '') : 0, amt = dir === -1 ? -Math.abs(num) : (dir === 1 ? Math.abs(num) : num); var ownIban = p.ownCol >= 0 ? String(r[p.ownCol] || '').replace(/\s+/g, '').toUpperCase() : ''; if (ownIban) ownSet.add(ownIban); var counterIban = p.counterCol >= 0 ? String(r[p.counterCol] || '').replace(/\s+/g, '').toUpperCase() : ''; if (ownSet.has(counterIban)) counterIban = ''; var merch = p.merchCol >= 0 ? String(r[p.merchCol] || '').trim() : ''; var note = p.noteCol >= 0 ? String(r[p.noteCol] || '').trim() : ''; draftTxs.push({ id: 'csv_' + Date.now() + '_' + idx, month: toMonth(r[p.dateCol]), date: String(r[p.dateCol] || '').trim(), rawMerchant: merch || 'Onbekend', rawCounterAccount: counterIban, rawNote: note, amount: amt }); }); state.ownAccounts = Array.from(ownSet); syncOwnAccountsInput(); document.getElementById('csv-status').className = 'status-box ok'; document.getElementById('csv-status').textContent = 'Gelezen: ' + draftTxs.length + ' regels (' + state.ownAccounts.length + ' eigen IBAN uitgesloten).'; document.getElementById('csv-preview-body').innerHTML = draftTxs.slice(0, 6).map(function (t) { var c = classifyTx(t); return '<tr><td>' + esc(t.month) + '</td><td>' + esc(c.name) + '</td><td>' + esc(c.cat) + '</td><td>' + esc(c.role) + '</td><td class="tabular">' + fmt(Math.abs(t.amount)) + '</td></tr>'; }).join(''); document.getElementById('csv-area').style.display = 'block'; }
 
       document.getElementById('err-bar').addEventListener('click', clearErr);
       document.getElementById('toast-undo').addEventListener('click', function () { if (typeof undoAction === 'function') { var fn = undoAction; undoAction = null; document.getElementById('toast').classList.remove('show'); fn(); } });
@@ -880,6 +935,20 @@
       if (ownBox) { ownBox.addEventListener('input', function () { state.ownAccounts = ownBox.value.split(/[\n,;]+/).map(function (s) { return s.replace(/\s+/g, '').toUpperCase(); }).filter(Boolean); save(); safeRender(); }); }
       var ownNamesBox = document.getElementById('own-names');
       if (ownNamesBox) { ownNamesBox.addEventListener('input', function () { state.ownNames = ownNamesBox.value.split(/[\n,;]+/).map(function (s) { return s.toLowerCase().trim(); }).filter(Boolean); save(); safeRender(); }); }
+
+      ['ai-context-level', 'ai-period-mode', 'ai-style'].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (!el) return;
+        el.addEventListener('change', function () {
+          state.coachPrefs = state.coachPrefs || Object.assign({}, defaults.coachPrefs);
+          if (id === 'ai-context-level') state.coachPrefs.contextLevel = el.value;
+          if (id === 'ai-period-mode') state.coachPrefs.periodMode = el.value;
+          if (id === 'ai-style') state.coachPrefs.style = el.value;
+          save();
+          var prev = document.getElementById('ai-vault-preview');
+          if (prev) prev.textContent = buildCoachContext().summary;
+        });
+      });
 
       document.addEventListener('change', function (e) {
         if (e.target.closest('#csv-own-col,#csv-date-col,#csv-dc-col,#csv-amt-col,#csv-counter-col,#csv-merch-col,#csv-note-col')) { rebuildDraft(); return; }
@@ -914,8 +983,18 @@
 
           var act = e.target.closest('[data-action]'); if (!act) return; var a = act.dataset.action;
           if (a === 'detect-contracts-csv') detectContractsFromCsv();
-          else if (a === 'run-gemini-coach') { var m = calcMetrics(), q = (document.getElementById('ai-prompt').value || '').trim() || 'Analyseer mijn transacties, spaarpotjes en contracten en geef concreet advies.'; var btn2 = document.getElementById('gemini-coach-btn'); btn2.textContent = 'Gemini denkt na...'; try { var ctx = 'Selectie: ' + selectedMonth + ', Inkomen: ' + fmt(m.inc) + ', Vast: ' + fmt(m.fixed) + ', Variabel: ' + fmt(m.variable) + ', Vrij: ' + fmt(m.free) + ', Buffer: ' + fmt(getEffectiveBuffer()); document.getElementById('ai-vault-preview').textContent = 'Context: ' + ctx; var ans = await callGemini('Je bent een nuchtere Nederlandse financieel adviseur. ' + ctx + '\n\nVraag: ' + q, false); document.getElementById('ai-answer').textContent = ans; } finally { btn2.textContent = 'Vraag aan Gemini Coach'; } }
-          else if (a === 'run-local-coach') { var m2 = calcMetrics(), effB = getEffectiveBuffer(), rate2 = m2.inc > 0 ? Math.round((m2.free / m2.inc) * 100) : 0; document.getElementById('ai-answer').innerHTML = '<b>Lokale check</b> — Spaarquote: ' + rate2 + '% (' + fmt(m2.free) + '/mnd) · Buffer: ' + (effB / Math.max(1, m2.exp)).toFixed(1).replace('.', ',') + ' mnd (' + fmt(effB) + ').'; }
+          else if (a === 'run-gemini-coach') {
+            var q = (document.getElementById('ai-prompt').value || '').trim() || 'Geef een overzicht en analyse van mijn inkomen, vaste en variabele uitgaven, categorieën, contracten en spaarpotjes.';
+            var btn2 = document.getElementById('gemini-coach-btn'); btn2.textContent = 'Gemini denkt na...';
+            try {
+              var ctxObj = buildCoachContext();
+              document.getElementById('ai-vault-preview').textContent = ctxObj.summary;
+              var prompt = 'Antwoord in het Nederlands met nette markdown (kopjes, korte alinea\'s en opsommingen). ' + ctxObj.styleInst + ' Gebruik uitsluitend de onderstaande cijfers uit de app.\n\n' + ctxObj.text + '\n\nVraag: ' + q;
+              var ans = await callGemini(prompt, false);
+              document.getElementById('ai-answer').innerHTML = formatAiResponse(ans);
+            } finally { btn2.textContent = 'Vraag aan Gemini Coach'; }
+          }
+          else if (a === 'run-local-coach') { var m2 = calcMetrics(), effB = getEffectiveBuffer(), rate2 = m2.inc > 0 ? Math.round((m2.free / m2.inc) * 100) : 0; document.getElementById('ai-answer').innerHTML = '<p><strong>Lokale check</strong> — Inkomen: <strong>' + fmt(m2.inc) + '</strong> · Vast: <strong>' + fmt(m2.fixed) + '</strong> · Variabel: <strong>' + fmt(m2.variable) + '</strong> · Spaarquote: <strong>' + rate2 + '%</strong> (' + fmt(m2.free) + '/mnd) · Buffer: <strong>' + (effB / Math.max(1, m2.exp)).toFixed(1).replace('.', ',') + ' mnd</strong> (' + fmt(effB) + ').</p>'; }
           else if (a === 'save-pot') { var pn = document.getElementById('p-name').value.trim(); if (!pn) return toast('Vul een naam in'); var pedit = document.getElementById('p-edit-id').value; var pPayload = { id: pedit || ('p_' + Date.now()), name: pn, kind: document.getElementById('p-kind').value, current: parseAmount(document.getElementById('p-cur').value) || 0, target: parseAmount(document.getElementById('p-tgt').value) || 0, monthly: parseAmount(document.getElementById('p-monthly').value) || 0, note: document.getElementById('p-note').value.trim(), includeBuffer: document.getElementById('p-inc-buf').checked }; if (pedit) state.pots = (state.pots || []).map(function (x) { return x.id === pedit ? pPayload : x; }); else { state.pots = state.pots || []; state.pots.push(pPayload); } save(); safeRender(); document.getElementById('sheet-pot').classList.remove('open'); toast('Spaarpotje opgeslagen'); }
           else if (a === 'save-contract') { var cn = document.getElementById('c-name').value.trim(); if (!cn) return toast('Vul een naam in'); var editId = document.getElementById('c-edit-id').value; var payload = { id: editId || ('c_' + Date.now()), name: cn, type: document.getElementById('c-type').value, startDate: document.getElementById('c-start').value, termMonths: Math.max(0, parseInt(document.getElementById('c-months').value, 10) || 0), noticeDays: Math.max(0, parseInt(document.getElementById('c-notice').value, 10) || 0), amount: Math.abs(parseAmount(document.getElementById('c-amt').value) || 0), ratePct: parseAmount(document.getElementById('c-rate').value) || 0, includeFixed: document.getElementById('c-include').checked, note: document.getElementById('c-note').value.trim() }; if (editId) state.contracts = state.contracts.map(function (x) { return x.id === editId ? payload : x; }); else state.contracts.push(payload); save(); safeRender(); document.getElementById('sheet-contract').classList.remove('open'); toast('Contract opgeslagen'); }
           else if (a === 'save-detail') { var tx = state.txs.find(function (x) { return x.id === activeDetailId; }); if (!tx) return; var nm = document.getElementById('det-merchant').value.trim(), ct = document.getElementById('det-cat').value, rl = document.getElementById('det-role').value; var iban = extractCounterIban(tx), rkExact = rawMerchantKey(tx); if (document.getElementById('det-apply-all').checked) { state.merchantRules[rkExact] = { name: nm, cat: ct, role: rl, rawMerchant: tx.rawMerchant || '', iban: iban }; delete tx.customName; delete tx.customCat; delete tx.customRole; } else { tx.customName = nm; tx.customCat = ct; tx.customRole = rl; } save(); safeRender(); renderRulesList(); document.getElementById('sheet-detail').classList.remove('open'); toast(document.getElementById('det-apply-all').checked ? 'Regel opgeslagen voor deze tegenpartij' : 'Alleen deze transactie aangepast'); }
@@ -935,7 +1014,7 @@
           else if (a === 'toggle-theme') { state.theme = state.theme === 'dark' ? 'light' : 'dark'; save(); document.documentElement.setAttribute('data-theme', state.theme); updateHeader(); }
           else if (a === 'add-custom-cat') { var cname = document.getElementById('cat-name').value.trim(); if (!cname) return; state.customCategories[cname] = { color: document.getElementById('cat-color').value || '#5E5CE6', defRole: document.getElementById('cat-role').value || 'variabel' }; document.getElementById('cat-name').value = ''; save(); safeRender(); renderCustomCategories(); }
           else if (a === 'encrypt-pack') { var pass = document.getElementById('sync-pass').value; if (pass.length < 6) return toast('Minimaal 6 tekens'); document.getElementById('sync-blob').value = await cryptoPack(true, pass, JSON.stringify(state)); toast('Versleuteld'); }
-          else if (a === 'decrypt-pack') { var pass2 = document.getElementById('sync-pass').value, blob = document.getElementById('sync-blob').value; if (!pass2 || !blob) return; state = Object.assign({}, defaults, JSON.parse(await cryptoPack(false, pass2, blob))); if (!state.theme) state.theme = 'dark'; didInitMonth = false; save(); syncOwnAccountsInput(); syncScenarioFieldsFromState(); safeRender(); renderCustomCategories(); renderRulesList(); toast('Geladen'); }
+          else if (a === 'decrypt-pack') { var pass2 = document.getElementById('sync-pass').value, blob = document.getElementById('sync-blob').value; if (!pass2 || !blob) return; state = Object.assign({}, defaults, JSON.parse(await cryptoPack(false, pass2, blob))); if (!state.theme) state.theme = 'dark'; didInitMonth = false; save(); syncCoachPrefsUI(); syncOwnAccountsInput(); syncScenarioFieldsFromState(); safeRender(); renderCustomCategories(); renderRulesList(); toast('Geladen'); }
           else if (a === 'export-json') { var link = document.createElement('a'); link.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' })); link.download = 'kompas-2.0-backup.json'; link.click(); }
           else if (a === 'export-clean-csv') { var header = 'Datum;Maand;Tegenpartij;Categorie;Type;Bedrag'; var body = (state.txs || []).map(function (t) { var c = classifyTx(t); return [t.date, t.month, c.name, c.cat, c.role, fmtInput(t.amount)].join(';'); }); var cLink = document.createElement('a'); cLink.href = URL.createObjectURL(new Blob([[header].concat(body).join('\n')], { type: 'text/csv;charset=utf-8' })); cLink.download = 'kompas-zonder-iban.csv'; cLink.click(); }
           else if (a === 'import-replace' || a === 'import-merge') { var oldTxs = state.txs.slice(); state.txs = a === 'import-replace' ? draftTxs.slice() : state.txs.concat(draftTxs); didInitMonth = false; save(); safeRender(); document.getElementById('sheet-csv').classList.remove('open'); toast(draftTxs.length + ' regels geïmporteerd (regels behouden)', function () { state.txs = oldTxs; didInitMonth = false; save(); safeRender(); }); }
@@ -956,7 +1035,7 @@
       if (savedRoom) document.getElementById('sync-room').value = savedRoom;
       if (savedPass) document.getElementById('sync-pass').value = savedPass;
 
-      syncOwnAccountsInput(); safeRender(); renderCustomCategories(); renderRulesList(); updateHeader();
+      syncCoachPrefsUI(); syncOwnAccountsInput(); safeRender(); renderCustomCategories(); renderRulesList(); updateHeader();
 
       if (localStorage.getItem(SYNC_AUTO_KEY) === '1' && savedRoom && savedPass.length >= 6) {
         setTimeout(function () { if (window.KompasCloud) startLiveSync().catch(function () {}); }, 800);
