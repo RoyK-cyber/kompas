@@ -10,7 +10,7 @@
   <title>Kompas 2.0 — Financieel Overzicht</title>
   <style>
     :root {
-      --bg: #FFFFFF; --bg-alt: #F5F5F7; --surface: rgba(255,255,255,0.86);
+      --bg: #FFFFFF; --bg-alt: #F5F5F7; --surface: rgba(255,255,255,0.88);
       --text: #1D1D1F; --text-secondary: #6E6E73; --text-tertiary: #86868B;
       --border: rgba(0,0,0,0.08); --accent: #0071E3;
       --green: #248A3D; --green-bg: rgba(52,199,89,0.14);
@@ -18,12 +18,12 @@
       --amber: #B25000; --amber-bg: rgba(255,149,0,0.16);
       --hero-text: #F5F5F7; --hero-sub: #A8B0BC;
       --header-dark-bg: rgba(10,10,14,0.68); --header-light-bg: rgba(255,255,255,0.78);
-      --dock-bg: rgba(255,255,255,0.84); --melt-1: #F4F6FA; --melt-2: #EEF3F9;
+      --dock-bg: rgba(255,255,255,0.86); --melt-1: #F4F6FA; --melt-2: #EEF3F9;
       --radius-lg: 26px; --radius-md: 18px;
       --safe-top: env(safe-area-inset-top, 0px); --safe-bottom: env(safe-area-inset-bottom, 0px);
     }
     [data-theme="dark"] {
-      --bg: #050608; --bg-alt: #0C0E14; --surface: rgba(24,26,33,0.86);
+      --bg: #050608; --bg-alt: #0C0E14; --surface: rgba(24,26,33,0.88);
       --text: #F5F5F7; --text-secondary: #A1A1A6; --text-tertiary: #8E8E93;
       --border: rgba(255,255,255,0.12); --accent: #2997FF;
       --green: #30D158; --green-bg: rgba(48,209,88,0.18);
@@ -168,7 +168,7 @@
     .ring-label { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; }
 
     .list-group { background: var(--surface); border-radius: var(--radius-md); border: 0.5px solid var(--border); overflow: hidden; }
-    .list-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 13px 16px; border-bottom: 0.5px solid var(--border); }
+    .list-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 13px 16px; border-bottom: 0.5px solid var(--border); flex-wrap: wrap; }
     .list-row:last-child { border-bottom: 0; }
     .tx-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 13px 16px; border-bottom: 0.5px solid var(--border); cursor: pointer; }
     .tx-row:hover { background: rgba(120,120,128,0.06); }
@@ -185,6 +185,7 @@
     .badge-vast { background: rgba(0,113,227,0.12); color: var(--accent); }
     .badge-inc { background: var(--green-bg); color: var(--green); }
     .badge-neg { background: rgba(120,120,128,0.14); color: var(--text-tertiary); }
+    .badge-warn { background: var(--amber-bg); color: var(--amber); }
 
     .triage-item { padding: 12px 14px; border-bottom: 0.5px solid var(--border); }
     .triage-item:last-child { border-bottom: 0; }
@@ -195,8 +196,8 @@
     }
     .t-chip:hover { border-color: var(--accent); color: var(--accent); }
 
-    .segmented { display: flex; background: rgba(120,120,128,0.14); padding: 3px; border-radius: 12px; gap: 2px; margin-bottom: 14px; }
-    .seg-btn { flex: 1; border: 0; background: transparent; color: var(--text-secondary); padding: 8px 10px; border-radius: 9px; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .segmented { display: flex; background: rgba(120,120,128,0.14); padding: 3px; border-radius: 12px; gap: 2px; margin-bottom: 14px; overflow-x: auto; }
+    .seg-btn { flex: 1; border: 0; background: transparent; color: var(--text-secondary); padding: 8px 10px; border-radius: 9px; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; }
     .seg-btn.active { background: var(--surface); color: var(--text); box-shadow: 0 1px 4px rgba(0,0,0,0.1); }
     .alloc-bar { height: 10px; border-radius: 999px; overflow: hidden; display: flex; background: var(--border); margin: 10px 0 12px; }
 
@@ -208,9 +209,9 @@
     .dock {
       pointer-events: auto; display: flex; gap: 2px; padding: 5px; border-radius: 999px;
       background: var(--dock-bg); backdrop-filter: saturate(180%) blur(24px); -webkit-backdrop-filter: saturate(180%) blur(24px);
-      border: 0.5px solid var(--border); box-shadow: 0 10px 30px rgba(0,0,0,0.16); max-width: 540px; width: 100%;
+      border: 0.5px solid var(--border); box-shadow: 0 10px 30px rgba(0,0,0,0.16); max-width: 620px; width: 100%;
     }
-    .tab-btn { flex: 1; border: 0; background: transparent; color: var(--text-secondary); border-radius: 999px; padding: 8px 4px; font-size: 11px; font-weight: 600; cursor: pointer; min-height: 46px; }
+    .tab-btn { flex: 1; border: 0; background: transparent; color: var(--text-secondary); border-radius: 999px; padding: 8px 3px; font-size: 10px; font-weight: 600; cursor: pointer; min-height: 46px; }
     .tab-btn.active { background: var(--text); color: var(--bg); }
 
     .sheet-backdrop { display: none; position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,0.45); backdrop-filter: blur(8px); align-items: flex-end; justify-content: center; }
@@ -226,7 +227,7 @@
     .field input, .field select, .field textarea { width: 100%; padding: 11px 12px; border-radius: 12px; border: 0.5px solid var(--border); background: var(--bg-alt); color: var(--text); font-size: 15px; font-family: inherit; }
     .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .row-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-    @media (max-width: 620px) { .row-3 { grid-template-columns: 1fr; } }
+    @media (max-width: 620px) { .row-2, .row-3 { grid-template-columns: 1fr; } }
 
     .raw-box { padding: 11px 13px; border-radius: 12px; background: var(--bg-alt); border: 0.5px solid var(--border); font-size: 12px; color: var(--text-secondary); line-height: 1.45; white-space: pre-line; word-break: break-word; }
     .table-wrap { overflow-x: auto; border: 0.5px solid var(--border); border-radius: 12px; margin: 12px 0; }
@@ -251,7 +252,7 @@
   <header class="app-header header-on-dark" id="app-header">
     <div class="brand">
       <span>Kompas</span>
-      <span class="brand-badge">Knab v2.9</span>
+      <span class="brand-badge">Knab v3.0</span>
     </div>
     <div class="header-actions">
       <button class="icon-btn" type="button" data-open-sheet="triage">Overig</button>
@@ -271,7 +272,7 @@
         <div class="hero-actions">
           <button class="pill-btn pill-primary" type="button" data-open-sheet="csv">Knab / Bank CSV</button>
           <button class="pill-btn pill-secondary" type="button" data-open-sheet="triage" id="hero-triage-btn">Overig opruimen</button>
-          <button class="pill-btn pill-secondary" type="button" data-open-sheet="add">+ Post</button>
+          <button class="pill-btn pill-secondary" type="button" data-open-sheet="contract">+ Hypotheek / Lease</button>
         </div>
         <div class="cashflow-bar">
           <div id="bar-fixed" style="background:#2997FF;width:0%"></div>
@@ -313,16 +314,17 @@
     <section class="melt-band-2">
       <div class="band-inner">
         <div class="section-head">
+          <h2 class="section-title">Hypotheek, Leningen, Lease &amp; Contracten</h2>
+          <button class="round-add" type="button" data-open-sheet="contract">+</button>
+        </div>
+        <div class="bento-grid" id="contract-summary" style="margin-bottom:12px;"></div>
+        <div class="list-group" id="contract-list" style="margin-bottom:26px;"></div>
+
+        <div class="section-head">
           <h2 class="section-title">Spaardoelen</h2>
           <button class="round-add" type="button" data-open-sheet="goal">+</button>
         </div>
         <div class="goals-grid" id="goals-grid" style="margin-bottom:26px;"></div>
-
-        <div class="section-head">
-          <h2 class="section-title">Contracten &amp; Leaseauto (.ics)</h2>
-          <button class="round-add" type="button" data-open-sheet="contract">+</button>
-        </div>
-        <div class="list-group" id="contract-list" style="margin-bottom:26px;"></div>
 
         <div class="section-head">
           <h2 class="section-title">Transacties <span style="font-size:13px;font-weight:500;color:var(--text-secondary);">(tik om aan te passen)</span></h2>
@@ -343,20 +345,24 @@
   <main class="view" id="view-scenario">
     <section class="melt-band-1 band-top">
       <div class="band-inner">
-        <h1 class="section-title" style="font-size:30px;margin-bottom:6px;">Nieuwe Baan &amp; Salaris</h1>
-        <p style="color:var(--text-secondary);margin:0 0 16px;font-size:14px;">Vergelijk jullie huidige basis met een nieuw salaris, andere baan of leaseauto.</p>
+        <h1 class="section-title" style="font-size:30px;margin-bottom:6px;">Huidig vs. Nieuw Salaris</h1>
+        <p style="color:var(--text-secondary);margin:0 0 16px;font-size:14px;">Vergelijk jullie huidige salarissen en vaste verplichtingen (hypotheek, leningen, lease) met een nieuw scenario.</p>
 
         <div class="bento-card" style="margin-bottom:14px;">
           <div class="section-head" style="margin-bottom:10px;">
-            <div class="bento-label" style="margin:0;">Huidige basis (nulmeting)</div>
-            <button class="pill-btn pill-ghost" style="min-height:32px;padding:4px 12px;font-size:12px;" type="button" data-action="sync-baseline">Gebruik huidige maand als basis</button>
+            <div class="bento-label" style="margin:0;">Huidige basis (salaris &amp; vaste lasten)</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="pill-btn pill-ghost" style="min-height:32px;padding:4px 12px;font-size:12px;" type="button" data-action="sync-baseline">Uit huidige maand</button>
+              <button class="pill-btn pill-ghost" style="min-height:32px;padding:4px 12px;font-size:12px;" type="button" data-action="sync-contracts-fixed">Vaste lasten uit contracten</button>
+            </div>
           </div>
           <div class="row-2">
             <div class="field"><label for="base-p1">Partner 1 huidig netto (€/mnd)</label><input type="text" inputmode="decimal" id="base-p1" /></div>
             <div class="field"><label for="base-p2">Partner 2 huidig netto (€/mnd)</label><input type="text" inputmode="decimal" id="base-p2" /></div>
           </div>
-          <div class="row-2">
-            <div class="field" style="margin-bottom:0;"><label for="base-fixed">Huidige vaste kosten (€/mnd)</label><input type="text" inputmode="decimal" id="base-fixed" /></div>
+          <div class="row-3">
+            <div class="field" style="margin-bottom:0;"><label for="base-p1-gross">Partner 1 bruto (richtlijn)</label><input type="text" inputmode="decimal" id="base-p1-gross" /></div>
+            <div class="field" style="margin-bottom:0;"><label for="base-fixed">Huidige vaste lasten (€/mnd)</label><input type="text" inputmode="decimal" id="base-fixed" /></div>
             <div class="field" style="margin-bottom:0;"><label for="base-var">Huidige variabele kosten (€/mnd)</label><input type="text" inputmode="decimal" id="base-var" /></div>
           </div>
         </div>
@@ -366,7 +372,11 @@
           <div class="row-3">
             <div class="field"><label for="sc-p1">Partner 1 nieuw netto (€/mnd)</label><input type="text" inputmode="decimal" id="sc-p1" /></div>
             <div class="field"><label for="sc-p2">Partner 2 nieuw netto (€/mnd)</label><input type="text" inputmode="decimal" id="sc-p2" /></div>
-            <div class="field"><label for="sc-extra">Extra verschil (lease/reiskosten +/-)</label><input type="text" inputmode="decimal" id="sc-extra" value="0,00" /></div>
+            <div class="field"><label for="sc-extra">Lease / bijtelling / reiskosten (+/-)</label><input type="text" inputmode="decimal" id="sc-extra" value="0,00" /></div>
+          </div>
+          <div class="row-2">
+            <div class="field" style="margin-bottom:8px;"><label for="sc-p1-gross">Partner 1 nieuw bruto (richtlijn)</label><input type="text" inputmode="decimal" id="sc-p1-gross" /></div>
+            <div class="field" style="margin-bottom:8px;"><label for="sc-fixed-delta">Extra vaste lasten / aflossing (+/-)</label><input type="text" inputmode="decimal" id="sc-fixed-delta" value="0,00" /></div>
           </div>
           <div style="display:flex;flex-wrap:wrap;gap:8px;">
             <button class="pill-btn pill-ghost" style="min-height:36px;padding:6px 12px;font-size:12px;" type="button" data-pct="5">+5%</button>
@@ -379,7 +389,7 @@
           <div class="bento-card"><div class="bento-label">Verschil / mnd</div><div class="bento-value tabular" id="sc-diff-m">€ 0,00</div></div>
           <div class="bento-card"><div class="bento-label">Verschil / jaar (+8%)</div><div class="bento-value tabular" id="sc-diff-y">€ 0,00</div></div>
           <div class="bento-card"><div class="bento-label">Nieuwe ruimte</div><div class="bento-value tabular" id="sc-free">€ 0,00</div></div>
-          <div class="bento-card"><div class="bento-label">5-jaars effect</div><div class="bento-value tabular" id="sc-5y">€ 0,00</div></div>
+          <div class="bento-card"><div class="bento-label">Woon/vast-quote</div><div class="bento-value tabular" id="sc-quote">0%</div></div>
         </div>
         <div class="segmented">
           <button class="seg-btn active" type="button" data-split="ratio">Naar rato (Aanrader)</button>
@@ -437,22 +447,18 @@
     </section>
   </main>
 
-  <!-- GEMINI AI & PRIVACY -->
+  <!-- GEMINI COACH -->
   <main class="view" id="view-ai">
     <section class="melt-band-1 band-top">
       <div class="band-inner">
-        <h1 class="section-title" style="font-size:30px;margin-bottom:6px;">Gemini Coach &amp; Privacy-Kluis</h1>
-        <p style="color:var(--text-secondary);margin:0 0 16px;font-size:14px;">Geeft vrij advies op basis van je cijfers en (optioneel) gegroepeerde transacties, zonder vaste sjabloon-restricties.</p>
+        <h1 class="section-title" style="font-size:30px;margin-bottom:6px;">Gemini Coach</h1>
+        <p style="color:var(--text-secondary);margin:0 0 16px;font-size:14px;">Geeft vrij advies op basis van je transacties, hypotheek/leningen/lease en maandcijfers.</p>
         <div class="bento-card" style="margin-bottom:14px;">
-          <div class="row-2">
-            <div class="field"><label for="ai-gemini-key">Google Gemini API-sleutel (blijft lokaal)</label><input type="password" id="ai-gemini-key" placeholder="AIza..." /></div>
-            <div class="field"><label for="ai-gemini-model">Model</label><select id="ai-gemini-model"><option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (aanbevolen)</option><option value="gemini-2.5-pro">gemini-2.5-pro (diepgaand)</option></select></div>
-          </div>
-          <label style="display:flex;align-items:center;gap:8px;font-size:13px;margin:2px 0 12px;cursor:pointer;">
+          <label style="display:flex;align-items:center;gap:8px;font-size:13px;margin:0 0 12px;cursor:pointer;">
             <input type="checkbox" id="ai-include-tx" checked />
-            <span>Neem gegroepeerde transacties &amp; grootste losse posten mee (zonder IBAN's)</span>
+            <span>Neem gegroepeerde transacties, grootste losse posten &amp; lopende contracten mee (zonder IBAN's)</span>
           </label>
-          <div class="field"><label for="ai-prompt">Vraag aan Gemini Coach</label><textarea id="ai-prompt" rows="3" placeholder="Waar zie je op transactieniveau uitschieters, dubbele afschrijvingen of kansen om te besparen?"></textarea></div>
+          <div class="field"><label for="ai-prompt">Vraag aan Gemini Coach</label><textarea id="ai-prompt" rows="3" placeholder="Waar zie je op transactieniveau uitschieters, dubbele of stijgende posten en kansen met hypotheek/lease?"></textarea></div>
           <div style="display:flex;gap:10px;flex-wrap:wrap;">
             <button class="pill-btn pill-primary" type="button" data-action="run-gemini-coach" id="gemini-coach-btn">Vraag aan Gemini Coach</button>
             <button class="pill-btn pill-ghost" type="button" data-open-sheet="triage">Sorteer Overig met Gemini</button>
@@ -460,14 +466,34 @@
           </div>
         </div>
         <div class="status-box" id="ai-vault-preview">Context-overzicht verschijnt hier bij een vraag.</div>
-        <div class="bento-card ai-prose" id="ai-answer" style="margin-bottom:20px;">Stel een vraag om advies op transactieniveau te krijgen.</div>
+        <div class="bento-card ai-prose" id="ai-answer">Stel een vraag om advies op transactieniveau te krijgen.</div>
+      </div>
+    </section>
+  </main>
 
-        <div class="section-head" style="margin-top:22px;">
-          <h2 class="section-title">Eigen categorieën</h2>
+  <!-- INSTELLINGEN & BACKUP -->
+  <main class="view" id="view-settings">
+    <section class="melt-band-1 band-top">
+      <div class="band-inner">
+        <h1 class="section-title" style="font-size:30px;margin-bottom:6px;">Instellingen &amp; Backup</h1>
+        <p style="color:var(--text-secondary);margin:0 0 16px;font-size:14px;">Alles op één plek: Gemini API, eigen categorieën, opgeslagen regels en versleutelde backup.</p>
+
+        <div class="bento-card" style="margin-bottom:18px;">
+          <div class="bento-label">AI &amp; Weergave</div>
+          <div class="row-2">
+            <div class="field"><label for="ai-gemini-key">Google Gemini API-sleutel (blijft lokaal)</label><input type="password" id="ai-gemini-key" placeholder="AIza..." /></div>
+            <div class="field"><label for="ai-gemini-model">Model</label><select id="ai-gemini-model"><option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (aanbevolen)</option><option value="gemini-2.5-pro">gemini-2.5-pro (diepgaand)</option></select></div>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button class="pill-btn pill-ghost" type="button" data-action="toggle-theme">Licht / Donker thema</button>
+            <button class="pill-btn pill-ghost" type="button" data-open-sheet="csv">CSV-kolommen &amp; import</button>
+          </div>
         </div>
+
+        <div class="section-head"><h2 class="section-title">Eigen categorieën</h2></div>
         <div class="bento-card" style="margin-bottom:12px;">
           <div class="row-3">
-            <div class="field" style="margin-bottom:0;"><label for="cat-name">Naam</label><input id="cat-name" type="text" placeholder="Bijv. Huisdieren" /></div>
+            <div class="field" style="margin-bottom:0;"><label for="cat-name">Naam</label><input id="cat-name" type="text" placeholder="Bijv. Tuin &amp; Klussen" /></div>
             <div class="field" style="margin-bottom:0;"><label for="cat-color">Kleur</label><input id="cat-color" type="color" value="#5E5CE6" style="height:42px;padding:4px;" /></div>
             <div class="field" style="margin-bottom:0;"><label for="cat-role">Standaardtype</label><select id="cat-role"><option value="variabel">Variabel</option><option value="vast">Vast</option><option value="inkomen">Inkomen</option><option value="negeer">Negeer / Intern</option></select></div>
           </div>
@@ -479,18 +505,11 @@
           <h2 class="section-title">Opgeslagen regels</h2>
           <button class="pill-btn pill-ghost" style="min-height:34px;padding:6px 12px;font-size:12px;" type="button" data-action="reset-rules">Alles wissen</button>
         </div>
-        <div class="list-group" id="rules-list"></div>
-      </div>
-    </section>
-  </main>
+        <div class="list-group" id="rules-list" style="margin-bottom:20px;"></div>
 
-  <!-- SAMEN -->
-  <main class="view" id="view-sync">
-    <section class="melt-band-1 band-top">
-      <div class="band-inner">
-        <h1 class="section-title" style="font-size:30px;margin-bottom:6px;">Samen &amp; Backup</h1>
+        <div class="section-head"><h2 class="section-title">Backup &amp; Samen (AES-256-GCM)</h2></div>
         <div class="bento-card">
-          <div class="field"><label for="sync-pass">Wachtwoord (AES-256-GCM)</label><input type="password" id="sync-pass" placeholder="Minimaal 6 tekens" /></div>
+          <div class="field"><label for="sync-pass">Wachtwoord (minimaal 6 tekens)</label><input type="password" id="sync-pass" placeholder="Minimaal 6 tekens" /></div>
           <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
             <button class="pill-btn pill-primary" type="button" data-action="encrypt-pack">Versleutel</button>
             <button class="pill-btn pill-ghost" type="button" data-action="decrypt-pack">Ontsleutel</button>
@@ -508,9 +527,34 @@
       <button class="tab-btn" type="button" data-tab="scenario">Scenario</button>
       <button class="tab-btn" type="button" data-tab="forecast">Prognose</button>
       <button class="tab-btn" type="button" data-tab="ai">Gemini</button>
-      <button class="tab-btn" type="button" data-tab="sync">Samen</button>
+      <button class="tab-btn" type="button" data-tab="settings">Instellingen</button>
     </div>
   </nav>
+
+  <!-- SHEET: CONTRACT / HYPOTHEEK / LENING / LEASE -->
+  <div class="sheet-backdrop" id="sheet-contract">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head"><h3 class="sheet-title" id="c-sheet-title">Hypotheek / Lening / Lease / Contract</h3><button class="del-btn" type="button" data-close-sheet>&times;</button></div>
+      <input type="hidden" id="c-edit-id" value="" />
+      <div class="row-2">
+        <div class="field"><label for="c-name">Naam</label><input id="c-name" type="text" placeholder="Bijv. Leaseauto (Ayvens) of Hypotheek" /></div>
+        <div class="field"><label for="c-type">Type</label><select id="c-type"><option value="Hypotheek">Hypotheek</option><option value="Lening">Lening</option><option value="Leaseauto">Leaseauto</option><option value="Energie">Energie</option><option value="Verzekering">Verzekering</option><option value="Telecom">Telecom</option><option value="Abonnement">Abonnement</option><option value="Overig">Overig</option></select></div>
+      </div>
+      <div class="row-3">
+        <div class="field"><label for="c-start">Startdatum</label><input id="c-start" type="date" value="2025-01-01" /></div>
+        <div class="field"><label for="c-months">Looptijd (maanden)</label><input id="c-months" type="number" min="0" max="480" value="48" /></div>
+        <div class="field"><label for="c-notice">Opzegtermijn (dagen)</label><input id="c-notice" type="number" min="0" max="365" value="30" /></div>
+      </div>
+      <div class="row-2">
+        <div class="field"><label for="c-amt">Maandbedrag (€)</label><input id="c-amt" type="text" inputmode="decimal" value="425,00" /></div>
+        <div class="field"><label for="c-rate">Rente % (optioneel)</label><input id="c-rate" type="text" inputmode="decimal" value="0,0" /></div>
+      </div>
+      <div class="field"><label for="c-note">Notities (bijv. rentevast tot, bijtelling, km-bundel)</label><input id="c-note" type="text" placeholder="Optioneel" /></div>
+      <label style="display:flex;align-items:center;gap:8px;font-size:13px;margin:4px 0 14px;cursor:pointer;"><input type="checkbox" id="c-include" checked /><span>Meenemen in vaste lasten bij sync</span></label>
+      <button class="pill-btn pill-primary" style="width:100%;justify-content:center;" type="button" data-action="save-contract">Opslaan</button>
+    </div>
+  </div>
 
   <!-- SHEET: OVERIG OPRUIMEN -->
   <div class="sheet-backdrop" id="sheet-triage">
@@ -607,22 +651,6 @@
     </div>
   </div>
 
-  <div class="sheet-backdrop" id="sheet-contract">
-    <div class="sheet">
-      <div class="sheet-handle"></div>
-      <div class="sheet-head"><h3 class="sheet-title">Nieuw contract / Leaseauto</h3><button class="del-btn" type="button" data-close-sheet>&times;</button></div>
-      <div class="row-2">
-        <div class="field"><label for="c-name">Naam</label><input id="c-name" type="text" placeholder="Bijv. Leaseauto (Ayvens)" /></div>
-        <div class="field"><label for="c-type">Type</label><select id="c-type"><option value="Leaseauto">Leaseauto</option><option value="Energie">Energie</option><option value="Verzekering">Verzekering</option><option value="Telecom">Telecom</option><option value="Overig">Overig</option></select></div>
-      </div>
-      <div class="row-2">
-        <div class="field"><label for="c-date">Eind- / opzegdatum</label><input id="c-date" type="date" value="2027-06-01" /></div>
-        <div class="field"><label for="c-amt">Maandbedrag (€)</label><input id="c-amt" type="text" inputmode="decimal" value="385,00" /></div>
-      </div>
-      <button class="pill-btn pill-primary" style="width:100%;justify-content:center;" type="button" data-action="save-contract">Opslaan</button>
-    </div>
-  </div>
-
   <div class="toast" id="toast"></div>
 
   <script>
@@ -682,8 +710,7 @@
       ];
 
       function currentMonthKey() {
-        var d = new Date();
-        var m = String(d.getMonth() + 1);
+        var d = new Date(), m = String(d.getMonth() + 1);
         return d.getFullYear() + '-' + (m.length < 2 ? '0' + m : m);
       }
 
@@ -692,7 +719,7 @@
 
       var defaults = {
         theme: 'light', buffer: 12000, retPct: 3, geminiKey: '', geminiModel: 'gemini-3.5-flash-lite', includeTxInCoach: true,
-        baseline: { p1Salary: 3100, p2Salary: 2250, fixedCosts: 1652.5, variableCosts: 307.3 },
+        baseline: { p1Salary: 3100, p2Salary: 2250, p1Gross: 4400, fixedCosts: 1652.5, variableCosts: 307.3 },
         profile: { dateCol: 1, merchCol: 6, dcCol: 3, amtCol: 4, noteCol: 9 },
         merchantRules: {},
         customCategories: {},
@@ -701,9 +728,9 @@
           { id: 'g2', name: 'Vakantie', current: 1800, target: 3500 }
         ],
         contracts: [
-          { id: 'c1', name: 'Leaseauto (Ayvens)', type: 'Leaseauto', date: '2028-03-01', amount: 425 },
-          { id: 'c2', name: 'Energiecontract', type: 'Energie', date: '2027-06-01', amount: 210 },
-          { id: 'c3', name: 'Zorgpolis', type: 'Verzekering', date: '2027-12-15', amount: 310 }
+          { id: 'c_hyp', name: 'Hypotheek (St Argenta)', type: 'Hypotheek', startDate: '2022-01-01', termMonths: 360, ratePct: 3.8, noticeDays: 30, amount: 1380, includeFixed: true, note: 'Rentevast tot 2032' },
+          { id: 'c_lease', name: 'Leaseauto (Ayvens)', type: 'Leaseauto', startDate: '2025-03-01', termMonths: 48, ratePct: 0, noticeDays: 30, amount: 425, includeFixed: true, note: 'Inclusief onderhoud & banden' },
+          { id: 'c_ener', name: 'Energiecontract', type: 'Energie', startDate: '2026-06-01', termMonths: 12, ratePct: 0, noticeDays: 30, amount: 210, includeFixed: true, note: 'Voorschot elektra & gas' }
         ],
         txs: [
           { id: 't1', month: '2026-11', date: '2026-11-24', rawMerchant: 'WERKGEVER BV', rawNote: 'Salaris november', amount: 3100 },
@@ -762,6 +789,22 @@
         var n = parseFloat(s); return Number.isFinite(n) ? n : NaN;
       }
 
+      function calcContractMeta(c) {
+        var months = Math.max(0, parseInt(c.termMonths, 10) || 0);
+        var amt = Math.abs(parseAmount(c.amount) || 0);
+        var endDate = c.date || '';
+        if (c.startDate && months > 0) {
+          var d = new Date(c.startDate + 'T00:00:00');
+          if (!isNaN(d.getTime())) { d.setMonth(d.getMonth() + months); endDate = d.toISOString().slice(0, 10); }
+        }
+        var remainingMonths = 0;
+        if (endDate) {
+          var now = new Date(), end = new Date(endDate + 'T00:00:00');
+          remainingMonths = Math.max(0, (end.getFullYear() - now.getFullYear()) * 12 + (end.getMonth() - now.getMonth()));
+        }
+        return { endDate: endDate || '—', remainingMonths: remainingMonths, remainingTotal: remainingMonths * amt };
+      }
+
       function cleanMerchantName(raw) {
         var s = String(raw || '').trim()
           .replace(/^(bea|sepa|incasso|ideal|betaalpas|euroincasso|incasso\s+algemeen|sumup|zettle|izettle)\b[\s:*,-]*/i, '')
@@ -775,13 +818,9 @@
         if (!s) return true;
         return /\ben\/of\b|mollie|adyen|buckaroo|paypal|klarna|riverty|cm\.com|ems\s|ccv\s|stripe|tikkie|sumup|zettle/i.test(s);
       }
-      function extractNameFromNote(note) {
-        var s = String(note || '').trim(); if (!s) return '';
-        return cleanMerchantName(s.split(/[:;,]/)[0]);
-      }
+      function extractNameFromNote(note) { var s = String(note || '').trim(); if (!s) return ''; return cleanMerchantName(s.split(/[:;,]/)[0]); }
       function resolveBaseName(tx) {
-        var combined = (tx.rawMerchant || '') + ' ' + (tx.rawNote || '');
-        var ownOrPsp = isOwnOrPsp(tx.rawMerchant);
+        var combined = (tx.rawMerchant || '') + ' ' + (tx.rawNote || ''), ownOrPsp = isOwnOrPsp(tx.rawMerchant);
         for (var i = 0; i < NL_MERCHANTS.length; i++) {
           var m = NL_MERCHANTS[i], match = combined.match(m.rx);
           if (match) {
@@ -802,8 +841,7 @@
         Object.keys(map).forEach(function (k) { if (Object.keys(map[k]).length >= 2) recurringKeys[k] = true; });
       }
       function classifyTx(tx) {
-        var allCats = getAllCategories();
-        var base = resolveBaseName(tx), key = base.name.toLowerCase(), userRule = state.merchantRules[key];
+        var allCats = getAllCategories(), base = resolveBaseName(tx), key = base.name.toLowerCase(), userRule = state.merchantRules[key];
         var name = base.name, cat = base.cat, role = (tx.amount > 0 && base.role !== 'negeer') ? 'inkomen' : base.role;
         if (!base.matched && role === 'variabel' && recurringKeys[key]) role = 'vast';
         if (userRule) { if (userRule.name) name = userRule.name; if (userRule.cat) cat = userRule.cat; if (userRule.role) role = userRule.role; }
@@ -843,7 +881,11 @@
         var biggestSingle = list.filter(function (t) { return classifyTx(t).role !== 'negeer'; }).sort(function (a, b) { return Math.abs(+b.amount || 0) - Math.abs(+a.amount || 0); }).slice(0, 12).map(function (t) {
           var c = classifyTx(t); return { datum: t.date, naam: c.name, cat: c.cat, bedrag: Math.round((+t.amount || 0) * 100) / 100 };
         });
-        return { topMerchants: topMerchants, biggestSingle: biggestSingle };
+        var contractDigest = state.contracts.map(function (c) {
+          var meta = calcContractMeta(c);
+          return { naam: c.name, type: c.type, maand: c.amount, rente: c.ratePct || 0, nogMaanden: meta.remainingMonths, restVerplichting: Math.round(meta.remainingTotal * 100) / 100 };
+        });
+        return { topMerchants: topMerchants, biggestSingle: biggestSingle, contracts: contractDigest };
       }
 
       function updateHeader() {
@@ -855,8 +897,7 @@
       }
 
       function formatAiMarkdown(raw) {
-        var lines = String(raw || '').replace(/\r\n/g, '\n').split('\n');
-        var html = '', inList = false;
+        var lines = String(raw || '').replace(/\r\n/g, '\n').split('\n'), html = '', inList = false;
         function inlineFmt(str) { return esc(str).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>'); }
         for (var i = 0; i < lines.length; i++) {
           var line = lines[i].trim();
@@ -880,72 +921,65 @@
         return Object.values(map).sort(function (a, b) { return b.total - a.total; });
       }
 
+      function renderContracts() {
+        var totalM = 0, totalRest = 0, leaseM = 0, hypM = 0;
+        state.contracts.forEach(function (c) {
+          var amt = Math.abs(+c.amount || 0), meta = calcContractMeta(c);
+          totalM += amt; totalRest += meta.remainingTotal;
+          if (c.type === 'Leaseauto') leaseM += amt;
+          if (c.type === 'Hypotheek' || c.type === 'Lening') hypM += amt;
+        });
+        document.getElementById('contract-summary').innerHTML =
+          '<div class="bento-card"><div class="bento-label">Maandlasten contracten</div><div class="bento-value tabular">' + fmt(totalM) + '</div></div>' +
+          '<div class="bento-card"><div class="bento-label">Hypotheek &amp; leningen</div><div class="bento-value tabular">' + fmt(hypM) + '</div></div>' +
+          '<div class="bento-card"><div class="bento-label">Leaseauto</div><div class="bento-value tabular">' + fmt(leaseM) + '</div></div>' +
+          '<div class="bento-card"><div class="bento-label">Resterende verplichting</div><div class="bento-value tabular">' + fmt(totalRest) + '</div></div>';
+
+        document.getElementById('contract-list').innerHTML = state.contracts.map(function (c) {
+          var meta = calcContractMeta(c);
+          var rateTxt = (+c.ratePct > 0) ? (' · ' + Number(c.ratePct).toFixed(1).replace('.', ',') + '% rente') : '';
+          var noticeTxt = (+c.noticeDays > 0) ? (' · opzegtermijn ' + c.noticeDays + ' d') : '';
+          return '<div class="list-row"><div class="tx-main"><div class="tx-merchant">' + esc(c.name) + ' <span class="badge badge-vast" style="margin-left:6px;">' + esc(c.type || 'Contract') + '</span>' + (c.includeFixed === false ? ' <span class="badge badge-warn">niet in vast</span>' : '') + '</div><div class="bento-sub tabular">' + fmt(c.amount) + '/mnd · ' + (c.termMonths || 0) + ' mnd (nog ' + meta.remainingMonths + ' mnd · eind ' + esc(meta.endDate) + ')' + rateTxt + noticeTxt + '</div><div class="bento-sub tabular">Restwaarde: <b>' + fmt(meta.remainingTotal) + '</b>' + (c.note ? ' · ' + esc(c.note) : '') + '</div></div><div style="display:flex;gap:6px;align-items:center;"><button class="pill-btn pill-ghost" style="min-height:32px;padding:4px 10px;font-size:12px;" type="button" data-edit-con="' + esc(c.id) + '">Bewerk</button><button class="pill-btn pill-ghost" style="min-height:32px;padding:4px 10px;font-size:12px;" type="button" data-ics="' + esc(c.id) + '">.ics</button><button class="del-btn" type="button" data-del-con="' + esc(c.id) + '">&times;</button></div></div>';
+        }).join('') || '<div class="list-row"><div class="bento-sub">Geen hypotheken, leningen of contracten.</div></div>';
+      }
+
       function renderCustomCategories() {
-        var entries = Object.entries(state.customCategories || {});
-        var el = document.getElementById('custom-cat-list');
-        if (!el) return;
+        var entries = Object.entries(state.customCategories || {}), el = document.getElementById('custom-cat-list'); if (!el) return;
         el.innerHTML = entries.length
-          ? entries.map(function (pair) {
-              var k = pair[0], c = pair[1];
-              return '<div class="list-row"><div class="tx-main"><div class="tx-merchant"><span class="dot" style="background:' + esc(c.color || '#5E5CE6') + ';"></span>' + esc(k) + '</div><div class="bento-sub">' + esc(c.defRole || 'variabel') + '</div></div><button class="del-btn" type="button" data-del-cat="' + esc(k) + '" title="Verwijder categorie">&times;</button></div>';
-            }).join('')
+          ? entries.map(function (pair) { var k = pair[0], c = pair[1]; return '<div class="list-row"><div class="tx-main"><div class="tx-merchant"><span class="dot" style="background:' + esc(c.color || '#5E5CE6') + ';"></span>' + esc(k) + '</div><div class="bento-sub">' + esc(c.defRole || 'variabel') + '</div></div><button class="del-btn" type="button" data-del-cat="' + esc(k) + '">&times;</button></div>'; }).join('')
           : '<div class="list-row"><div class="bento-sub">Nog geen eigen categorieën aangemaakt.</div></div>';
       }
 
       function renderRulesList() {
         var entries = Object.entries(state.merchantRules || {});
         document.getElementById('rules-list').innerHTML = entries.length
-          ? entries.map(function (pair) {
-              var k = pair[0], r = pair[1];
-              return '<div class="list-row"><div class="tx-main"><div class="tx-merchant">' + esc(r.name || k) + '</div><div class="bento-sub">' + esc(r.cat || 'Overig') + ' · ' + esc(r.role || 'variabel') + '</div></div><button class="del-btn" type="button" data-del-rule="' + esc(k) + '" title="Verwijder regel">&times;</button></div>';
-            }).join('')
+          ? entries.map(function (pair) { var k = pair[0], r = pair[1]; return '<div class="list-row"><div class="tx-main"><div class="tx-merchant">' + esc(r.name || k) + '</div><div class="bento-sub">' + esc(r.cat || 'Overig') + ' · ' + esc(r.role || 'variabel') + '</div></div><button class="del-btn" type="button" data-del-rule="' + esc(k) + '">&times;</button></div>'; }).join('')
           : '<div class="list-row"><div class="bento-sub">Geen opgeslagen regels.</div></div>';
       }
 
       function renderTriage() {
-        var allCatsObj = getAllCategories();
-        var groups = getOverigGroups();
-        var allCats = Object.keys(allCatsObj).filter(function (k) { return k !== 'Inkomen' && k !== 'Overig'; });
-        document.getElementById('triage-status').textContent = groups.length
-          ? groups.length + ' unieke bedrijven staan nog op Overig. Kies een categorie of auto-sorteer met Gemini (in batches van 40).'
-          : 'Alles is netjes ingedeeld — geen bedrijven meer onder Overig.';
+        var allCatsObj = getAllCategories(), groups = getOverigGroups(), allCats = Object.keys(allCatsObj).filter(function (k) { return k !== 'Inkomen' && k !== 'Overig'; });
+        document.getElementById('triage-status').textContent = groups.length ? groups.length + ' unieke bedrijven staan nog op Overig. Kies een categorie of auto-sorteer met Gemini (in batches van 40).' : 'Alles is netjes ingedeeld — geen bedrijven meer onder Overig.';
         document.getElementById('triage-list').innerHTML = groups.slice(0, 40).map(function (g) {
           return '<div class="triage-item"><div style="display:flex;justify-content:space-between;gap:10px;"><b>' + esc(g.name) + '</b><span class="tabular" style="font-weight:700;">' + fmt(g.total) + ' (' + g.count + 'x)</span></div><div class="triage-chips">' +
-            allCats.map(function (cat) {
-              return '<button class="t-chip" type="button" data-triage-key="' + esc(g.key) + '" data-triage-name="' + esc(g.name) + '" data-triage-cat="' + esc(cat) + '">' + esc(cat) + '</button>';
-            }).join('') + '</div></div>';
+            allCats.map(function (cat) { return '<button class="t-chip" type="button" data-triage-key="' + esc(g.key) + '" data-triage-name="' + esc(g.name) + '" data-triage-cat="' + esc(cat) + '">' + esc(cat) + '</button>'; }).join('') + '</div></div>';
         }).join('') || '<div style="padding:16px;font-size:13px;color:var(--text-secondary);">Niets meer op te ruimen.</div>';
       }
 
       function renderOverview() {
-        var allCatsObj = getAllCategories();
-        var months = getMonths().sort().reverse();
-        var curM = currentMonthKey();
-
-        if (!didInitMonth) {
-          didInitMonth = true;
-          if (months.indexOf(curM) > -1) selectedMonth = curM;
-          else if (months.length > 0) selectedMonth = months[0];
-          else selectedMonth = 'all';
-        } else if (selectedMonth !== 'all' && months.indexOf(selectedMonth) === -1) {
-          selectedMonth = months.length > 0 ? months[0] : 'all';
-        }
+        var allCatsObj = getAllCategories(), months = getMonths().sort().reverse(), curM = currentMonthKey();
+        if (!didInitMonth) { didInitMonth = true; selectedMonth = months.indexOf(curM) > -1 ? curM : (months.length > 0 ? months[0] : 'all'); }
+        else if (selectedMonth !== 'all' && months.indexOf(selectedMonth) === -1) selectedMonth = months.length > 0 ? months[0] : 'all';
 
         document.getElementById('month-strip').innerHTML =
-          months.map(function (m) {
-            var label = (m === curM) ? (m + ' · Nu') : m;
-            return '<button class="month-pill ' + (selectedMonth === m ? 'active' : '') + '" type="button" data-month="' + m + '">' + label + '</button>';
-          }).concat([
-            '<button class="month-pill ' + (selectedMonth === 'all' ? 'active' : '') + '" type="button" data-month="all">Gemiddelde / Alle</button>'
-          ]).join('');
+          months.map(function (m) { return '<button class="month-pill ' + (selectedMonth === m ? 'active' : '') + '" type="button" data-month="' + m + '">' + (m === curM ? m + ' · Nu' : m) + '</button>'; })
+          .concat(['<button class="month-pill ' + (selectedMonth === 'all' ? 'active' : '') + '" type="button" data-month="all">Gemiddelde / Alle</button>']).join('');
 
         var m = calcMetrics();
         document.getElementById('hero-eyebrow').textContent = selectedMonth === 'all' ? 'Vrije maandruimte (gem. ' + m.divisor + ' mnd)' : 'Vrije ruimte · ' + selectedMonth;
         document.getElementById('hero-free').textContent = fmt(m.free);
         document.getElementById('hero-sub').textContent = 'Inkomen ' + fmt(m.inc) + ' · Vast ' + fmt(m.fixed) + ' · Variabel ' + fmt(m.variable);
-        document.getElementById('leg-fixed').textContent = fmt(m.fixed);
-        document.getElementById('leg-var').textContent = fmt(m.variable);
-        document.getElementById('leg-inc').textContent = fmt(m.inc);
+        document.getElementById('leg-fixed').textContent = fmt(m.fixed); document.getElementById('leg-var').textContent = fmt(m.variable); document.getElementById('leg-inc').textContent = fmt(m.inc);
         document.getElementById('hero-triage-btn').textContent = m.overigCount > 0 ? 'Overig opruimen (' + m.overigCount + ')' : 'Overig opruimen';
 
         var base = Math.max(m.inc, m.exp, 1);
@@ -976,8 +1010,7 @@
           return '<div class="bento-card" style="display:flex;align-items:center;gap:12px;"><svg viewBox="0 0 52 52" width="52" height="52" style="flex-shrink:0;"><circle cx="26" cy="26" r="' + r + '" fill="none" stroke="var(--border)" stroke-width="5"/><circle cx="26" cy="26" r="' + r + '" fill="none" stroke="' + it.color + '" stroke-width="5" stroke-linecap="round" stroke-dasharray="' + dash.toFixed(1) + ' ' + circ.toFixed(1) + '" transform="rotate(-90 26 26)"/></svg><div><div class="bento-label" style="margin:0;">' + it.label + '</div><div class="tabular" style="font-size:18px;font-weight:700;">' + it.val + '%</div><div class="bento-sub">' + it.sub + '</div></div></div>';
         }).join('');
 
-        var entries = Object.entries(m.catTotals).sort(function (a, b) { return b[1] - a[1]; });
-        var totalExp = Math.max(0.01, m.exp), dr = 72, dcirc = 2 * Math.PI * dr, off = 0;
+        var entries = Object.entries(m.catTotals).sort(function (a, b) { return b[1] - a[1]; }), totalExp = Math.max(0.01, m.exp), dr = 72, dcirc = 2 * Math.PI * dr, off = 0;
         document.getElementById('donut-svg').innerHTML = entries.map(function (pair) {
           var cat = pair[0], val = pair[1], dash = (val / totalExp) * dcirc, color = (allCatsObj[cat] || CATEGORIES['Overig']).color;
           var el = '<circle class="donut-seg" data-cat="' + esc(cat) + '" cx="100" cy="100" r="' + dr + '" fill="none" stroke="' + color + '" stroke-width="22" stroke-dasharray="' + dash.toFixed(1) + ' ' + dcirc.toFixed(1) + '" stroke-dashoffset="' + (-off).toFixed(1) + '" transform="rotate(-90 100 100)"/>';
@@ -985,22 +1018,19 @@
         }).join('');
         var actVal = activeCat !== 'all' ? (m.catTotals[activeCat] || 0) : m.exp;
         document.getElementById('donut-label').textContent = activeCat !== 'all' ? activeCat : 'Uitgaven';
-        document.getElementById('donut-val').textContent = fmt(actVal);
-        document.getElementById('donut-pct').textContent = Math.round((actVal / totalExp) * 100) + '%';
+        document.getElementById('donut-val').textContent = fmt(actVal); document.getElementById('donut-pct').textContent = Math.round((actVal / totalExp) * 100) + '%';
         document.getElementById('cat-breakdown').innerHTML = entries.map(function (pair) {
           var cat = pair[0], val = pair[1], color = (allCatsObj[cat] || CATEGORIES['Overig']).color;
           return '<div class="cat-row ' + (activeCat === cat ? 'active' : '') + '" data-cat="' + esc(cat) + '"><span style="display:flex;align-items:center;"><span class="dot" style="background:' + color + ';"></span><b>' + esc(cat) + '</b></span><span class="tabular">' + fmt(val) + ' (' + Math.round((val / totalExp) * 100) + '%)</span></div>';
         }).join('') || '<div class="raw-box">Nog geen uitgaven in deze maand.</div>';
+
+        renderContracts();
 
         var gr = 26, gcirc = 2 * Math.PI * gr;
         document.getElementById('goals-grid').innerHTML = state.goals.map(function (g) {
           var pct = g.target > 0 ? Math.min(100, Math.round((g.current / g.target) * 100)) : 0, dash = (pct / 100) * gcirc;
           return '<div class="goal-card"><div class="ring-wrap"><svg viewBox="0 0 64 64" width="64" height="64"><circle cx="32" cy="32" r="' + gr + '" fill="none" stroke="var(--border)" stroke-width="6"/><circle cx="32" cy="32" r="' + gr + '" fill="none" stroke="var(--green)" stroke-width="6" stroke-linecap="round" stroke-dasharray="' + dash.toFixed(1) + ' ' + gcirc.toFixed(1) + '" transform="rotate(-90 32 32)"/></svg><div class="ring-label tabular">' + pct + '%</div></div><div class="tx-main"><div class="tx-merchant">' + esc(g.name) + '</div><div class="bento-sub tabular">' + fmt(g.current) + ' / ' + fmt(g.target) + '</div><button class="pill-btn pill-ghost" style="min-height:30px;padding:4px 10px;font-size:11px;margin-top:6px;" type="button" data-add-goal="' + esc(g.id) + '">+ € 250</button></div></div>';
         }).join('') || '<div class="raw-box">Nog geen spaardoelen.</div>';
-
-        document.getElementById('contract-list').innerHTML = state.contracts.map(function (c) {
-          return '<div class="list-row"><div class="tx-main"><div class="tx-merchant">' + esc(c.name) + ' <span class="badge badge-vast" style="margin-left:6px;">' + esc(c.type || 'Contract') + '</span></div><div class="bento-sub tabular">Eind-/opzegdatum: ' + esc(c.date) + ' · ' + fmt(c.amount) + '/mnd</div></div><div style="display:flex;gap:8px;align-items:center;"><button class="pill-btn pill-ghost" style="min-height:32px;padding:4px 10px;font-size:12px;" type="button" data-ics="' + esc(c.id) + '">.ics</button><button class="del-btn" type="button" data-del-con="' + esc(c.id) + '">&times;</button></div></div>';
-        }).join('') || '<div class="list-row"><div class="bento-sub">Geen contracten.</div></div>';
 
         var rows = filteredTxs().filter(function (t) {
           var c = classifyTx(t);
@@ -1018,35 +1048,35 @@
 
       function populateBaselineInputs() {
         var b = state.baseline || defaults.baseline;
-        var map = { 'base-p1': b.p1Salary, 'base-p2': b.p2Salary, 'base-fixed': b.fixedCosts, 'base-var': b.variableCosts };
-        Object.keys(map).forEach(function (id) {
-          var el = document.getElementById(id);
-          if (el && document.activeElement !== el) el.value = fmtInput(map[id]);
-        });
-        var sc1 = document.getElementById('sc-p1'), sc2 = document.getElementById('sc-p2');
+        var map = { 'base-p1': b.p1Salary, 'base-p2': b.p2Salary, 'base-p1-gross': b.p1Gross, 'base-fixed': b.fixedCosts, 'base-var': b.variableCosts };
+        Object.keys(map).forEach(function (id) { var el = document.getElementById(id); if (el && document.activeElement !== el) el.value = fmtInput(map[id]); });
+        var sc1 = document.getElementById('sc-p1'), sc2 = document.getElementById('sc-p2'), scG = document.getElementById('sc-p1-gross');
         if (sc1 && !sc1.dataset.touched) sc1.value = fmtInput(b.p1Salary);
         if (sc2 && !sc2.dataset.touched) sc2.value = fmtInput(b.p2Salary);
+        if (scG && !scG.dataset.touched) scG.value = fmtInput(b.p1Gross);
       }
 
       function renderScenario() {
         populateBaselineInputs();
         var baseInc = (parseAmount(document.getElementById('base-p1').value) || 0) + (parseAmount(document.getElementById('base-p2').value) || 0);
-        var baseExp = (parseAmount(document.getElementById('base-fixed').value) || 0) + (parseAmount(document.getElementById('base-var').value) || 0);
-        var baseFree = baseInc - baseExp;
+        var baseFixed = parseAmount(document.getElementById('base-fixed').value) || 0;
+        var baseVar = parseAmount(document.getElementById('base-var').value) || 0;
+        var baseFree = baseInc - (baseFixed + baseVar);
 
-        var p1 = parseAmount(document.getElementById('sc-p1').value) || 0, p2 = parseAmount(document.getElementById('sc-p2').value) || 0, extra = parseAmount(document.getElementById('sc-extra').value) || 0;
-        var newInc = p1 + p2 + extra, newFree = newInc - baseExp, diffM = newFree - baseFree;
+        var p1 = parseAmount(document.getElementById('sc-p1').value) || 0, p2 = parseAmount(document.getElementById('sc-p2').value) || 0;
+        var extra = parseAmount(document.getElementById('sc-extra').value) || 0, fixedDelta = parseAmount(document.getElementById('sc-fixed-delta').value) || 0;
+        var newInc = p1 + p2 + extra, newFixed = Math.max(0, baseFixed + fixedDelta), newFree = newInc - (newFixed + baseVar), diffM = newFree - baseFree;
 
         document.getElementById('sc-diff-m').textContent = (diffM >= 0 ? '+' : '') + fmt(diffM);
         document.getElementById('sc-diff-m').style.color = diffM >= 0 ? 'var(--green)' : 'var(--red)';
         document.getElementById('sc-diff-y').textContent = (diffM >= 0 ? '+' : '') + fmt(diffM * 12 * 1.08);
         document.getElementById('sc-free').textContent = fmt(newFree);
-        document.getElementById('sc-5y').textContent = (diffM >= 0 ? '+' : '') + fmt(diffM * 60);
+        document.getElementById('sc-quote').textContent = Math.round((newFixed / Math.max(1, newInc)) * 100) + '%';
 
-        var ratioBase = Math.max(0.01, p1 + p2), r1 = splitMode === 'ratio' ? p1 / ratioBase : 0.5, r2 = 1 - r1;
+        var ratioBase = Math.max(0.01, p1 + p2), r1 = splitMode === 'ratio' ? p1 / ratioBase : 0.5, r2 = 1 - r1, totalExp = newFixed + baseVar;
         document.getElementById('sc-split-list').innerHTML =
-          '<div class="list-row"><div class="tx-main"><div class="tx-merchant">Partner 1 (' + Math.round(r1 * 100) + '%)</div><div class="bento-sub tabular">Privé over: ' + fmt(p1 - baseExp * r1) + '</div></div><span class="tx-amt tabular">' + fmt(baseExp * r1) + '</span></div>' +
-          '<div class="list-row"><div class="tx-main"><div class="tx-merchant">Partner 2 (' + Math.round(r2 * 100) + '%)</div><div class="bento-sub tabular">Privé over: ' + fmt(p2 - baseExp * r2) + '</div></div><span class="tx-amt tabular">' + fmt(baseExp * r2) + '</span></div>';
+          '<div class="list-row"><div class="tx-main"><div class="tx-merchant">Partner 1 (' + Math.round(r1 * 100) + '%)</div><div class="bento-sub tabular">Privé over: ' + fmt(p1 - totalExp * r1) + '</div></div><span class="tx-amt tabular">' + fmt(totalExp * r1) + '</span></div>' +
+          '<div class="list-row"><div class="tx-main"><div class="tx-merchant">Partner 2 (' + Math.round(r2 * 100) + '%)</div><div class="bento-sub tabular">Privé over: ' + fmt(p2 - totalExp * r2) + '</div></div><span class="tx-amt tabular">' + fmt(totalExp * r2) + '</span></div>';
 
         var loan = parseAmount(document.getElementById('mort-loan').value) || 0, rate = (parseAmount(document.getElementById('mort-rate').value) || 0) / 100 / 12, n = 360;
         var mp = rate > 0 ? loan * (rate * Math.pow(1 + rate, n)) / (Math.pow(1 + rate, n) - 1) : loan / n;
@@ -1087,7 +1117,7 @@
         var gKey = (state.geminiKey || document.getElementById('ai-gemini-key').value || '').trim();
         var model = (document.getElementById('ai-gemini-model').value || state.geminiModel || 'gemini-3.5-flash-lite').trim();
         if (model === 'gemini-2.5-flash') model = 'gemini-3.5-flash-lite';
-        if (!gKey) throw new Error('Vul eerst je Google Gemini API-sleutel in.');
+        if (!gKey) throw new Error('Vul eerst je Google Gemini API-sleutel in onder Instellingen.');
         var cfg = jsonMode ? { responseMimeType: 'application/json' } : {};
         var res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent?key=' + encodeURIComponent(gKey), {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -1096,6 +1126,21 @@
         var data = await res.json();
         if (data && data.error) throw new Error(data.error.message || 'Gemini API fout');
         return (data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text) || '';
+      }
+
+      function openContractSheet(con) {
+        document.getElementById('c-edit-id').value = con ? con.id : '';
+        document.getElementById('c-sheet-title').textContent = con ? 'Contract bewerken' : 'Hypotheek / Lening / Lease / Contract';
+        document.getElementById('c-name').value = con ? con.name : '';
+        document.getElementById('c-type').value = con ? con.type : 'Leaseauto';
+        document.getElementById('c-start').value = con && con.startDate ? con.startDate : '2025-01-01';
+        document.getElementById('c-months').value = con && con.termMonths != null ? con.termMonths : 48;
+        document.getElementById('c-notice').value = con && con.noticeDays != null ? con.noticeDays : 30;
+        document.getElementById('c-amt').value = con ? fmtInput(con.amount) : '425,00';
+        document.getElementById('c-rate').value = con && con.ratePct != null ? String(con.ratePct).replace('.', ',') : '0,0';
+        document.getElementById('c-note').value = con && con.note ? con.note : '';
+        document.getElementById('c-include').checked = con ? (con.includeFixed !== false) : true;
+        document.getElementById('sheet-contract').classList.add('open');
       }
 
       function splitCSV(line, delim) {
@@ -1179,8 +1224,7 @@
       }
 
       function openDetail(id) {
-        var allCatsObj = getAllCategories();
-        var tx = state.txs.find(function (x) { return x.id === id; }); if (!tx) return;
+        var allCatsObj = getAllCategories(), tx = state.txs.find(function (x) { return x.id === id; }); if (!tx) return;
         activeDetailId = id; var c = classifyTx(tx);
         document.getElementById('det-title').textContent = c.name + ' · ' + fmt(Math.abs(tx.amount));
         document.getElementById('det-merchant').value = c.name;
@@ -1198,10 +1242,9 @@
           var mBtn = e.target.closest('[data-month]'); if (mBtn) { selectedMonth = mBtn.dataset.month; safeRender(); return; }
           var catBtn = e.target.closest('[data-cat]'); if (catBtn) { activeCat = activeCat === catBtn.dataset.cat ? 'all' : catBtn.dataset.cat; renderOverview(); return; }
           var detBtn = e.target.closest('[data-open-detail]'); if (detBtn) { openDetail(detBtn.dataset.openDetail); return; }
-          var delRule = e.target.closest('[data-del-rule]');
-          if (delRule) { delete state.merchantRules[delRule.dataset.delRule]; save(); safeRender(); renderRulesList(); toast('Regel verwijderd'); return; }
-          var delCat = e.target.closest('[data-del-cat]');
-          if (delCat) { delete state.customCategories[delCat.dataset.delCat]; save(); safeRender(); renderCustomCategories(); renderTriage(); toast('Categorie verwijderd'); return; }
+          var delRule = e.target.closest('[data-del-rule]'); if (delRule) { delete state.merchantRules[delRule.dataset.delRule]; save(); safeRender(); renderRulesList(); toast('Regel verwijderd'); return; }
+          var delCat = e.target.closest('[data-del-cat]'); if (delCat) { delete state.customCategories[delCat.dataset.delCat]; save(); safeRender(); renderCustomCategories(); renderTriage(); toast('Categorie verwijderd'); return; }
+          var editCon = e.target.closest('[data-edit-con]'); if (editCon) { var found = state.contracts.find(function (x) { return x.id === editCon.dataset.editCon; }); if (found) openContractSheet(found); return; }
           var tChip = e.target.closest('[data-triage-key]');
           if (tChip) {
             var tk = tChip.dataset.triageKey, tn = tChip.dataset.triageName, tc = tChip.dataset.triageCat;
@@ -1211,42 +1254,31 @@
           var tBtn = e.target.closest('[data-tab]');
           if (tBtn) { tab = tBtn.dataset.tab; document.querySelectorAll('.tab-btn').forEach(function (b) { b.classList.toggle('active', b === tBtn); }); document.querySelectorAll('.view').forEach(function (v) { v.classList.toggle('active', v.id === 'view-' + tab); }); window.scrollTo(0, 0); safeRender(); renderCustomCategories(); renderRulesList(); updateHeader(); return; }
           var open = e.target.closest('[data-open-sheet]');
-          if (open) { var sName = open.dataset.openSheet; if (sName === 'triage') renderTriage(); document.getElementById('sheet-' + sName).classList.add('open'); return; }
+          if (open) { var sName = open.dataset.openSheet; if (sName === 'triage') renderTriage(); if (sName === 'contract') openContractSheet(null); else document.getElementById('sheet-' + sName).classList.add('open'); return; }
           if (e.target.closest('[data-close-sheet]') || e.target.classList.contains('sheet-backdrop')) { document.querySelectorAll('.sheet-backdrop').forEach(function (s) { s.classList.remove('open'); }); return; }
           var rBtn = e.target.closest('[data-role-filter]'); if (rBtn) { roleFilter = rBtn.dataset.roleFilter; document.querySelectorAll('[data-role-filter]').forEach(function (b) { b.classList.toggle('active', b === rBtn); }); renderOverview(); return; }
           var sBtn = e.target.closest('[data-split]'); if (sBtn) { splitMode = sBtn.dataset.split; document.querySelectorAll('[data-split]').forEach(function (b) { b.classList.toggle('active', b === sBtn); }); renderScenario(); return; }
           var pBtn = e.target.closest('[data-pct]');
-          if (pBtn) {
-            var k = 1 + (+pBtn.dataset.pct / 100);
-            ['sc-p1', 'sc-p2'].forEach(function (id) { var el = document.getElementById(id); el.dataset.touched = '1'; el.value = fmtInput((parseAmount(el.value) || 0) * k); });
-            renderScenario(); return;
-          }
+          if (pBtn) { var k = 1 + (+pBtn.dataset.pct / 100); ['sc-p1', 'sc-p2'].forEach(function (id) { var el = document.getElementById(id); el.dataset.touched = '1'; el.value = fmtInput((parseAmount(el.value) || 0) * k); }); renderScenario(); return; }
           var addGoal = e.target.closest('[data-add-goal]'); if (addGoal) { var g = state.goals.find(function (x) { return x.id === addGoal.dataset.addGoal; }); if (g) { g.current += 250; save(); renderOverview(); toast('+ € 250,00 bijgeschreven'); } return; }
           var icsBtn = e.target.closest('[data-ics]');
-          if (icsBtn) { var c = state.contracts.find(function (x) { return x.id === icsBtn.dataset.ics; }); if (c) { var ics = 'BEGIN:VCALENDAR\nVERSION:2.0\nBEGIN:VEVENT\nDTSTART:' + c.date.replace(/-/g, '') + '\nSUMMARY:Check ' + (c.type || 'contract') + ': ' + c.name + '\nEND:VEVENT\nEND:VCALENDAR'; var aEl = document.createElement('a'); aEl.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' })); aEl.download = c.name.toLowerCase().replace(/\s+/g, '-') + '.ics'; aEl.click(); toast('.ics gedownload'); } return; }
+          if (icsBtn) { var c = state.contracts.find(function (x) { return x.id === icsBtn.dataset.ics; }); if (c) { var meta = calcContractMeta(c), dt = (meta.endDate && meta.endDate !== '—' ? meta.endDate : currentMonthKey() + '-01').replace(/-/g, ''); var ics = 'BEGIN:VCALENDAR\nVERSION:2.0\nBEGIN:VEVENT\nDTSTART:' + dt + '\nSUMMARY:Check ' + (c.type || 'contract') + ': ' + c.name + '\nEND:VEVENT\nEND:VCALENDAR'; var aEl = document.createElement('a'); aEl.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' })); aEl.download = c.name.toLowerCase().replace(/\s+/g, '-') + '.ics'; aEl.click(); toast('.ics gedownload'); } return; }
           var delCon = e.target.closest('[data-del-con]'); if (delCon) { state.contracts = state.contracts.filter(function (x) { return x.id !== delCon.dataset.delCon; }); save(); renderOverview(); return; }
 
           var act = e.target.closest('[data-action]'); if (!act) return;
           var a = act.dataset.action;
           if (a === 'toggle-theme') { state.theme = state.theme === 'dark' ? 'light' : 'dark'; save(); document.documentElement.setAttribute('data-theme', state.theme); updateHeader(); }
           else if (a === 'add-custom-cat') {
-            var cname = document.getElementById('cat-name').value.trim();
-            var ccolor = document.getElementById('cat-color').value || '#5E5CE6';
-            var crole = document.getElementById('cat-role').value || 'variabel';
-            if (!cname) return toast('Vul een categorienaam in');
-            state.customCategories[cname] = { color: ccolor, defRole: crole };
-            document.getElementById('cat-name').value = '';
-            save(); safeRender(); renderCustomCategories(); renderTriage(); toast('Categorie toegevoegd');
+            var cname = document.getElementById('cat-name').value.trim(), ccolor = document.getElementById('cat-color').value || '#5E5CE6', crole = document.getElementById('cat-role').value || 'variabel';
+            if (!cname) return toast('Vul een categorienaam in'); state.customCategories[cname] = { color: ccolor, defRole: crole }; document.getElementById('cat-name').value = ''; save(); safeRender(); renderCustomCategories(); renderTriage(); toast('Categorie toegevoegd');
           }
           else if (a === 'sync-baseline') {
-            var cm = calcMetrics();
-            state.baseline.p1Salary = Math.round(cm.inc * 100) / 100;
-            state.baseline.p2Salary = 0;
-            state.baseline.fixedCosts = Math.round(cm.fixed * 100) / 100;
-            state.baseline.variableCosts = Math.round(cm.variable * 100) / 100;
-            document.getElementById('sc-p1').dataset.touched = '';
-            document.getElementById('sc-p2').dataset.touched = '';
-            save(); renderScenario(); toast('Huidige maand overgenomen als basis');
+            var cm = calcMetrics(); state.baseline.p1Salary = Math.round(cm.inc * 100) / 100; state.baseline.p2Salary = 0; state.baseline.fixedCosts = Math.round(cm.fixed * 100) / 100; state.baseline.variableCosts = Math.round(cm.variable * 100) / 100;
+            document.getElementById('sc-p1').dataset.touched = ''; document.getElementById('sc-p2').dataset.touched = ''; save(); renderScenario(); toast('Huidige maand overgenomen');
+          }
+          else if (a === 'sync-contracts-fixed') {
+            var sumC = state.contracts.reduce(function (acc, c) { return acc + (c.includeFixed === false ? 0 : Math.abs(+c.amount || 0)); }, 0);
+            state.baseline.fixedCosts = Math.round(sumC * 100) / 100; save(); renderScenario(); toast('Vaste lasten gevuld uit contracten');
           }
           else if (a === 'reset-rules') { state.merchantRules = {}; save(); safeRender(); renderRulesList(); toast('Eigen regels gewist'); }
           else if (a === 'wipe-confirm') {
@@ -1255,37 +1287,25 @@
           }
           else if (a === 'gemini-categorize') {
             var groups = getOverigGroups(); if (!groups.length) return toast('Geen Overig-bedrijven meer');
-            var btn = document.getElementById('gemini-btn'), catNames = Object.keys(allCatsObj).filter(function (k) { return k !== 'Inkomen' && k !== 'Overig'; });
-            var totalMapped = 0;
+            var btn = document.getElementById('gemini-btn'), catNames = Object.keys(allCatsObj).filter(function (k) { return k !== 'Inkomen' && k !== 'Overig'; }), totalMapped = 0;
             for (var i = 0; i < groups.length; i += 40) {
               var batch = groups.slice(i, i + 40);
               btn.textContent = 'Gemini sorteert ' + Math.min(i + 40, groups.length) + '/' + groups.length + '...';
-              var prompt = 'Koppel elke Nederlandse bedrijfsnaam uit deze lijst aan exact 1 categorie uit: ' + JSON.stringify(catNames) + '. Geef ALLEEN geldige JSON terug als object {"bedrijfsnaam": "Categorie"}. Bedrijven: ' + JSON.stringify(batch.map(function (g) { return g.name; }));
-              var txt = await callGemini(prompt, true);
+              var txt = await callGemini('Koppel elke Nederlandse bedrijfsnaam uit deze lijst aan exact 1 categorie uit: ' + JSON.stringify(catNames) + '. Geef ALLEEN geldige JSON terug als object {"bedrijfsnaam": "Categorie"}. Bedrijven: ' + JSON.stringify(batch.map(function (g) { return g.name; })), true);
               var mapped = JSON.parse(txt.replace(/```json|```/g, '').trim());
-              batch.forEach(function (g) {
-                var cat = mapped[g.name];
-                if (cat && allCatsObj[cat]) { state.merchantRules[g.key] = { name: g.name, cat: cat, role: (allCatsObj[cat] && allCatsObj[cat].defRole) || 'variabel' }; totalMapped++; }
-              });
+              batch.forEach(function (g) { var cat = mapped[g.name]; if (cat && allCatsObj[cat]) { state.merchantRules[g.key] = { name: g.name, cat: cat, role: (allCatsObj[cat] && allCatsObj[cat].defRole) || 'variabel' }; totalMapped++; } });
             }
-            btn.textContent = 'Auto-sorteer met Google Gemini API';
-            save(); safeRender(); renderTriage(); renderRulesList(); toast(totalMapped + ' bedrijven gesorteerd met Gemini');
+            btn.textContent = 'Auto-sorteer met Google Gemini API'; save(); safeRender(); renderTriage(); renderRulesList(); toast(totalMapped + ' bedrijven gesorteerd met Gemini');
           }
           else if (a === 'run-gemini-coach') {
-            var m = calcMetrics(), q = document.getElementById('ai-prompt').value.trim() || 'Analyseer mijn transacties, uitschieters, dubbele of stijgende posten en geef concreet advies.';
+            var m = calcMetrics(), q = document.getElementById('ai-prompt').value.trim() || 'Analyseer mijn transacties, hypotheek/leningen/lease en geef concreet advies.';
             var btn2 = document.getElementById('gemini-coach-btn'); btn2.textContent = 'Gemini denkt na...';
-            var includeTx = document.getElementById('ai-include-tx').checked;
-            var digest = includeTx ? buildTxDigest() : null;
+            var includeTx = document.getElementById('ai-include-tx').checked, digest = includeTx ? buildTxDigest() : null;
             var ctx = 'Selectie: ' + selectedMonth + ', Inkomen: ' + fmt(m.inc) + ', Vast: ' + fmt(m.fixed) + ', Variabel: ' + fmt(m.variable) + ', Vrij: ' + fmt(m.free) + ', Buffer: ' + fmt(state.buffer) + ', Categorieën: ' + JSON.stringify(m.catTotals);
-            document.getElementById('ai-vault-preview').textContent = includeTx
-              ? 'Context incl. ' + digest.topMerchants.length + ' tegenpartijen & ' + digest.biggestSingle.length + ' grootste losse posten (zonder IBAN).'
-              : 'Context: alleen totalen & categorieën.';
-            var fullPrompt = 'Je bent een scherpe, nuchtere Nederlandse financiële adviseur. Geef direct en inhoudelijk antwoord op de vraag op basis van de echte transactiegegevens. Wijs concrete bedrijven, uitschieters, herhalingen en bespaarkansen aan.\n\n' + ctx + (includeTx ? '\nTop tegenpartijen: ' + JSON.stringify(digest.topMerchants) + '\nGrootste losse transacties: ' + JSON.stringify(digest.biggestSingle) : '') + '\n\nVraag: ' + q;
-            var ans = await callGemini(fullPrompt, false);
+            document.getElementById('ai-vault-preview').textContent = includeTx ? 'Context incl. ' + digest.topMerchants.length + ' tegenpartijen, ' + digest.biggestSingle.length + ' losse posten & ' + digest.contracts.length + ' contracten (zonder IBAN).' : 'Context: alleen totalen & categorieën.';
+            var ans = await callGemini('Je bent een scherpe, nuchtere Nederlandse financiële adviseur. Geef direct en inhoudelijk antwoord op basis van de echte gegevens.\n\n' + ctx + (includeTx ? '\nContracten: ' + JSON.stringify(digest.contracts) + '\nTop tegenpartijen: ' + JSON.stringify(digest.topMerchants) + '\nGrootste losse transacties: ' + JSON.stringify(digest.biggestSingle) : '') + '\n\nVraag: ' + q, false);
             btn2.textContent = 'Vraag aan Gemini Coach';
-            var outEl = document.getElementById('ai-answer');
-            outEl.className = 'bento-card ai-prose';
-            outEl.innerHTML = formatAiMarkdown(ans);
+            var outEl = document.getElementById('ai-answer'); outEl.className = 'bento-card ai-prose'; outEl.innerHTML = formatAiMarkdown(ans);
           }
           else if (a === 'save-detail') {
             var tx = state.txs.find(function (x) { return x.id === activeDetailId; }); if (!tx) return;
@@ -1297,8 +1317,7 @@
           else if (a === 'delete-detail') { state.txs = state.txs.filter(function (x) { return x.id !== activeDetailId; }); save(); safeRender(); document.getElementById('sheet-detail').classList.remove('open'); toast('Verwijderd'); }
           else if (a === 'save-add') {
             var rm = document.getElementById('f-name').value.trim(), am = Math.abs(parseAmount(document.getElementById('f-amt').value) || 0), ro = document.getElementById('f-role').value, mo = document.getElementById('f-month').value || currentMonthKey();
-            if (!rm || !am) return toast('Vul bedrijf en bedrag in');
-            state.txs.unshift({ id: 'm_' + Date.now(), month: mo, date: mo + '-01', rawMerchant: rm, rawNote: 'Handmatig', amount: ro === 'inkomen' ? am : -am, customRole: ro });
+            if (!rm || !am) return toast('Vul bedrijf en bedrag in'); state.txs.unshift({ id: 'm_' + Date.now(), month: mo, date: mo + '-01', rawMerchant: rm, rawNote: 'Handmatig', amount: ro === 'inkomen' ? am : -am, customRole: ro });
             document.getElementById('f-name').value = ''; document.getElementById('f-amt').value = ''; save(); safeRender(); document.getElementById('sheet-add').classList.remove('open'); toast('Post opgeslagen');
           }
           else if (a === 'save-goal') {
@@ -1306,8 +1325,15 @@
             if (!gn || !gt) return toast('Vul naam en doel in'); state.goals.push({ id: 'g_' + Date.now(), name: gn, current: gc, target: gt }); save(); renderOverview(); document.getElementById('sheet-goal').classList.remove('open'); toast('Spaardoel opgeslagen');
           }
           else if (a === 'save-contract') {
-            var cn = document.getElementById('c-name').value.trim(), ctp = document.getElementById('c-type').value, cd = document.getElementById('c-date').value, ca = parseAmount(document.getElementById('c-amt').value) || 0;
-            if (!cn || !cd) return toast('Vul naam en datum in'); state.contracts.push({ id: 'c_' + Date.now(), name: cn, type: ctp, date: cd, amount: ca }); save(); renderOverview(); document.getElementById('sheet-contract').classList.remove('open'); toast('Contract opgeslagen');
+            var cn = document.getElementById('c-name').value.trim(), ctp = document.getElementById('c-type').value, cstart = document.getElementById('c-start').value;
+            var cmonths = Math.max(0, parseInt(document.getElementById('c-months').value, 10) || 0), cnotice = Math.max(0, parseInt(document.getElementById('c-notice').value, 10) || 0);
+            var ca = Math.abs(parseAmount(document.getElementById('c-amt').value) || 0), crate = parseAmount(document.getElementById('c-rate').value) || 0;
+            var cnote = document.getElementById('c-note').value.trim(), cinc = document.getElementById('c-include').checked, editId = document.getElementById('c-edit-id').value;
+            if (!cn) return toast('Vul een naam in');
+            var payload = { id: editId || ('c_' + Date.now()), name: cn, type: ctp, startDate: cstart, termMonths: cmonths, ratePct: crate, noticeDays: cnotice, amount: ca, includeFixed: cinc, note: cnote };
+            if (editId) state.contracts = state.contracts.map(function (x) { return x.id === editId ? payload : x; });
+            else state.contracts.push(payload);
+            save(); renderOverview(); document.getElementById('sheet-contract').classList.remove('open'); toast(editId ? 'Contract bijgewerkt' : 'Contract opgeslagen');
           }
           else if (a === 'demo-csv') {
             var demo = [
@@ -1321,14 +1347,11 @@
             loadedFiles = [parseFile(demo, 'knab-demo.csv')]; populateCSVControls(); rebuildDraft();
           }
           else if (a === 'import-replace' || a === 'import-merge') {
-            state.txs = a === 'import-replace' ? draftTxs.slice() : state.txs.concat(draftTxs);
-            didInitMonth = false; activeCat = 'all'; save(); safeRender(); document.getElementById('sheet-csv').classList.remove('open'); toast(draftTxs.length + ' transacties gesorteerd');
+            state.txs = a === 'import-replace' ? draftTxs.slice() : state.txs.concat(draftTxs); didInitMonth = false; activeCat = 'all'; save(); safeRender(); document.getElementById('sheet-csv').classList.remove('open'); toast(draftTxs.length + ' transacties gesorteerd');
           }
           else if (a === 'run-local-coach') {
-            var m2 = calcMetrics(), rate2 = m2.inc > 0 ? Math.round((m2.free / m2.inc) * 100) : 0;
-            var outLocal = document.getElementById('ai-answer');
-            outLocal.className = 'bento-card ai-prose';
-            outLocal.innerHTML = '<h3>Lokale check</h3><ul><li><b>Spaarquote:</b> ' + rate2 + '% (' + fmt(m2.free) + '/mnd)</li><li><b>Bufferdekking:</b> ' + (state.buffer / Math.max(1, m2.exp)).toFixed(1).replace('.', ',') + ' maanden</li></ul>';
+            var m2 = calcMetrics(), rate2 = m2.inc > 0 ? Math.round((m2.free / m2.inc) * 100) : 0, outLocal = document.getElementById('ai-answer');
+            outLocal.className = 'bento-card ai-prose'; outLocal.innerHTML = '<h3>Lokale check</h3><ul><li><b>Spaarquote:</b> ' + rate2 + '% (' + fmt(m2.free) + '/mnd)</li><li><b>Bufferdekking:</b> ' + (state.buffer / Math.max(1, m2.exp)).toFixed(1).replace('.', ',') + ' maanden</li></ul>';
           }
           else if (a === 'encrypt-pack') { var pass = document.getElementById('sync-pass').value; if (pass.length < 6) return toast('Minimaal 6 tekens'); document.getElementById('sync-blob').value = await cryptoPack(true, pass, JSON.stringify(state)); toast('Versleuteld'); }
           else if (a === 'decrypt-pack') { var pass2 = document.getElementById('sync-pass').value, blob = document.getElementById('sync-blob').value; if (!pass2 || !blob) return toast('Vul wachtwoord en pakket in'); state = Object.assign({}, defaults, JSON.parse(await cryptoPack(false, pass2, blob))); didInitMonth = false; save(); safeRender(); renderCustomCategories(); renderRulesList(); toast('Pakket geladen'); }
@@ -1347,10 +1370,11 @@
       document.getElementById('ai-gemini-model').addEventListener('change', function (e) { state.geminiModel = e.target.value; save(); });
       document.getElementById('ai-include-tx').addEventListener('change', function (e) { state.includeTxInCoach = e.target.checked; save(); });
 
-      ['base-p1', 'base-p2', 'base-fixed', 'base-var'].forEach(function (id) {
+      ['base-p1', 'base-p2', 'base-p1-gross', 'base-fixed', 'base-var'].forEach(function (id) {
         document.getElementById(id).addEventListener('input', function () {
           state.baseline.p1Salary = parseAmount(document.getElementById('base-p1').value) || 0;
           state.baseline.p2Salary = parseAmount(document.getElementById('base-p2').value) || 0;
+          state.baseline.p1Gross = parseAmount(document.getElementById('base-p1-gross').value) || 0;
           state.baseline.fixedCosts = parseAmount(document.getElementById('base-fixed').value) || 0;
           state.baseline.variableCosts = parseAmount(document.getElementById('base-var').value) || 0;
           save(); renderScenario();
@@ -1363,9 +1387,9 @@
       [['date', 'dateCol'], ['merch', 'merchCol'], ['dc', 'dcCol'], ['amt', 'amtCol'], ['note', 'noteCol']].forEach(function (pair) {
         document.getElementById('csv-' + pair[0] + '-col').addEventListener('change', function (e) { state.profile[pair[1]] = parseInt(e.target.value, 10); save(); rebuildDraft(); });
       });
-      ['sc-p1', 'sc-p2', 'sc-extra', 'mort-loan', 'mort-rate'].forEach(function (id) {
+      ['sc-p1', 'sc-p2', 'sc-p1-gross', 'sc-extra', 'sc-fixed-delta', 'mort-loan', 'mort-rate'].forEach(function (id) {
         var el = document.getElementById(id);
-        el.addEventListener('input', function () { if (id === 'sc-p1' || id === 'sc-p2') el.dataset.touched = '1'; renderScenario(); });
+        el.addEventListener('input', function () { if (id === 'sc-p1' || id === 'sc-p2' || id === 'sc-p1-gross') el.dataset.touched = '1'; renderScenario(); });
       });
       document.getElementById('fc-buf').addEventListener('input', function (e) { state.buffer = parseAmount(e.target.value) || 0; save(); renderForecast(); renderScenario(); });
       document.getElementById('fc-ret').addEventListener('input', function (e) { state.retPct = +e.target.value || 0; save(); renderForecast(); });
