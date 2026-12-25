@@ -402,18 +402,15 @@
       position: fixed; inset: 0; z-index: 70;
       background: rgba(0, 0, 0, 0.44);
       backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
-      display: flex; align-items: flex-end; justify-content: center;
-      visibility: hidden; opacity: 0; pointer-events: none;
-      transition: opacity 0.22s var(--spring), visibility 0.22s var(--spring);
+      display: none; align-items: flex-end; justify-content: center;
+      pointer-events: none;
     }
-    .sheet.is-open { visibility: visible; opacity: 1; pointer-events: auto; }
+    .sheet.is-open { display: flex; pointer-events: auto; }
     .sheet-card {
       background: var(--sheet-bg); border-top: 0.5px solid var(--hairline);
       width: 100%; max-width: 540px; max-height: 88vh; overflow-y: auto; -webkit-overflow-scrolling: touch;
       border-radius: 26px 26px 0 0; padding: 12px 20px calc(24px + env(safe-area-inset-bottom, 0px));
-      transform: translateY(24px); transition: transform 0.28s var(--spring);
     }
-    .sheet.is-open .sheet-card { transform: translateY(0); }
     .grabber { width: 38px; height: 4px; border-radius: var(--pill); background: var(--hairline); margin: 0 auto 12px; }
     .sheet-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
     .sheet-close {
@@ -467,7 +464,10 @@
   </style>
 </head>
 <body>
-  <div id="err-bar" class="err-bar hidden"></div>
+  <div id="err-bar" class="err-bar hidden">
+    <span id="err-msg">Er trad een fout op.</span>
+    <button type="button" data-action="hard-reset" style="margin-left:10px; padding:4px 10px; border:0; border-radius:980px; background:#FFF; color:#D70015; font-weight:600; cursor:pointer;">Herstel app</button>
+  </div>
 
   <!-- ==================== STICKY DYNAMIC HEADER ==================== -->
   <header class="topbar header-on-dark" id="topbar">
@@ -1028,8 +1028,9 @@
 
       /* ==================== SAFE STORAGE & HELPERS ==================== */
       window.addEventListener('error', function (ev) {
-        var b = document.getElementById('err-bar');
-        if (b) { b.textContent = 'Er trad een fout op: ' + (ev.message || 'onbekend'); b.classList.remove('hidden'); }
+        var b = document.getElementById('err-bar'), m = document.getElementById('err-msg');
+        if (m) m.textContent = 'Er trad een fout op: ' + (ev.message || 'onbekend');
+        if (b) b.classList.remove('hidden');
       });
       var SKEY = 'kompas_v2_clean_state', AKEY = 'kompas_v2_ai_key', TKEY = 'kompas_v2_theme';
       var mem = {};
@@ -1062,12 +1063,23 @@
             { id: 'e1', name: 'Hypotheek (netto)', amt: 1280, layer: 'vast', end: '2034-06-01', house: true },
             { id: 'e2', name: 'Energie & Water', amt: 195, layer: 'vast', end: '2027-03-01', house: false },
             { id: 'e3', name: 'Zorgverzekering', amt: 310, layer: 'vast', end: '2027-12-31', house: false },
-      var state = loadState(), chartCache = null, csvDraft = null, wipeConfirmTimer = null;
-      var save = function () { store.set(SKEY, JSON.stringify(state)); };
-
+            { id: 'e4', name: 'Internet & Mobiel', amt: 85, layer: 'maandelijks', end: '2027-02-15', house: false },
+            { id: 'e5', name: 'Streaming & Sport', amt: 72, layer: 'maandelijks', end: '', house: false },
+            { id: 'e6', name: 'Boodschappen', amt: 620, layer: 'vrij', end: '', house: false },
+            { id: 'e7', name: 'Horeca & Uit eten', amt: 190, layer: 'vrij', end: '', house: false }
+          ],
+          pots: [
+            { id: 'p1', name: 'Noodbuffer', cur: 11000, tgt: 15000, mnd: 250 },
+            { id: 'p2', name: 'Vakantie', cur: 2100, tgt: 3500, mnd: 150 },
+            { id: 'p3', name: 'Auto & Onderhoud', cur: 3400, tgt: 6000, mnd: 125 }
+          ],
+          sc: { p1: 2950, p2: 1700, split: 'ratio', mortOn: false, mortAmt: 350000, mortRate: 3.8, mortYrs: 30, cuts: {} },
+          audit: null
+        };
+      }
       function emptyState() {
         return {
-          tab: state.tab || 'overzicht', filter: 'all', donut: null,
+          tab: 'overzicht', filter: 'all', donut: null,
           names: { p1: 'Partner 1', p2: 'Partner 2' },
           buffer: 0, rate: 2.0,
           inc: { p1: 0, p2: 0, toe: 0, ext: 0 },
@@ -1081,10 +1093,17 @@
         try {
           var r = store.get(SKEY); if (!r) return defState();
           var p = JSON.parse(r), d = defState();
-          return Object.assign(d, p, { inc: Object.assign(d.inc, p.inc || {}), sc: Object.assign(d.sc, p.sc || {}, { cuts: (p.sc && p.sc.cuts) || {} }) });
+          var merged = Object.assign(d, p, {
+            names: Object.assign(d.names, (p && p.names) || {}),
+            inc: Object.assign(d.inc, (p && p.inc) || {}),
+            sc: Object.assign(d.sc, (p && p.sc) || {}, { cuts: (p && p.sc && p.sc.cuts) || {} })
+          });
+          if (!Array.isArray(merged.exp)) merged.exp = d.exp;
+          if (!Array.isArray(merged.pots)) merged.pots = d.pots;
+          return merged;
         } catch (e) { return defState(); }
       }
-      var state = loadState(), chartCache = null, csvDraft = null;
+      var state = loadState(), chartCache = null, csvDraft = null, wipeConfirmTimer = null;
       var save = function () { store.set(SKEY, JSON.stringify(state)); };
 
       /* ==================== DYNAMIC HEADER & THEME ==================== */
@@ -1747,6 +1766,12 @@
         var act = actEl.getAttribute('data-action');
         if (act === 'close-backdrop') { if (e.target === actEl) closeSheets(); return; }
         if (act === 'close-sheet') { closeSheets(); return; }
+        if (act === 'hard-reset') {
+          try { localStorage.removeItem(SKEY); } catch (err) {}
+          state = defState(); save();
+          if ($('err-bar')) $('err-bar').classList.add('hidden');
+          switchTab('overzicht'); toast('App hersteld'); return;
+        }
 
         if (act === 'toggle-theme') { applyTheme((document.documentElement.getAttribute('data-theme') || 'light') === 'dark' ? 'light' : 'dark'); renderAll(); }
         else if (act === 'open-csv') { openSheet('sh-csv'); }
@@ -1884,23 +1909,6 @@
           if (ag.ext) state.inc.ext = ag.ext;
           state.audit = ag.audit;
           save(); closeSheets(); renderAll(); toast(ag.rows.length + ' uitgavenposten ' + (mode === 'replace' ? 'ingeladen' : 'toegevoegd'));
-        }
-        else if (act === 'apply-csv' && csvDraft && csvDraft.agg) {
-          var ag = csvDraft.agg, mode = actEl.getAttribute('data-mode') || 'replace';
-          if (mode === 'replace') {
-            state.exp = ag.rows;
-          } else {
-            ag.rows.forEach(function (nr) {
-              var idx = state.exp.findIndex(function (x) { return x.name.toLowerCase() === nr.name.toLowerCase(); });
-              if (idx >= 0) state.exp[idx].amt = nr.amt; else state.exp.push(nr);
-            });
-          }
-          if (ag.p1) { state.inc.p1 = ag.p1; state.sc.p1 = ag.p1; }
-          if (ag.p2) { state.inc.p2 = ag.p2; state.sc.p2 = ag.p2; }
-          if (ag.toe) state.inc.toe = ag.toe;
-          if (ag.ext) state.inc.ext = ag.ext;
-          state.audit = ag.audit;
-          save(); closeSheets(); renderAll(); toast(mode === 'replace' ? 'Bankgegevens ingeladen' : 'Bankgegevens toegevoegd');
         }
         else if (act === 'ai-chip') { $('ai-q').value = actEl.getAttribute('data-q'); }
         else if (act === 'preview-ai' || act === 'ask-ai') {
