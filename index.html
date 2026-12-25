@@ -58,6 +58,8 @@
     .app-header.header-on-light { background: var(--header-light-bg); color: var(--text); border-bottom-color: var(--border); }
     .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 17px; letter-spacing: -0.02em; }
     .brand-badge { font-size: 11px; font-weight: 500; padding: 3px 8px; border-radius: 999px; background: rgba(120,120,128,0.22); }
+    .sync-dot { width: 8px; height: 8px; border-radius: 999px; background: #8E8E93; display: inline-block; margin-right: 4px; }
+    .sync-dot.on { background: #30D158; box-shadow: 0 0 8px rgba(48,209,88,0.7); }
     .header-actions { display: flex; align-items: center; gap: 8px; }
     .icon-btn {
       height: 36px; padding: 0 12px; border-radius: 999px; border: 0;
@@ -145,13 +147,6 @@
     .coach-list { margin: 8px 0 0; padding-left: 18px; font-size: 13px; line-height: 1.55; color: var(--text); }
     .coach-list li { margin-bottom: 4px; }
 
-    .ai-prose { font-size: 14px; line-height: 1.58; color: var(--text); }
-    .ai-prose h3 { margin: 14px 0 6px; font-size: 15px; font-weight: 700; letter-spacing: -0.01em; }
-    .ai-prose h3:first-child { margin-top: 0; }
-    .ai-prose p { margin: 0 0 10px; }
-    .ai-prose ul { margin: 4px 0 12px; padding-left: 18px; }
-    .ai-prose li { margin-bottom: 5px; }
-
     .donut-layout { display: grid; grid-template-columns: 1fr; gap: 20px; align-items: center; }
     @media (min-width: 680px) { .donut-layout { grid-template-columns: 210px 1fr; } }
     .donut-wrap { position: relative; width: 196px; height: 196px; margin: 0 auto; }
@@ -211,8 +206,6 @@
 
     .badge { display: inline-flex; align-items: center; padding: 2px 7px; border-radius: 999px; font-size: 10px; font-weight: 600; background: var(--bg-alt); color: var(--text-secondary); white-space: nowrap; }
     .badge-vast { background: rgba(0,113,227,0.12); color: var(--accent); }
-    .badge-inc { background: var(--green-bg); color: var(--green); }
-    .badge-neg { background: rgba(120,120,128,0.14); color: var(--text-tertiary); }
     .badge-warn { background: var(--amber-bg); color: var(--amber); }
 
     .triage-item { padding: 12px 14px; border-bottom: 0.5px solid var(--border); }
@@ -222,7 +215,6 @@
       border: 0.5px solid var(--border); background: var(--bg-alt); color: var(--text);
       border-radius: 999px; padding: 5px 10px; font-size: 11px; font-weight: 600; cursor: pointer;
     }
-    .t-chip:hover { border-color: var(--accent); color: var(--accent); }
 
     .segmented { display: flex; background: rgba(120,120,128,0.14); padding: 3px; border-radius: 12px; gap: 2px; margin-bottom: 14px; overflow-x: auto; }
     .seg-btn { flex: 1; border: 0; background: transparent; color: var(--text-secondary); padding: 8px 10px; border-radius: 9px; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; }
@@ -280,7 +272,7 @@
   <header class="app-header header-on-dark" id="app-header">
     <div class="brand">
       <span>Kompas</span>
-      <span class="brand-badge">Knab v3.7</span>
+      <span class="brand-badge"><span class="sync-dot" id="hdr-sync-dot"></span>Knab v3.8</span>
     </div>
     <div class="header-actions">
       <button class="icon-btn" type="button" data-open-sheet="triage">Overig</button>
@@ -377,7 +369,7 @@
     <section class="melt-band-1 band-top">
       <div class="band-inner">
         <h1 class="section-title" style="font-size:30px;margin-bottom:6px;">Huidig vs. Nieuw Salaris</h1>
-        <p style="color:var(--text-secondary);margin:0 0 16px;font-size:14px;">Kies per partner zelf de bron, vink maandkosten aan en stel zo nodig een handmatig maandbedrag in als het gemiddelde te laag is.</p>
+        <p style="color:var(--text-secondary);margin:0 0 16px;font-size:14px;">Kies per partner zelf de bron, vink maandkosten aan en stel zo nodig een handmatig maandbedrag in.</p>
 
         <div class="bento-card" style="margin-bottom:14px;">
           <div class="section-head" style="margin-bottom:10px;">
@@ -503,7 +495,7 @@
             <input type="checkbox" id="ai-include-tx" checked />
             <span>Neem gegroepeerde transacties, spaarpotjes &amp; lopende contracten mee (zonder IBAN's)</span>
           </label>
-          <div class="field"><label for="ai-prompt">Vraag aan Gemini Coach</label><textarea id="ai-prompt" rows="3" placeholder="Waar zie je op transactieniveau uitschieters, dubbele of stijgende posten en kansen met hypotheek/lease/potjes?"></textarea></div>
+          <div class="field"><label for="ai-prompt">Vraag aan Gemini Coach</label><textarea id="ai-prompt" rows="3" placeholder="Waar zie je op transactieniveau uitschieters, dubbele of stijgende posten en kansen?"></textarea></div>
           <div style="display:flex;gap:10px;flex-wrap:wrap;">
             <button class="pill-btn pill-primary" type="button" data-action="run-gemini-coach" id="gemini-coach-btn">Vraag aan Gemini Coach</button>
             <button class="pill-btn pill-ghost" type="button" data-open-sheet="triage">Sorteer Overig met Gemini</button>
@@ -521,7 +513,21 @@
     <section class="melt-band-1 band-top">
       <div class="band-inner">
         <h1 class="section-title" style="font-size:30px;margin-bottom:6px;">Instellingen &amp; Backup</h1>
-        <p style="color:var(--text-secondary);margin:0 0 16px;font-size:14px;">Alles op één plek: Gemini API, eigen categorieën, opgeslagen regels en versleutelde backup.</p>
+        <p style="color:var(--text-secondary);margin:0 0 16px;font-size:14px;">Firebase Live Sync (AES-256-GCM versleuteld), Gemini API, eigen categorieën en handmatige backup.</p>
+
+        <div class="section-head"><h2 class="section-title">Live Cloud Sync (Firebase)</h2></div>
+        <div class="bento-card" style="margin-bottom:20px;">
+          <div class="row-2">
+            <div class="field"><label for="sync-room">Huishoud-code (op beide apparaten gelijk)</label><input type="text" id="sync-room" placeholder="bijv. roy-thuis-2026" /></div>
+            <div class="field"><label for="sync-pass">Sync-wachtwoord (min. 6 tekens)</label><input type="password" id="sync-pass" placeholder="Minimaal 6 tekens" /></div>
+          </div>
+          <div class="status-box" id="cloud-sync-status">Live Sync staat uit. Vul een huishoud-code en wachtwoord in.</div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;">
+            <button class="pill-btn pill-primary" type="button" data-action="toggle-live-sync" id="live-sync-btn">Live Sync aanzetten</button>
+            <button class="pill-btn pill-ghost" type="button" data-action="cloud-push-now">Nu pushen</button>
+            <button class="pill-btn pill-ghost" type="button" data-action="cloud-pull-now">Nu ophalen</button>
+          </div>
+        </div>
 
         <div class="bento-card" style="margin-bottom:18px;">
           <div class="bento-label">AI &amp; Weergave</div>
@@ -552,11 +558,10 @@
         </div>
         <div class="list-group" id="rules-list" style="margin-bottom:20px;"></div>
 
-        <div class="section-head"><h2 class="section-title">Backup &amp; Samen (AES-256-GCM)</h2></div>
+        <div class="section-head"><h2 class="section-title">Handmatige Backup &amp; Export</h2></div>
         <div class="bento-card">
-          <div class="field"><label for="sync-pass">Wachtwoord (minimaal 6 tekens)</label><input type="password" id="sync-pass" placeholder="Minimaal 6 tekens" /></div>
           <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
-            <button class="pill-btn pill-primary" type="button" data-action="encrypt-pack">Versleutel</button>
+            <button class="pill-btn pill-ghost" type="button" data-action="encrypt-pack">Versleutel</button>
             <button class="pill-btn pill-ghost" type="button" data-action="decrypt-pack">Ontsleutel</button>
             <button class="pill-btn pill-ghost" type="button" data-action="export-json">JSON backup</button>
             <button class="pill-btn pill-ghost" type="button" data-action="export-clean-csv">CSV zonder IBAN</button>
@@ -603,6 +608,9 @@
       window.addEventListener('unhandledrejection', function (e) { showErr(e && e.reason ? (e.reason.message || String(e.reason)) : 'Onbekende async fout'); });
 
       var KEY = 'kompas_2_0_knab_v2', storageWarned = false;
+      var SYNC_ROOM_KEY = 'kompas_sync_room', SYNC_PASS_KEY = 'kompas_sync_pass', SYNC_AUTO_KEY = 'kompas_sync_auto', SYNC_TS_KEY = 'kompas_sync_ts';
+      var liveSyncTimer = null, liveSyncActive = false;
+
       var CATEGORIES = {
         'Hypotheek & Leningen': { color: '#0A84FF', defRole: 'vast' }, 'Wonen & Energie': { color: '#32ADE6', defRole: 'vast' },
         'Verzekeringen': { color: '#5E5CE6', defRole: 'vast' }, 'Creditcard': { color: '#FF9500', defRole: 'variabel' },
@@ -688,7 +696,83 @@
       }
 
       var state = loadState();
-      function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { if (!storageWarned) { storageWarned = true; toast('Opslag beperkt; sessie actief'); } } }
+      function setSyncUI(msg, isOn, isOk) {
+        var box = document.getElementById('cloud-sync-status');
+        if (box) { box.textContent = msg; box.className = 'status-box' + (isOk ? ' ok' : ''); }
+        var dot = document.getElementById('hdr-sync-dot');
+        if (dot) dot.classList.toggle('on', Boolean(isOn));
+        var btn = document.getElementById('live-sync-btn');
+        if (btn) btn.textContent = isOn ? 'Live Sync uitzetten' : 'Live Sync aanzetten';
+      }
+
+      function save(skipCloud) {
+        try { localStorage.setItem(KEY, JSON.stringify(state)); }
+        catch (e) { if (!storageWarned) { storageWarned = true; toast('Opslag beperkt; sessie actief'); } }
+        if (!skipCloud && liveSyncActive) {
+          clearTimeout(liveSyncTimer);
+          liveSyncTimer = setTimeout(function () { pushToCloud(true); }, 1200);
+        }
+      }
+
+      async function pushToCloud(silent) {
+        try {
+          if (!window.KompasCloud) throw new Error('Firebase module nog niet geladen.');
+          var room = (document.getElementById('sync-room').value || localStorage.getItem(SYNC_ROOM_KEY) || '').trim();
+          var pass = (document.getElementById('sync-pass').value || localStorage.getItem(SYNC_PASS_KEY) || '').trim();
+          if (!room || pass.length < 6) throw new Error('Vul een huishoud-code en wachtwoord (min. 6 tekens) in.');
+          localStorage.setItem(SYNC_ROOM_KEY, room); localStorage.setItem(SYNC_PASS_KEY, pass);
+          var blob = await cryptoPack(true, pass, JSON.stringify(state));
+          var ts = await window.KompasCloud.push(room, blob);
+          localStorage.setItem(SYNC_TS_KEY, String(ts));
+          setSyncUI('Live verbonden (' + room + ') · laatst gepusht ' + new Date(ts).toLocaleTimeString('nl-NL'), liveSyncActive, true);
+          if (!silent) toast('Naar cloud gepusht');
+        } catch (err) {
+          setSyncUI('Sync fout: ' + (err && err.message ? err.message : err), liveSyncActive, false);
+          if (!silent) showErr(err && err.message ? err.message : String(err));
+        }
+      }
+
+      async function applyRemoteData(data, silent) {
+        try {
+          var pass = (document.getElementById('sync-pass').value || localStorage.getItem(SYNC_PASS_KEY) || '').trim();
+          if (!pass || !data || !data.blob) return;
+          var localTs = +(localStorage.getItem(SYNC_TS_KEY) || 0);
+          if (silent && (+data.updatedAt || 0) <= localTs) return;
+          var parsed = JSON.parse(await cryptoPack(false, pass, data.blob));
+          state = Object.assign({}, defaults, parsed);
+          localStorage.setItem(SYNC_TS_KEY, String(data.updatedAt || Date.now()));
+          didInitMonth = false;
+          save(true);
+          safeRender(); renderCustomCategories(); renderRulesList();
+          setSyncUI('Live gesynchroniseerd · ' + new Date(data.updatedAt || Date.now()).toLocaleTimeString('nl-NL'), liveSyncActive, true);
+          if (!silent) toast('Cloud-data opgehaald');
+        } catch (err) {
+          setSyncUI('Ontsleutelen mislukt (klopt het wachtwoord?)', liveSyncActive, false);
+        }
+      }
+
+      async function startLiveSync() {
+        var room = document.getElementById('sync-room').value.trim();
+        var pass = document.getElementById('sync-pass').value.trim();
+        if (!room || pass.length < 6) return toast('Vul huishoud-code en wachtwoord (min. 6 tekens) in');
+        if (!window.KompasCloud) return toast('Firebase laadt nog, probeer zo opnieuw');
+        localStorage.setItem(SYNC_ROOM_KEY, room); localStorage.setItem(SYNC_PASS_KEY, pass); localStorage.setItem(SYNC_AUTO_KEY, '1');
+        liveSyncActive = true;
+        setSyncUI('Verbinden met ' + room + '...', true, false);
+        await window.KompasCloud.listen(room, function (remote) { applyRemoteData(remote, true); });
+        setSyncUI('Live verbonden (' + room + ')', true, true);
+        toast('Live Sync staat aan');
+      }
+
+      function stopLiveSync() {
+        liveSyncActive = false;
+        localStorage.removeItem(SYNC_AUTO_KEY);
+        clearTimeout(liveSyncTimer);
+        if (window.KompasCloud) window.KompasCloud.stop();
+        setSyncUI('Live Sync staat uit.', false, false);
+        toast('Live Sync uitgezet');
+      }
+
       function bytesToBase64(bytes) {
         var bin = '', chunk = 8192;
         for (var i = 0; i < bytes.length; i += chunk) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
@@ -1060,7 +1144,18 @@
           if (e.target.closest('[data-close-sheet]') || e.target.classList.contains('sheet-backdrop')) { document.querySelectorAll('.sheet-backdrop').forEach(function (s) { s.classList.remove('open'); }); return; }
           var rBtn = e.target.closest('[data-role-filter]'); if (rBtn) { roleFilter = rBtn.dataset.roleFilter; document.querySelectorAll('[data-role-filter]').forEach(function (b) { b.classList.toggle('active', b === rBtn); }); renderOverview(); return; }
           var act = e.target.closest('[data-action]'); if (!act) return; var a = act.dataset.action;
-          if (a === 'toggle-theme') { state.theme = state.theme === 'dark' ? 'light' : 'dark'; save(); document.documentElement.setAttribute('data-theme', state.theme); updateHeader(); }
+
+          if (a === 'toggle-live-sync') { if (liveSyncActive) stopLiveSync(); else await startLiveSync(); }
+          else if (a === 'cloud-push-now') { await pushToCloud(false); }
+          else if (a === 'cloud-pull-now') {
+            if (!window.KompasCloud) return toast('Firebase laadt nog...');
+            var room = (document.getElementById('sync-room').value || localStorage.getItem(SYNC_ROOM_KEY) || '').trim();
+            if (!room) return toast('Vul eerst een huishoud-code in');
+            var remote = await window.KompasCloud.pullOnce(room);
+            if (!remote) return toast('Nog geen pakket in cloud gevonden');
+            await applyRemoteData(remote, false);
+          }
+          else if (a === 'toggle-theme') { state.theme = state.theme === 'dark' ? 'light' : 'dark'; save(); document.documentElement.setAttribute('data-theme', state.theme); updateHeader(); }
           else if (a === 'toggle-cost-basis') { state.scenarioCosts.basis = state.scenarioCosts.basis === 'active' ? 'year12' : 'active'; save(); renderScenario(); }
           else if (a === 'pick-fixed-defaults') { state.scenarioCosts.selectedIds = getSelectableCostItems().filter(function (it) { return it.isDefaultFixed; }).map(function (it) { return it.id; }); state.scenarioCosts.usePicked = true; save(); renderScenario(); }
           else if (a === 'clear-picked-costs') { state.scenarioCosts.selectedIds = []; state.scenarioCosts.usePicked = false; save(); renderScenario(); }
@@ -1086,8 +1181,77 @@
       }
 
       document.documentElement.setAttribute('data-theme', state.theme);
+      var savedRoom = localStorage.getItem(SYNC_ROOM_KEY) || '';
+      var savedPass = localStorage.getItem(SYNC_PASS_KEY) || '';
+      if (savedRoom) document.getElementById('sync-room').value = savedRoom;
+      if (savedPass) document.getElementById('sync-pass').value = savedPass;
+
       safeRender(); renderCustomCategories(); renderRulesList(); updateHeader();
+
+      if (localStorage.getItem(SYNC_AUTO_KEY) === '1' && savedRoom && savedPass.length >= 6) {
+        setTimeout(function () { if (window.KompasCloud) startLiveSync().catch(function () {}); }, 800);
+      }
     })();
+  </script>
+
+  <!-- Firebase Live Sync Module -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getFirestore, doc, setDoc, getDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAf5UbRqItkg9Ju8U7ouEWc7kBcr0rSuig",
+      authDomain: "kompas-99a86.firebaseapp.com",
+      projectId: "kompas-99a86",
+      storageBucket: "kompas-99a86.firebasestorage.app",
+      messagingSenderId: "343731409128",
+      appId: "1:343731409128:web:c2f49661e64ba2183b795d"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    let unsub = null;
+    const deviceId = localStorage.getItem('kompas_device_id') || ('dev_' + Math.random().toString(36).slice(2, 10));
+    localStorage.setItem('kompas_device_id', deviceId);
+
+    window.KompasCloud = {
+      deviceId,
+      async ensureAuth() {
+        if (!auth.currentUser) await signInAnonymously(auth);
+        return auth.currentUser;
+      },
+      async push(roomId, blob) {
+        if (!roomId || !blob) throw new Error('Huishoud-code of versleuteld pakket ontbreekt.');
+        await this.ensureAuth();
+        const updatedAt = Date.now();
+        await setDoc(doc(db, 'households', roomId), { blob, updatedAt, deviceId }, { merge: true });
+        return updatedAt;
+      },
+      async pullOnce(roomId) {
+        if (!roomId) throw new Error('Huishoud-code ontbreekt.');
+        await this.ensureAuth();
+        const snap = await getDoc(doc(db, 'households', roomId));
+        return snap.exists() ? snap.data() : null;
+      },
+      async listen(roomId, onRemote) {
+        if (unsub) { unsub(); unsub = null; }
+        if (!roomId) return;
+        await this.ensureAuth();
+        unsub = onSnapshot(doc(db, 'households', roomId), (snap) => {
+          if (!snap.exists()) return;
+          const data = snap.data();
+          if (data && data.deviceId !== deviceId && typeof onRemote === 'function') {
+            onRemote(data);
+          }
+        });
+      },
+      stop() {
+        if (unsub) { unsub(); unsub = null; }
+      }
+    };
   </script>
 </body>
 </html>
