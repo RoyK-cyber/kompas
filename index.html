@@ -179,6 +179,16 @@
     .badge-inc { background: var(--green-bg); color: var(--green); }
     .badge-neg { background: rgba(120,120,128,0.14); color: var(--text-tertiary); }
 
+    /* Triage chips */
+    .triage-item { padding: 12px 14px; border-bottom: 0.5px solid var(--border); }
+    .triage-item:last-child { border-bottom: 0; }
+    .triage-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .t-chip {
+      border: 0.5px solid var(--border); background: var(--bg-alt); color: var(--text);
+      border-radius: 999px; padding: 5px 10px; font-size: 11px; font-weight: 600; cursor: pointer;
+    }
+    .t-chip:hover { border-color: var(--accent); color: var(--accent); }
+
     .segmented { display: flex; background: rgba(120,120,128,0.14); padding: 3px; border-radius: 12px; gap: 2px; margin-bottom: 14px; }
     .seg-btn { flex: 1; border: 0; background: transparent; color: var(--text-secondary); padding: 8px 10px; border-radius: 9px; font-size: 13px; font-weight: 600; cursor: pointer; }
     .seg-btn.active { background: var(--surface); color: var(--text); box-shadow: 0 1px 4px rgba(0,0,0,0.1); }
@@ -235,9 +245,10 @@
   <header class="app-header header-on-dark" id="app-header">
     <div class="brand">
       <span>Kompas</span>
-      <span class="brand-badge">Knab v2.2</span>
+      <span class="brand-badge">Knab v2.3</span>
     </div>
     <div class="header-actions">
+      <button class="icon-btn" type="button" data-open-sheet="triage">Overig</button>
       <button class="icon-btn" type="button" data-open-sheet="csv">CSV</button>
       <button class="icon-btn" type="button" data-action="toggle-theme" aria-label="Thema">◑</button>
     </div>
@@ -253,8 +264,8 @@
         <p class="hero-subline" id="hero-sub">Laden...</p>
         <div class="hero-actions">
           <button class="pill-btn pill-primary" type="button" data-open-sheet="csv">Knab / Bank CSV</button>
+          <button class="pill-btn pill-secondary" type="button" data-open-sheet="triage" id="hero-triage-btn">Overig opruimen</button>
           <button class="pill-btn pill-secondary" type="button" data-open-sheet="add">+ Post</button>
-          <button class="pill-btn pill-secondary" type="button" data-open-sheet="contract">+ Contract / Lease</button>
         </div>
         <div class="cashflow-bar">
           <div id="bar-fixed" style="background:#2997FF;width:0%"></div>
@@ -275,7 +286,10 @@
         <div class="section-head"><h2 class="section-title">Gezondheidsringen</h2></div>
         <div class="bento-grid" id="health-rings" style="margin-bottom:26px;"></div>
 
-        <div class="section-head"><h2 class="section-title">Uitgaven per categorie</h2></div>
+        <div class="section-head">
+          <h2 class="section-title">Uitgaven per categorie</h2>
+          <button class="pill-btn pill-ghost" style="min-height:34px;padding:6px 12px;font-size:12px;" type="button" data-open-sheet="triage">Overig opruimen</button>
+        </div>
         <div class="donut-layout">
           <div class="donut-wrap">
             <svg id="donut-svg" viewBox="0 0 200 200" width="196" height="196"></svg>
@@ -399,13 +413,14 @@
     </section>
   </main>
 
-  <!-- EU-AI -->
+  <!-- AI & PRIVACY -->
   <main class="view" id="view-ai">
     <section class="melt-band-1 band-top">
       <div class="band-inner">
-        <h1 class="section-title" style="font-size:30px;margin-bottom:6px;">EU-AI &amp; Privacy-Kluis</h1>
+        <h1 class="section-title" style="font-size:30px;margin-bottom:6px;">AI-Hulp &amp; Privacy-Kluis</h1>
         <div class="bento-card" style="margin-bottom:14px;">
-          <div class="field"><label for="ai-key">Mistral API-sleutel (optioneel)</label><input type="password" id="ai-key" placeholder="Blijft lokaal" /></div>
+          <div class="field"><label for="ai-gemini-key">Google Gemini API-sleutel (voor Overig auto-indelen, blijft lokaal)</label><input type="password" id="ai-gemini-key" placeholder="AIza..." /></div>
+          <div class="field"><label for="ai-key">Mistral EU API-sleutel (optioneel voor coach-vragen)</label><input type="password" id="ai-key" placeholder="Blijft lokaal" /></div>
           <div class="field"><label for="ai-prompt">Vraag aan je coach</label><textarea id="ai-prompt" rows="3" placeholder="Waar kan ik maandelijks het makkelijkst op besparen?"></textarea></div>
           <div style="display:flex;gap:10px;flex-wrap:wrap;">
             <button class="pill-btn pill-primary" type="button" data-action="run-local-coach">Lokale analyse</button>
@@ -441,12 +456,25 @@
       <button class="tab-btn active" type="button" data-tab="overview">Overzicht</button>
       <button class="tab-btn" type="button" data-tab="scenario">Scenario</button>
       <button class="tab-btn" type="button" data-tab="forecast">Prognose</button>
-      <button class="tab-btn" type="button" data-tab="ai">EU-AI</button>
+      <button class="tab-btn" type="button" data-tab="ai">AI-Hulp</button>
       <button class="tab-btn" type="button" data-tab="sync">Samen</button>
     </div>
   </nav>
 
-  <!-- SHEETS -->
+  <!-- SHEET: OVERIG OPRUIMEN (BULK TRIAGE + GEMINI API) -->
+  <div class="sheet-backdrop" id="sheet-triage">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head"><h3 class="sheet-title">Overig opruimen (per bedrijf)</h3><button class="del-btn" type="button" data-close-sheet>&times;</button></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:center;">
+        <button class="pill-btn pill-primary" type="button" data-action="gemini-categorize" id="gemini-btn">Auto-sorteer met Google Gemini API</button>
+      </div>
+      <div class="status-box" id="triage-status">Klik per bedrijf op de juiste categorie. Kompas onthoudt dit voor alle huidige en toekomstige transacties. (Voor Gemini API: vul eenmalig je sleutel in bij AI-Hulp — er worden alleen bedrijfsnamen verstuurd, geen bedragen.)</div>
+      <div class="list-group" id="triage-list"></div>
+    </div>
+  </div>
+
+  <!-- SHEET: CSV -->
   <div class="sheet-backdrop" id="sheet-csv">
     <div class="sheet">
       <div class="sheet-handle"></div>
@@ -482,6 +510,7 @@
     </div>
   </div>
 
+  <!-- SHEET: DETAIL -->
   <div class="sheet-backdrop" id="sheet-detail">
     <div class="sheet">
       <div class="sheet-handle"></div>
@@ -555,51 +584,55 @@
         b.style.display = 'block';
         b.textContent = 'Kompas fout: ' + msg;
       }
-      window.onerror = function (msg, src, line) {
-        showErr(msg + (line ? ' (regel ' + line + ')' : ''));
-        return false;
-      };
-      window.addEventListener('unhandledrejection', function (e) {
-        showErr(e && e.reason ? (e.reason.message || String(e.reason)) : 'Onbekende async fout');
-      });
+      window.onerror = function (msg, src, line) { showErr(msg + (line ? ' (regel ' + line + ')' : '')); return false; };
+      window.addEventListener('unhandledrejection', function (e) { showErr(e && e.reason ? (e.reason.message || String(e.reason)) : 'Onbekende async fout'); });
 
       var KEY = 'kompas_2_0_knab_v2';
       var CATEGORIES = {
-        'Boodschappen': { color: '#30D158' }, 'Wonen & Energie': { color: '#0A84FF' },
-        'Verzekeringen': { color: '#5E5CE6' }, 'Auto & Lease': { color: '#FF9F0A' },
-        'Telecom & Abonnement': { color: '#BF5AF2' }, 'Horeca & Uit eten': { color: '#FF375F' },
-        'Winkelen': { color: '#64D2FF' }, 'Kinderen & Sport': { color: '#32ADE6' },
-        'Belasting & Overheid': { color: '#AC8E68' }, 'Inkomen': { color: '#248A3D' },
-        'Intern / Sparen': { color: '#8E8E93' }, 'Overig': { color: '#98989D' }
+        'Boodschappen':         { color: '#30D158', defRole: 'variabel' },
+        'Wonen & Energie':      { color: '#0A84FF', defRole: 'vast' },
+        'Verzekeringen':        { color: '#5E5CE6', defRole: 'vast' },
+        'Auto & Lease':         { color: '#FF9F0A', defRole: 'variabel' },
+        'Telecom & Abonnement': { color: '#BF5AF2', defRole: 'vast' },
+        'Horeca & Uit eten':    { color: '#FF375F', defRole: 'variabel' },
+        'Winkelen':             { color: '#64D2FF', defRole: 'variabel' },
+        'Kinderen & Sport':     { color: '#32ADE6', defRole: 'variabel' },
+        'Zorg & Persoonlijk':   { color: '#FF6482', defRole: 'variabel' },
+        'Belasting & Overheid': { color: '#AC8E68', defRole: 'vast' },
+        'Inkomen':              { color: '#248A3D', defRole: 'inkomen' },
+        'Intern / Sparen':      { color: '#8E8E93', defRole: 'negeer' },
+        'Overig':               { color: '#98989D', defRole: 'variabel' }
       };
 
+      // Uitgebreide NL ketens + branche-trefwoorden
       var NL_MERCHANTS = [
         { rx: /albert\s*heijn|\bah\b|ah\s*to\s*go/i, name: 'Albert Heijn', cat: 'Boodschappen', role: 'variabel' },
         { rx: /jumbo/i, name: 'Jumbo', cat: 'Boodschappen', role: 'variabel' },
         { rx: /lidl/i, name: 'Lidl', cat: 'Boodschappen', role: 'variabel' },
         { rx: /aldi/i, name: 'Aldi', cat: 'Boodschappen', role: 'variabel' },
-        { rx: /\bplus\b|dirk|coop|hoogvliet|picnic|crisp|dekamarkt|spar|ekoplaza|kruidvat|etos|gall\s*&?\s*gall|slager|bakker|supermarkt/i, name: null, cat: 'Boodschappen', role: 'variabel' },
+        { rx: /\bplus\b|dirk|coop|hoogvliet|picnic|crisp|dekamarkt|spar|ekoplaza|kruidvat|etos|trekpleister|gall\s*&?\s*gall|slager|bakker|poelier|kaas|visspecialist|supermarkt|groente|zuivel|mitra|dirck\s*iii/i, name: null, keepMerchant: true, cat: 'Boodschappen', role: 'variabel' },
         { rx: /hypotheek|obvion|florius|aegon\s*hyp|rabobank\s*hyp|ing\s*hyp|abn\s*hyp|huur|woningstichting/i, name: 'Hypotheek / Huur', cat: 'Wonen & Energie', role: 'vast' },
         { rx: /vattenfall|eneco|essent|greenchoice|vandebron|budget\s*energie|tibber|anwb\s*energie|engie|frank\s*energie/i, name: null, cat: 'Wonen & Energie', role: 'vast' },
         { rx: /vitens|waternet|brabant\s*water|dunea|evides|pwn/i, name: null, cat: 'Wonen & Energie', role: 'vast' },
-        { rx: /zilveren\s*kruis|\bcz\b|\bvgz\b|menzis|ohra|centraal\s*beheer|interpolis|univ[eé]|fbto|ditzo|asr|nationale.nederlanden|inshared|allianz|independer/i, name: null, cat: 'Verzekeringen', role: 'vast' },
+        { rx: /zilveren\s*kruis|\bcz\b|\bvgz\b|menzis|ohra|centraal\s*beheer|interpolis|univ[eé]|fbto|ditzo|asr|nationale.nederlanden|inshared|allianz|independer|verzekering/i, name: null, keepMerchant: true, cat: 'Verzekeringen', role: 'vast' },
         { rx: /leaseplan|ayvens|athlon|arval|justlease|private\s*lease|directlease|alphabet|ald\s*automotive|terberg/i, name: null, cat: 'Auto & Lease', role: 'vast' },
-        { rx: /shell|esso|\bbp\b|totalenergies|tinq|tango|fastned|texaco|ok\s*olie|argos|anwb|easypark|parkmobile|q-park|garage|kwikfit|profile|\bns\b|ov-chipkaart/i, name: null, cat: 'Auto & Lease', role: 'variabel' },
+        { rx: /shell|esso|\bbp\b|totalenergies|tinq|tango|fastned|texaco|ok\s*olie|argos|anwb|easypark|parkmobile|q-park|garage|kwikfit|profile|tankstation|autowas|carwash|\bns\b|ov-chipkaart|arriva|connexxion/i, name: null, keepMerchant: true, cat: 'Auto & Lease', role: 'variabel' },
         { rx: /\bkpn\b|ziggo|odido|vodafone|simyo|youfone|t-mobile|tele2|delta\s*fiber|caiway|budget\s*thuis/i, name: null, cat: 'Telecom & Abonnement', role: 'vast' },
-        { rx: /netflix|spotify|disney|videoland|apple\.com|google\s*one|amazon\s*prime|adobe|microsoft|icloud|viaplay|postcodeloterij|staatsloterij/i, name: null, cat: 'Telecom & Abonnement', role: 'vast' },
-        { rx: /thuisbezorgd|uber\s*eats|mcdonald|burger\s*king|kfc|starbucks|restaurant|eetcafe|brasserie|pizzeria|snackbar|cafetaria|terras/i, name: null, cat: 'Horeca & Uit eten', role: 'variabel' },
-        { rx: /bol\.com|coolblue|amazon|ikea|hema|action|gamma|praxis|hornbach|karwei|zalando|wehkamp|mediamarkt|decathlon|blokker|xenos|intratuin|tuincentrum|primark|h&m|zara/i, name: null, cat: 'Winkelen', role: 'variabel' },
-        { rx: /kinderopvang|\bkdv\b|\bbso\b|sportclub|voetbal|padel|tennis|basic.fit|sportschool|zwembad|school/i, name: null, cat: 'Kinderen & Sport', role: 'vast' },
-        { rx: /belastingdienst|gemeente|waterschap|\bgblt\b|cjib|rdw/i, name: null, cat: 'Belasting & Overheid', role: 'vast' },
+        { rx: /netflix|spotify|disney|videoland|apple\.com|google\s*one|amazon\s*prime|adobe|microsoft|icloud|viaplay|postcodeloterij|staatsloterij|krant|dpg\s*media/i, name: null, cat: 'Telecom & Abonnement', role: 'vast' },
+        { rx: /kinderopvang|\bkdv\b|\bbso\b|sport|padel|tennis|voetbal|hockey|zwem|fitness|gym|crossfit|yoga|basic.fit|trainmore|anytime|playtomic|meet\s*&\s*play|knltb|knvb|vereniging|\bv\.v\.|\bs\.v\.|kantine|club|school|decathlon|intersport|perry|bever/i, name: null, keepMerchant: true, cat: 'Kinderen & Sport', role: 'variabel' },
+        { rx: /apotheek|tandarts|huisarts|ziekenhuis|fysio|kapper|barber|hair|salon|schoonheid|optiek|bril|pearle|specsavers|hans\s*anders|douglas|rituals|ici\s*paris/i, name: null, keepMerchant: true, cat: 'Zorg & Persoonlijk', role: 'variabel' },
+        { rx: /thuisbezorgd|uber\s*eats|mcdonald|burger\s*king|kfc|starbucks|restaurant|eetcafe|brasserie|bistro|pizzeria|snackbar|cafetaria|terras|koffie|espresso|lunch|grill|sushi|wok|ijssalon|kiosk|smullers|la\s*place|hotel|caf[eé]|bar\b/i, name: null, keepMerchant: true, cat: 'Horeca & Uit eten', role: 'variabel' },
+        { rx: /bol\.com|coolblue|amazon|ikea|hema|action|gamma|praxis|hornbach|karwei|zalando|wehkamp|mediamarkt|blokker|xenos|intratuin|tuincentrum|primark|h&m|zara|c&a|zeeman|wibra|vero\s*moda|only|jack\s*&\s*jones|scapino|vanharen|jysk|leen\s*bakker|kwantum|dille|flying\s*tiger|sostrene|mode|fashion|kleding|schoenen|jeans|boutique|winkel|shop|store|warenhuis|boekhandel|bruna|primera|speelgoed|intertoys|juwelier|bloemen|dieren|welkoop|pets\s*place|bouwmarkt|verf|meubel/i, name: null, keepMerchant: true, cat: 'Winkelen', role: 'variabel' },
+        { rx: /belastingdienst|gemeente|waterschap|\bgblt\b|cjib|rdw/i, name: null, keepMerchant: true, cat: 'Belasting & Overheid', role: 'vast' },
         { rx: /salaris|loon|werkgever|svb|kinderbijslag|toeslag|vakantiegeld|reiskosten/i, name: null, keepMerchant: true, cat: 'Inkomen', role: 'inkomen' },
         { rx: /spaarrekening|eigen\s*rekening|overboeking\s*eigen|knab\s*sparen|degiro|meesman|brand\s*new\s*day|beleggen/i, name: 'Eigen overboeking', cat: 'Intern / Sparen', role: 'negeer' }
       ];
 
       var tab = 'overview', selectedMonth = 'all', roleFilter = 'all', activeCat = 'all', splitMode = 'ratio', activeDetailId = null;
-      var loadedFiles = [], draftTxs = [], fcSeries = [], wipeArmed = false, wipeTimer = null;
+      var loadedFiles = [], draftTxs = [], fcSeries = [], wipeArmed = false, wipeTimer = null, recurringKeys = {};
 
       var defaults = {
-        theme: 'light', buffer: 12000, retPct: 3,
+        theme: 'light', buffer: 12000, retPct: 3, geminiKey: '',
         profile: { dateCol: 1, merchCol: 6, dcCol: 3, amtCol: 4, noteCol: 9 },
         merchantRules: {},
         goals: [
@@ -636,9 +669,7 @@
           if (!Array.isArray(st.goals)) st.goals = defaults.goals.slice();
           if (!Array.isArray(st.contracts)) st.contracts = defaults.contracts.slice();
           return st;
-        } catch (e) {
-          return Object.assign({}, defaults);
-        }
+        } catch (e) { return Object.assign({}, defaults); }
       }
 
       var state = loadState();
@@ -648,10 +679,7 @@
         if (!Number.isFinite(val) || Math.abs(val) < 0.005) val = 0;
         return '€ ' + val.toLocaleString('nl-NL', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
       }
-      function fmtInput(n) {
-        var val = Number(n); if (!Number.isFinite(val)) val = 0;
-        return val.toFixed(2).replace('.', ',');
-      }
+      function fmtInput(n) { var val = Number(n); if (!Number.isFinite(val)) val = 0; return val.toFixed(2).replace('.', ','); }
       function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]); }); }
       function colLetter(i) { var s = '', n = i; while (n >= 0) { s = String.fromCharCode((n % 26) + 65) + s; n = Math.floor(n / 26) - 1; } return s; }
       function toast(m) {
@@ -671,60 +699,59 @@
 
       function cleanMerchantName(raw) {
         var s = String(raw || '').trim()
-          .replace(/^(bea|sepa|incasso|ideal|betaalpas|euroincasso|incasso\s+algemeen)\b[\s:,-]*/i, '')
+          .replace(/^(bea|sepa|incasso|ideal|betaalpas|euroincasso|incasso\s+algemeen|sumup|zettle|izettle)\b[\s:*,-]*/i, '')
           .replace(/\b(klantnr|pasnr|nr|iban|bic|bv|b\.v\.|n\.v\.|nv|nl\d{2}[a-z0-9]{10,})\b\.?/gi, ' ')
           .replace(/\b\d{3,}\b/g, ' ').replace(/\s+/g, ' ').trim();
         if (!s) return 'Onbekend';
         return s.split(' ').slice(0, 3).map(function (w) { return w.charAt(0).toUpperCase() + w.slice(1).toLowerCase(); }).join(' ');
       }
-
       function isOwnOrPsp(raw) {
         var s = String(raw || '').trim();
         if (!s) return true;
-        return /\ben\/of\b|mollie|adyen|buckaroo|paypal|klarna|riverty|cm\.com|ems\s|ccv\s|stripe|tikkie/i.test(s);
+        return /\ben\/of\b|mollie|adyen|buckaroo|paypal|klarna|riverty|cm\.com|ems\s|ccv\s|stripe|tikkie|sumup|zettle/i.test(s);
       }
-
       function extractNameFromNote(note) {
         var s = String(note || '').trim();
         if (!s) return '';
         s = s.split(/[:;,]/)[0];
         return cleanMerchantName(s);
       }
-
       function resolveBaseName(tx) {
         var combined = (tx.rawMerchant || '') + ' ' + (tx.rawNote || '');
         var ownOrPsp = isOwnOrPsp(tx.rawMerchant);
-
         for (var i = 0; i < NL_MERCHANTS.length; i++) {
           var m = NL_MERCHANTS[i];
           var match = combined.match(m.rx);
           if (match) {
             var matchedLabel;
-            if (m.name) {
-              matchedLabel = m.name;
-            } else if (m.keepMerchant && !ownOrPsp) {
-              matchedLabel = cleanMerchantName(tx.rawMerchant);
-            } else {
-              matchedLabel = cleanMerchantName(match[0]);
-            }
+            if (m.name) matchedLabel = m.name;
+            else if (m.keepMerchant && !ownOrPsp) matchedLabel = cleanMerchantName(tx.rawMerchant);
+            else matchedLabel = cleanMerchantName(match[0]);
             return { name: matchedLabel, cat: m.cat, role: m.role, matched: true };
           }
         }
         var fromNote = ownOrPsp ? extractNameFromNote(tx.rawNote) : '';
         var fallbackName = (fromNote && fromNote !== 'Onbekend') ? fromNote : cleanMerchantName(tx.rawMerchant);
-        return {
-          name: fallbackName,
-          cat: tx.amount > 0 ? 'Inkomen' : 'Overig',
-          role: tx.amount > 0 ? 'inkomen' : 'variabel',
-          matched: false
-        };
+        return { name: fallbackName, cat: tx.amount > 0 ? 'Inkomen' : 'Overig', role: tx.amount > 0 ? 'inkomen' : 'variabel', matched: false };
+      }
+      function merchantKey(txOrRaw) {
+        if (txOrRaw && typeof txOrRaw === 'object') return resolveBaseName(txOrRaw).name.toLowerCase();
+        return cleanMerchantName(txOrRaw).toLowerCase();
       }
 
-      function merchantKey(txOrRaw) {
-        if (txOrRaw && typeof txOrRaw === 'object') {
-          return resolveBaseName(txOrRaw).name.toLowerCase();
-        }
-        return cleanMerchantName(txOrRaw).toLowerCase();
+      // Detecteer terugkerende bedrijven over >= 2 maanden
+      function computeRecurring() {
+        var map = {};
+        state.txs.forEach(function (t) {
+          if (t.amount >= 0) return;
+          var k = merchantKey(t);
+          if (!map[k]) map[k] = {};
+          map[k][t.month] = true;
+        });
+        recurringKeys = {};
+        Object.keys(map).forEach(function (k) {
+          if (Object.keys(map[k]).length >= 2) recurringKeys[k] = true;
+        });
       }
 
       function classifyTx(tx) {
@@ -734,6 +761,7 @@
         var name = base.name;
         var cat = base.cat;
         var role = (tx.amount > 0 && base.role !== 'negeer') ? 'inkomen' : base.role;
+        if (!base.matched && role === 'variabel' && recurringKeys[key]) role = 'vast';
 
         if (userRule) {
           if (userRule.name) name = userRule.name;
@@ -751,6 +779,7 @@
       function filteredTxs() { return selectedMonth === 'all' ? state.txs : state.txs.filter(function (t) { return t.month === selectedMonth; }); }
 
       function calcMetrics() {
+        computeRecurring();
         var list = filteredTxs();
         var divisor = selectedMonth === 'all' ? Math.max(1, getMonths().length) : 1;
         var inc = 0, fixed = 0, variable = 0, overigCount = 0, catTotals = {};
@@ -778,6 +807,33 @@
         document.getElementById('theme-color-meta').setAttribute('content', onDark ? '#0A0A0C' : (state.theme === 'dark' ? '#050608' : '#FFFFFF'));
       }
 
+      // Overig opruimen (gegroupeerd per bedrijf)
+      function getOverigGroups() {
+        var map = {};
+        state.txs.forEach(function (t) {
+          var c = classifyTx(t);
+          if (c.cat !== 'Overig' || c.role === 'negeer' || c.role === 'inkomen') return;
+          if (!map[c.key]) map[c.key] = { key: c.key, name: c.name, count: 0, total: 0 };
+          map[c.key].count++;
+          map[c.key].total += Math.abs(+t.amount || 0);
+        });
+        return Object.values(map).sort(function (a, b) { return b.total - a.total; });
+      }
+
+      function renderTriage() {
+        var groups = getOverigGroups();
+        var quickCats = ['Winkelen', 'Boodschappen', 'Kinderen & Sport', 'Horeca & Uit eten', 'Auto & Lease', 'Zorg & Persoonlijk', 'Wonen & Energie', 'Intern / Sparen'];
+        document.getElementById('triage-status').textContent = groups.length
+          ? groups.length + ' unieke bedrijven staan nog op Overig. Klik op een categorie of gebruik Google Gemini API.'
+          : 'Alles is netjes ingedeeld — geen bedrijven meer onder Overig.';
+        document.getElementById('triage-list').innerHTML = groups.slice(0, 30).map(function (g) {
+          return '<div class="triage-item"><div style="display:flex;justify-content:space-between;gap:10px;"><b>' + esc(g.name) + '</b><span class="tabular" style="font-weight:700;">' + fmt(g.total) + ' (' + g.count + 'x)</span></div><div class="triage-chips">' +
+            quickCats.map(function (cat) {
+              return '<button class="t-chip" type="button" data-triage-key="' + esc(g.key) + '" data-triage-name="' + esc(g.name) + '" data-triage-cat="' + esc(cat) + '">' + esc(cat) + '</button>';
+            }).join('') + '</div></div>';
+        }).join('') || '<div style="padding:16px;font-size:13px;color:var(--text-secondary);">Niets meer op te ruimen.</div>';
+      }
+
       function renderOverview() {
         var months = getMonths();
         if (selectedMonth !== 'all' && months.indexOf(selectedMonth) === -1) selectedMonth = 'all';
@@ -792,6 +848,8 @@
         document.getElementById('leg-fixed').textContent = fmt(m.fixed);
         document.getElementById('leg-var').textContent = fmt(m.variable);
         document.getElementById('leg-inc').textContent = fmt(m.inc);
+        document.getElementById('hero-triage-btn').textContent = m.overigCount > 0 ? 'Overig opruimen (' + m.overigCount + ')' : 'Overig opruimen';
+
         var base = Math.max(m.inc, m.exp, 1);
         document.getElementById('bar-fixed').style.width = Math.min(100, (m.fixed / base) * 100) + '%';
         document.getElementById('bar-var').style.width = Math.min(100, (m.variable / base) * 100) + '%';
@@ -805,7 +863,7 @@
         else tips.push('Let op: je geeft <b>' + fmt(Math.abs(m.free)) + '</b> meer uit dan er binnenkomt.');
         if (topCat) tips.push('Grootste categorie: <b>' + esc(topCat[0]) + '</b> (' + fmt(topCat[1]) + '/mnd).');
         if (bufMnd < 3 && m.exp > 0) tips.push('Buffer dekt <b>' + bufMnd.toFixed(1).replace('.', ',') + ' maanden</b> lasten (doel: 3–6 mnd).');
-        if (m.overigCount > 0) tips.push('Nog <b>' + m.overigCount + '</b> posten op <i>Overig</i> — tik er één keer op om te koppelen.');
+        if (m.overigCount > 0) tips.push('Nog <b>' + m.overigCount + '</b> posten op <i>Overig</i> — klik op <b>Overig opruimen</b> om per bedrijf in 1 klik te sorteren.');
         document.getElementById('coach-box').innerHTML = '<div style="font-size:14px;font-weight:700;">Kompas Coach — Jouw directe inzichten</div><ul class="coach-list">' + tips.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul>';
 
         var items = [
@@ -1052,6 +1110,13 @@
           if (catBtn) { activeCat = activeCat === catBtn.dataset.cat ? 'all' : catBtn.dataset.cat; renderOverview(); return; }
           var detBtn = e.target.closest('[data-open-detail]');
           if (detBtn) { openDetail(detBtn.dataset.openDetail); return; }
+          var tChip = e.target.closest('[data-triage-key]');
+          if (tChip) {
+            var tk = tChip.dataset.triageKey, tn = tChip.dataset.triageName, tc = tChip.dataset.triageCat;
+            var defRole = (CATEGORIES[tc] && CATEGORIES[tc].defRole) || 'variabel';
+            state.merchantRules[tk] = { name: tn, cat: tc, role: defRole };
+            save(); safeRender(); renderTriage(); toast(tn + ' → ' + tc); return;
+          }
           var tBtn = e.target.closest('[data-tab]');
           if (tBtn) {
             tab = tBtn.dataset.tab;
@@ -1060,7 +1125,11 @@
             window.scrollTo(0, 0); safeRender(); updateHeader(); return;
           }
           var open = e.target.closest('[data-open-sheet]');
-          if (open) { document.getElementById('sheet-' + open.dataset.openSheet).classList.add('open'); return; }
+          if (open) {
+            var sName = open.dataset.openSheet;
+            if (sName === 'triage') renderTriage();
+            document.getElementById('sheet-' + sName).classList.add('open'); return;
+          }
           if (e.target.closest('[data-close-sheet]') || e.target.classList.contains('sheet-backdrop')) {
             document.querySelectorAll('.sheet-backdrop').forEach(function (s) { s.classList.remove('open'); }); return;
           }
@@ -1097,6 +1166,34 @@
             if (!wipeArmed) { wipeArmed = true; document.getElementById('wipe-btn').textContent = 'Zeker weten?'; clearTimeout(wipeTimer); wipeTimer = setTimeout(function () { wipeArmed = false; document.getElementById('wipe-btn').textContent = 'Alles wissen'; }, 3500); }
             else { wipeArmed = false; clearTimeout(wipeTimer); document.getElementById('wipe-btn').textContent = 'Alles wissen'; state.txs = []; state.goals = []; state.contracts = []; state.buffer = 0; state.merchantRules = {}; save(); safeRender(); document.getElementById('csv-area').style.display = 'none'; toast('Alle gegevens gewist'); }
           }
+          else if (a === 'gemini-categorize') {
+            var gKey = (state.geminiKey || document.getElementById('ai-gemini-key').value || '').trim();
+            if (!gKey) return toast('Vul eerst je Google Gemini API-sleutel in bij AI-Hulp');
+            var groups = getOverigGroups().slice(0, 35);
+            if (!groups.length) return toast('Geen Overig-bedrijven meer');
+            var btn = document.getElementById('gemini-btn');
+            btn.textContent = 'Bezig met sorteren...';
+            var catNames = Object.keys(CATEGORIES).filter(function (k) { return k !== 'Inkomen'; });
+            var prompt = 'Koppel elke Nederlandse bedrijfsnaam uit deze lijst aan exact 1 categorie uit: ' + JSON.stringify(catNames) + '. Geef ALLEEN geldige JSON terug als object {"bedrijfsnaam": "Categorie"}. Bedrijven: ' + JSON.stringify(groups.map(function (g) { return g.name; }));
+            var res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' + encodeURIComponent(gKey), {
+              method: 'POST', headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: 'application/json' } })
+            });
+            var data = await res.json();
+            btn.textContent = 'Auto-sorteer met Google Gemini API';
+            var txt = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text;
+            if (!txt) return toast((data && data.error && data.error.message) || 'Geen antwoord van Gemini');
+            var mapped = JSON.parse(txt);
+            var count = 0;
+            groups.forEach(function (g) {
+              var cat = mapped[g.name];
+              if (cat && CATEGORIES[cat] && cat !== 'Overig') {
+                state.merchantRules[g.key] = { name: g.name, cat: cat, role: CATEGORIES[cat].defRole || 'variabel' };
+                count++;
+              }
+            });
+            save(); safeRender(); renderTriage(); toast(count + ' bedrijven automatisch gesorteerd');
+          }
           else if (a === 'save-detail') {
             var tx = state.txs.find(function (x) { return x.id === activeDetailId; }); if (!tx) return;
             var nm = document.getElementById('det-merchant').value.trim(), ct = document.getElementById('det-cat').value, rl = document.getElementById('det-role').value;
@@ -1129,6 +1226,7 @@
               'NL01KNAB01;02-11-2026;EUR;D;1.380,00;NL03DEMO;HYPOTHEEKBANK;02-11-2026;Incasso;Rente en aflossing',
               'NL01KNAB01;04-11-2026;EUR;D;142,50;NL04DEMO;ALBERT HEIJN 1428;04-11-2026;Betaalpas;Boodschappen',
               'NL01KNAB01;01-12-2026;EUR;D;9,85;NL05DEMO;A. B. Voorbeeld en/of C. D. Partner;01-12-2026;Incasso;Simyo:0612345678, FACTUURNUMMER:99827233',
+              'NL01KNAB01;14-12-2026;EUR;D;32,00;NL06DEMO;PADELCLUB DE ACHTERHOEK;14-12-2026;Betaalpas;Baan huur',
               'NL01KNAB01;24-12-2026;EUR;C;3.100,00;NL02DEMO;WERKGEVER BV;24-12-2026;SEPA;Salaris december'
             ].join('\n');
             loadedFiles = [parseFile(demo, 'knab-demo.csv')]; populateCSVControls(); rebuildDraft();
@@ -1148,9 +1246,9 @@
             if (!key) return toast('Vul eerst een Mistral API-sleutel in');
             var mm = calcMetrics(), masked = 'Inkomen ~' + (Math.round(mm.inc / 500) * 500) + ', vast ~' + (Math.round(mm.fixed / 250) * 250) + ', buffer ~' + (Math.round(state.buffer / 1000) * 1000) + '. Vraag: ' + pr;
             document.getElementById('ai-vault-preview').textContent = 'Verzonden aan EU-endpoint: ' + masked;
-            var res = await fetch('https://api.mistral.ai/v1/chat/completions', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + key }, body: JSON.stringify({ model: 'mistral-small-latest', messages: [{ role: 'user', content: masked }] }) });
-            var data = await res.json();
-            document.getElementById('ai-answer').textContent = (data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) || data.message || 'Geen antwoord.';
+            var res2 = await fetch('https://api.mistral.ai/v1/chat/completions', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + key }, body: JSON.stringify({ model: 'mistral-small-latest', messages: [{ role: 'user', content: masked }] }) });
+            var data2 = await res2.json();
+            document.getElementById('ai-answer').textContent = (data2.choices && data2.choices[0] && data2.choices[0].message && data2.choices[0].message.content) || data2.message || 'Geen antwoord.';
           }
           else if (a === 'encrypt-pack') {
             var pass = document.getElementById('sync-pass').value; if (pass.length < 6) return toast('Minimaal 6 tekens');
@@ -1168,6 +1266,9 @@
           showErr(err.message || String(err));
         }
       });
+
+      document.getElementById('ai-gemini-key').value = state.geminiKey || '';
+      document.getElementById('ai-gemini-key').addEventListener('input', function (e) { state.geminiKey = e.target.value.trim(); save(); });
 
       document.getElementById('csv-file').addEventListener('change', async function (e) {
         try {
