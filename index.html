@@ -437,17 +437,37 @@
     .c-warn { color: var(--warn); }
     .c-mut { color: var(--ink-2); }
 
-    @media (min-width: 768px) {
-      #app { padding-bottom: 48px; }
-      .dock-wrap { display: none; }
-      .desktop-nav { display: flex; }
-      .sheet { align-items: center; padding: 20px; }
-      .sheet-card { border-radius: 26px; border: 0.5px solid var(--hairline); padding: 22px 24px 26px; }
-      .grabber { display: none; }
+    /* ==================== CSV VERIFICATION TABLE & ERROR BAR ==================== */
+    .err-bar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      background: var(--neg); color: #FFF; font-size: 12.5px; font-weight: 500;
+      padding: 10px 16px; text-align: center;
+    }
+    .csv-tbl-wrap {
+      overflow-x: auto; -webkit-overflow-scrolling: touch;
+      border: 0.5px solid var(--hairline); border-radius: 13px; margin: 10px 0 14px;
+    }
+    .csv-tbl { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .csv-tbl th, .csv-tbl td {
+      padding: 8px 9px; text-align: left; border-bottom: 0.5px solid var(--hairline);
+      white-space: nowrap;
+    }
+    .csv-tbl th { font-size: 11px; color: var(--ink-2); background: var(--surface); font-weight: 600; }
+    .csv-tbl tr:last-child td { border-bottom: 0; }
+    .csv-tbl td.desc-cell { max-width: 130px; overflow: hidden; text-overflow: ellipsis; }
+    .csv-months-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 12px; background: var(--surface); border-radius: 13px; margin-bottom: 12px;
+    }
+    .csv-months-inp {
+      width: 78px; min-height: 36px; padding: 4px 10px; text-align: center;
+      border: 0.5px solid var(--hairline); border-radius: 10px;
+      background: var(--surface-elev); color: var(--ink); font-family: inherit; font-size: 15px; font-weight: 600;
     }
   </style>
 </head>
 <body>
+  <div id="err-bar" class="err-bar hidden"></div>
 
   <!-- ==================== STICKY DYNAMIC HEADER ==================== -->
   <header class="topbar header-on-dark" id="topbar">
@@ -990,7 +1010,7 @@
       <p class="row-s" style="margin:0 0 14px;">100% lokaal. Herkent Knab, ING, Rabobank, ABN AMRO, ASN/SNS/RegioBank, Bunq, Triodos &amp; overige NL-banken.</p>
       <div style="display:flex; flex-direction:column; gap:10px; margin-bottom:14px;">
         <label class="btn btn-blue btn-full">Kies CSV-bestand(en)<input id="inp-csv" type="file" accept=".csv,.tsv,.txt" multiple class="hidden" /></label>
-        <button class="btn btn-soft btn-full" data-action="csv-demo">Test met Knab + ING voorbeeld (3 mnd)</button>
+        <button class="btn btn-soft btn-full" data-action="csv-demo">Test met Knab + ING voorbeeld (incl. duizendtallen &amp; Af/Bij)</button>
       </div>
       <div id="csv-out"></div>
     </div>
@@ -1003,6 +1023,10 @@
       'use strict';
 
       /* ==================== SAFE STORAGE & HELPERS ==================== */
+      window.addEventListener('error', function (ev) {
+        var b = document.getElementById('err-bar');
+        if (b) { b.textContent = 'Er trad een fout op: ' + (ev.message || 'onbekend'); b.classList.remove('hidden'); }
+      });
       var SKEY = 'kompas_v2_clean_state', AKEY = 'kompas_v2_ai_key', TKEY = 'kompas_v2_theme';
       var mem = {};
       var store = {
@@ -1383,56 +1407,238 @@
       }
 
       /* ==================== CSV, AI & AES-256 ==================== */
-      function parseNL(s) {
-        s = String(s || '').replace(/["'\s\u20AC+]/g, '');
-        if (s.indexOf(',') >= 0 && s.indexOf('.') >= 0) s = s.lastIndexOf(',') > s.lastIndexOf('.') ? s.replace(/\./g, '').replace(',', '.') : s.replace(/,/g, '');
-        else if (s.indexOf(',') >= 0) s = s.replace(',', '.');
-        return parseFloat(s);
+      // 1. Foutloze EU/US bedrag-parser (duizendtallen vs. decimalen + Af/Bij teken)
+      function parseAmount(raw, dirRaw) {
+        var s = String(raw == null ? '' : raw).replace(/[\u00A0\s"'\u20AC]/g, '').replace(/EUR/gi, '');
+        if (!s) return NaN;
+        var hasNeg = s.charAt(0) === '-' || s.slice(-1) === '-';
+        s = s.replace(/^[+-]|[+-]$/g, '');
+        var hasDot = s.indexOf('.') >= 0, hasComma = s.indexOf(',') >= 0;
+        if (hasDot && hasComma) {
+          if (s.lastIndexOf(',') > s.lastIndexOf('.')) s = s.replace(/\./g, '').replace(',', '.');
+          else s = s.replace(/,/g, '');
+        } else if (hasComma) {
+          s = s.replace(',', '.');
+        } else if (hasDot) {
+          var parts = s.split('.');
+          if (parts.length > 2 || (parts.length === 2 && parts[1].length === 3)) {
+            s = s.replace(/\./g, '');
+          }
+        }
+        var num = parseFloat(s);
+        if (isNaN(num)) return NaN;
+        var abs = Math.abs(num);
+        var d = String(dirRaw || '').trim().toUpperCase();
+        if (d) {
+          if (d === 'AF' || d === 'D' || d === 'DEBET' || d === 'DEBIT' || d === '-') return -abs;
+          if (d === 'BIJ' || d === 'C' || d === 'CREDIT' || d === '+') return abs;
+        }
+        return hasNeg ? -abs : abs;
       }
-      function parseCSV(texts) {
-        var txs = [], banks = {};
-        texts.forEach(function (txt) {
-          var ls = String(txt || '').replace(/^\uFEFF/, '').split(/\r?\n/).filter(Boolean); if (ls.length < 2) return;
-          var hi = ls.findIndex(function (l) { return /bedrag|amount|af bij|creditdebet|datum/i.test(l); }); if (hi < 0) hi = 0;
-          var sep = (ls[hi].match(/;/g) || []).length >= (ls[hi].match(/,/g) || []).length ? ';' : ',';
-          var hdr = ls[hi].split(sep).map(function (h) { return h.toLowerCase().replace(/"/g, '').trim(); });
-          var hs = hdr.join('|'), b = hs.indexOf('creditdebet') >= 0 ? 'Knab' : (hs.indexOf('af bij') >= 0 ? 'ING' : (hs.indexOf('iban/bban') >= 0 ? 'Rabobank' : 'NL-bank'));
-          banks[b] = true;
-          var iA = hdr.findIndex(function (h) { return /^bedrag|^amount/.test(h); }), iC = hdr.findIndex(function (h) { return /creditdebet|af bij|bij\/af/.test(h); });
-          var iN = hdr.findIndex(function (h) { return /tegenrekeninghouder|naam \/ omschrijving|naam tegenpartij|^name$/.test(h); }), iD = hdr.findIndex(function (h) { return /omschrijving|mededelingen/.test(h); });
-          if (iA < 0) return;
-          for (var i = hi + 1; i < ls.length; i++) {
-            var c = ls[i].split(sep).map(function (x) { return x.replace(/^"|"$/g, '').trim(); }), v = parseNL(c[iA]);
-            if (isNaN(v) || !v) continue;
-            var cd = iC >= 0 ? c[iC].toUpperCase() : '', cr = cd ? (cd === 'C' || cd === 'BIJ' || cd === 'CREDIT') : v > 0;
-            txs.push({ amt: Math.abs(v), cr: cr, nm: (iN >= 0 && c[iN]) || (iD >= 0 && c[iD]) || 'Post', desc: iD >= 0 ? c[iD] : '' });
-          }
-        });
-        if (!txs.length) return null;
-        var out = {}, sal = {}, toe = 0, del = 0, sm = 0, subs = {}, subsMo = 0, months = Math.max(1, Math.round(txs.length / 10));
-        txs.forEach(function (t) {
-          var f = (t.nm + ' ' + t.desc).toLowerCase();
-          if (/flexibel sparen|spaarrekening|eigen rekening/.test(f)) return;
-          if (t.cr) {
-            if (/toeslag|svb/.test(f)) toe += t.amt;
-            else if (t.amt >= 450 || /salaris|loon|bv/.test(f)) sal[t.nm] = (sal[t.nm] || 0) + t.amt;
+
+      // 2. Exacte datum-parser (DD-MM-YYYY, YYYY-MM-DD, YYYYMMDD, DD/MM/YYYY, DD-MM-YY)
+      function parseDate(raw) {
+        var s = String(raw || '').replace(/["'\s]/g, '');
+        if (!s) return null;
+        var m;
+        if ((m = s.match(/^(\d{4})(\d{2})(\d{2})$/))) return new Date(+m[1], +m[2] - 1, +m[3]);
+        if ((m = s.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$/))) return new Date(+m[1], +m[2] - 1, +m[3]);
+        if ((m = s.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})$/))) return new Date(+m[3], +m[2] - 1, +m[1]);
+        if ((m = s.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{2})$/))) return new Date(2000 + (+m[3]), +m[2] - 1, +m[1]);
+        return null;
+      }
+      function fmtDateNL(d) {
+        if (!d) return '-';
+        return String(d.getDate()).padStart(2, '0') + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + d.getFullYear();
+      }
+
+      // 3. RFC-4180 CSV-regel splitter (behoudt komma's/puntkomma's binnen quotes)
+      function splitCSVLine(line, sep) {
+        var out = [], cur = '', inQ = false;
+        for (var i = 0; i < line.length; i++) {
+          var ch = line.charAt(i);
+          if (ch === '"') {
+            if (inQ && line.charAt(i + 1) === '"') { cur += '"'; i++; }
+            else inQ = !inQ;
+          } else if (ch === sep && !inQ) {
+            out.push(cur.trim()); cur = '';
           } else {
-            var g = /albert|jumbo|lidl|aldi|picnic/.test(f) ? 'Boodschappen' : t.nm.slice(0, 30);
-            if (/thuisbezorgd|uber eats|domino/.test(f)) del += t.amt;
-            if (t.amt < 15) sm += t.amt;
-            if (/netflix|spotify|videoland|disney|basic-fit/.test(f)) { subs[t.nm] = true; subsMo += t.amt; }
-            out[g] = (out[g] || 0) + t.amt;
+            cur += ch;
+          }
+        }
+        out.push(cur.trim());
+        return out;
+      }
+
+      // 4. Multi-bank CSV-parser (8 NL-banken + eigen IBAN filtering)
+      function parseCSV(texts) {
+        var txs = [], banks = {}, ownIbans = {};
+        var hdrRe = /(datum|transactiedatum|boekdatum|bedrag|amount|tegenrekening|naam|omschrijving|af bij|creditdebet|bij\/af|mededelingen)/gi;
+
+        texts.forEach(function (txt) {
+          var ls = String(txt || '').replace(/^\uFEFF/, '').split(/\r?\n/).filter(function (l) { return l.trim().length > 0; });
+          if (!ls.length) return;
+
+          // Check ABN AMRO headerless TSV (kolom 2 = YYYYMMDD, 8 kolommen, tab-gescheiden)
+          var firstTab = ls[0].split('\t');
+          if (firstTab.length >= 7 && /^\d{8}$/.test(firstTab[2].trim()) && /^[A-Z]{3}$/.test(firstTab[1].trim())) {
+            banks['ABN AMRO'] = true;
+            ls.forEach(function (l) {
+              var c = l.split('\t'); if (c.length < 7) return;
+              var iban = c[0].replace(/\s+/g, '').toUpperCase();
+              if (iban) ownIbans[iban] = true;
+              var val = parseAmount(c[6], '');
+              if (isNaN(val) || val === 0) return;
+              txs.push({
+                date: parseDate(c[2]), rawAmt: c[6], amt: val,
+                ownIban: iban, oppIban: '',
+                nm: (c[7] || 'ABN Post').trim().slice(0, 42), desc: (c[7] || '').trim()
+              });
+            });
+            return;
+          }
+
+          // Zoek echte kopregel (slaat Knab-titelregel e.d. automatisch over)
+          var hi = -1;
+          for (var r = 0; r < Math.min(ls.length, 15); r++) {
+            var matches = ls[r].match(hdrRe);
+            if (matches && matches.length >= 2) { hi = r; break; }
+          }
+          if (hi < 0) hi = 0;
+
+          var hl = ls[hi];
+          var cntS = (hl.match(/;/g) || []).length, cntC = (hl.match(/,/g) || []).length, cntT = (hl.match(/\t/g) || []).length;
+          var sep = cntT >= cntS && cntT >= cntC && cntT > 0 ? '\t' : (cntS >= cntC ? ';' : ',');
+          var hdr = splitCSVLine(hl, sep).map(function (h) { return h.toLowerCase(); });
+          var hs = hdr.join('|');
+          var bank = hs.indexOf('creditdebet') >= 0 ? 'Knab'
+            : (hs.indexOf('af bij') >= 0 ? 'ING'
+            : (hs.indexOf('iban/bban') >= 0 ? 'Rabobank'
+            : (hs.indexOf('opdrachtgeversrekening') >= 0 ? 'ASN/SNS/RegioBank'
+            : (hs.indexOf('counterparty') >= 0 ? 'Bunq'
+            : (hs.indexOf('triodos') >= 0 ? 'Triodos' : 'NL-bank')))));
+          banks[bank] = true;
+
+          var findCol = function (re) { return hdr.findIndex(function (h) { return re.test(h); }); };
+          var iDt = findCol(/transactiedatum|boekdatum|^datum|^date/);
+          var iA = findCol(/^bedrag|^amount|bedrag \(eur\)/);
+          var iC = findCol(/creditdebet|af bij|bij\/af|debet\/credit/);
+          var iOwn = findCol(/^rekeningnummer$|^rekening$|^iban\/bban$|opdrachtgeversrekening|^account$/);
+          var iOpp = findCol(/tegenrekening$|tegenrekeningnummer|counterparty/);
+          var iN = findCol(/tegenrekeninghouder|naam \/ omschrijving|naam tegenpartij|^name$|^naam$/);
+          var iD = findCol(/omschrijving|mededelingen|description/);
+          if (iA < 0) return;
+
+          for (var i = hi + 1; i < ls.length; i++) {
+            var c = splitCSVLine(ls[i], sep);
+            if (c.length <= iA) continue;
+            var rawA = c[iA], dirR = iC >= 0 ? c[iC] : '';
+            var val = parseAmount(rawA, dirR);
+            if (isNaN(val) || val === 0) continue;
+            var ownI = iOwn >= 0 ? c[iOwn].replace(/\s+/g, '').toUpperCase() : '';
+            var oppI = iOpp >= 0 ? c[iOpp].replace(/\s+/g, '').toUpperCase() : '';
+            if (ownI && ownI.length >= 8) ownIbans[ownI] = true;
+            txs.push({
+              date: iDt >= 0 ? parseDate(c[iDt]) : null,
+              rawAmt: rawA + (dirR ? ' (' + dirR + ')' : ''),
+              amt: val, ownIban: ownI, oppIban: oppI,
+              nm: (iN >= 0 && c[iN]) || (iD >= 0 && c[iD]) || 'Post',
+              desc: iD >= 0 ? c[iD] : ''
+            });
           }
         });
-        var sals = Object.keys(sal).map(function (k) { return Math.round(sal[k] / months); }).sort(function (a, b) { return b - a; });
+
+        if (!txs.length) return null;
+
+        var minD = null, maxD = null, filtered = 0, cleanTxs = [];
+        var ownRe = /(spaarrekening|flexibel sparen|oranje spaarrekening|eigen rekening|naar sparen|van sparen|intern|knab sparen|meesman|degiro|bux|raisin|beleggingsrekening)/i;
+
+        txs.forEach(function (t) {
+          if (t.date) {
+            if (!minD || t.date < minD) minD = t.date;
+            if (!maxD || t.date > maxD) maxD = t.date;
+          }
+          var full = (t.nm + ' ' + t.desc).toLowerCase();
+          var isOwn = (t.oppIban && ownIbans[t.oppIban]) || ownRe.test(full);
+          if (isOwn) { filtered++; return; }
+          cleanTxs.push(t);
+        });
+
+        var days = (minD && maxD) ? Math.max(1, Math.round((maxD - minD) / 86400000) + 1) : 30;
+        var exactMonths = days <= 35 ? 1 : Math.max(1, +(days / 30.4375).toFixed(2));
+        return {
+          banks: Object.keys(banks), minD: minD, maxD: maxD, days: days,
+          months: exactMonths, totalCount: txs.length, filteredCount: filtered,
+          txs: cleanTxs, sample: txs.slice(0, 5)
+        };
+      }
+
+      // 5. Aggregeer op basis van instelbare maand-deler
+      function aggregateCSV(rawDraft, monthsOverride) {
+        var m = Math.max(0.25, Number(monthsOverride) || rawDraft.months || 1);
+        var out = {}, sal = {}, toe = 0, ext = 0, del = 0, sm = 0, subs = {}, subsMo = 0;
+        rawDraft.txs.forEach(function (t) {
+          var f = (t.nm + ' ' + t.desc).toLowerCase(), abs = Math.abs(t.amt);
+          if (t.amt > 0) {
+            if (/toeslag|svb|belastingdienst/.test(f)) toe += abs;
+            else if (/vakantiegeld|bonus|13e maand/.test(f)) ext += abs;
+            else if (abs >= 450 || /salaris|loon|bv|werkgever/.test(f)) sal[t.nm] = (sal[t.nm] || 0) + abs;
+          } else {
+            var g = /albert|jumbo|lidl|aldi|picnic|plus |dirk|dekamar/.test(f) ? 'Boodschappen' : t.nm.slice(0, 32);
+            if (/thuisbezorgd|uber eats|domino|flink/.test(f)) del += abs;
+            if (abs < 15) sm += abs;
+            if (/netflix|spotify|videoland|disney|viaplay|basic-fit|hbo/.test(f)) { subs[t.nm] = true; subsMo += abs; }
+            out[g] = (out[g] || 0) + abs;
+          }
+        });
+        var sals = Object.keys(sal).map(function (k) { return Math.round(sal[k] / m); }).sort(function (a, b) { return b - a; });
         var rows = Object.keys(out).map(function (k) {
-          var l = /hypotheek|huur|energie|vattenfall|zorg|zilveren/.test(k.toLowerCase()) ? 'vast' : (/ziggo|kpn|netflix|spotify/.test(k.toLowerCase()) ? 'maandelijks' : 'vrij');
-          return { id: uid(), name: k, amt: Math.max(1, Math.round(out[k] / months)), layer: l, end: '', house: /hypotheek|huur/i.test(k) };
+          var kl = k.toLowerCase();
+          var l = /hypotheek|huur|energie|vattenfall|eneco|essent|zorg|zilveren|cz |vgz|menzis|verzeker/.test(kl) ? 'vast'
+            : (/ziggo|kpn|odido|netflix|spotify|videoland|basic-fit|sport/.test(kl) ? 'maandelijks' : 'vrij');
+          return { id: uid(), name: k, amt: Math.max(1, Math.round(out[k] / m)), layer: l, end: '', house: /hypotheek|huur/i.test(kl) };
         }).sort(function (a, b) { return b.amt - a.amt; });
         return {
-          banks: Object.keys(banks), p1: sals[0] || 0, p2: sals[1] || 0, toe: Math.round(toe / months), rows: rows,
-          audit: { del: Math.round(del / months), small: Math.round(sm / months), subs: Object.keys(subs), subsMo: Math.round(subsMo / months), top: rows.slice(0, 8) }
+          months: m, p1: sals[0] || 0, p2: sals[1] || 0, toe: Math.round(toe / m), ext: Math.round(ext),
+          rows: rows,
+          audit: { del: Math.round(del / m), small: Math.round(sm / m), subs: Object.keys(subs), subsMo: Math.round(subsMo / m), top: rows.slice(0, 8) }
         };
+      }
+
+      function renderCSVPreview() {
+        if (!csvDraft) return;
+        var agg = aggregateCSV(csvDraft, csvDraft.months);
+        csvDraft.agg = agg;
+        var periodStr = csvDraft.minD && csvDraft.maxD
+          ? fmtDateNL(csvDraft.minD) + ' t/m ' + fmtDateNL(csvDraft.maxD) + ' \u2022 ' + csvDraft.days + ' dagen'
+          : 'Geen datums gevonden';
+
+        var tbl = '<div class="csv-tbl-wrap"><table class="csv-tbl"><thead><tr><th>Datum</th><th>Omschrijving</th><th>Ruw</th><th>Geparst</th></tr></thead><tbody>' +
+          csvDraft.sample.map(function (t) {
+            return '<tr><td class="tnum">' + fmtDateNL(t.date) + '</td><td class="desc-cell">' + esc(t.nm) + '</td><td class="tnum">' + esc(t.rawAmt) + '</td>' +
+              '<td class="tnum ' + (t.amt >= 0 ? 'c-pos' : 'c-neg') + '" style="font-weight:600;">' + eur(t.amt, true) + '</td></tr>';
+          }).join('') + '</tbody></table></div>';
+
+        $('csv-out').innerHTML =
+          '<div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px;">' +
+            csvDraft.banks.map(function (b) { return '<span class="pill p-blue">' + esc(b) + '</span>'; }).join('') +
+            '<span class="pill p-gray tnum">' + csvDraft.totalCount + ' regels</span>' +
+            (csvDraft.filteredCount ? '<span class="pill p-pos tnum">' + csvDraft.filteredCount + ' eigen overboekingen gefilterd</span>' : '') +
+          '</div>' +
+          '<div class="csv-months-row">' +
+            '<div><div style="font-size:12.5px; font-weight:600;">Periode &amp; maand-deler</div><div class="row-s">' + periodStr + '</div></div>' +
+            '<div style="display:flex; align-items:center; gap:6px;"><input id="csv-months" type="number" step="0.25" min="0.25" class="csv-months-inp tnum" value="' + csvDraft.months + '" /><span class="row-s">mnd</span></div>' +
+          '</div>' +
+          '<div class="eyebrow">Controle eerste 5 regels</div>' + tbl +
+          '<div class="box" style="margin-bottom:12px; padding:12px;">' +
+            '<div class="row-t">Herkend per maand (gedeeld door ' + agg.months + ' mnd)</div>' +
+            '<div class="row-s tnum" style="margin-top:4px;">Salaris 1: <strong>' + eur(agg.p1) + '</strong> &bull; Salaris 2: <strong>' + eur(agg.p2) + '</strong>' + (agg.toe ? ' &bull; Toeslag: <strong>' + eur(agg.toe) + '</strong>' : '') + '</div>' +
+            '<div class="row-s tnum" style="margin-top:2px;">' + agg.rows.length + ' uitgavenposten &bull; Totaal uit: <strong>' + eur(agg.rows.reduce(function (s, r) { return s + r.amt; }, 0)) + '/mnd</strong></div>' +
+          '</div>' +
+          '<div class="g2">' +
+            '<button class="btn btn-blue" data-action="apply-csv" data-mode="replace">Vervang huidige data</button>' +
+            '<button class="btn" data-action="apply-csv" data-mode="add">Voeg toe</button>' +
+          '</div>';
       }
 
       async function aesKey(pass, salt) {
@@ -1569,18 +1775,27 @@
         else if (act === 'auto-plan') { state.exp.forEach(function (x) { if (!x.house && x.layer !== 'vast') state.sc.cuts[x.id] = 20; }); save(); renderAll(); toast('Bespaarplan geactiveerd'); }
         else if (act === 'set-cut') { state.sc.cuts[actEl.getAttribute('data-id')] = Number(actEl.getAttribute('data-val')) || 0; save(); renderAll(); }
         else if (act === 'csv-demo') {
-          var knab = 'Rekening;Datum;Valuta;CreditDebet;Bedrag;Tegenrek;Tegenrekeninghouder;Omschrijving\nNL01;01-10-2026;EUR;C;3100,00;NL11;Werkgever Noord BV;Salaris\nNL01;02-10-2026;EUR;D;1280,00;NL20;ABN Hypotheken;Hypotheek\nNL01;04-10-2026;EUR;D;205,00;NL21;Vattenfall Energie;Energie\nNL01;05-10-2026;EUR;D;310,00;NL22;Zilveren Kruis;Zorg';
-          var ing = '"Datum","Naam / Omschrijving","Rekening","Tegenrek","Code","Af Bij","Bedrag (EUR)","Mededelingen"\n"20261001","Zorgcentrum Oost","NL99","NL12","OV","Bij","1650,00","Salaris"\n"20261006","Ziggo BV","NL99","NL23","IC","Af","88,00","Internet"\n"20261007","Albert Heijn","NL99","","BA","Af","590,00","Boodschappen"\n"20261018","Thuisbezorgd.nl","NL99","","ID","Af","68,00","Bezorgen"\n"20261020","Netflix","NL99","","IC","Af","15,99","Sub"\n"20261021","Spotify","NL99","","IC","Af","11,99","Sub"\n"20261025","AH to go","NL99","","BA","Af","32,50","Koffie"';
+          var knab = '"Knab Transactieoverzicht Export 2026"\n"Rekeningnummer";"Transactiedatum";"Valutacode";"CreditDebet";"Bedrag";"Tegenrekeningnummer";"Tegenrekeninghouder";"Omschrijving"\n"NL01KNAB0123456789";"01-10-2026";"EUR";"C";"3.150,00";"NL11INGB000111";"Werkgever Noord BV";"Salaris oktober"\n"NL01KNAB0123456789";"02-10-2026";"EUR";"D";"1.280,50";"NL20ABNA000222";"ABN Hypotheken";"Hypotheek"\n"NL01KNAB0123456789";"04-10-2026";"EUR";"D";"205,00";"NL21RABO000333";"Vattenfall Energie";"Energie"\n"NL01KNAB0123456789";"05-10-2026";"EUR";"D";"310,00";"NL22INGB000444";"Zilveren Kruis";"Zorgverzekering"\n"NL01KNAB0123456789";"06-10-2026";"EUR";"D";"500,00";"NL01KNAB999999";"Knab Flexibel Sparen";"Naar sparen"\n"NL01KNAB0123456789";"01-11-2026";"EUR";"C";"3.150,00";"NL11INGB000111";"Werkgever Noord BV";"Salaris november"\n"NL01KNAB0123456789";"02-11-2026";"EUR";"D";"1.280,50";"NL20ABNA000222";"ABN Hypotheken";"Hypotheek"';
+          var ing = '"Datum","Naam / Omschrijving","Rekening","Tegenrekening","Code","Af Bij","Bedrag (EUR)","Mededelingen"\n"20261001","Zorgcentrum Oost","NL99INGB000999","NL12RABO000555","OV","Bij","1.680,00","Salaris"\n"20261006","Ziggo BV","NL99INGB000999","NL23INGB000666","IC","Af","88,50","Internet"\n"20261007","Albert Heijn","NL99INGB000999","","BA","Af","590,25","Boodschappen"\n"20261018","Thuisbezorgd.nl","NL99INGB000999","","ID","Af","68,00","Bezorgen"\n"20261020","Netflix","NL99INGB000999","","IC","Af","15,99","Sub"\n"20261021","Spotify","NL99INGB000999","","IC","Af","11,99","Sub"\n"20261101","Zorgcentrum Oost","NL99INGB000999","NL12RABO000555","OV","Bij","1.680,00","Salaris"\n"20261115","Albert Heijn","NL99INGB000999","","BA","Af","610,00","Boodschappen"\n"20261125","AH to go","NL99INGB000999","","BA","Af","12,50","Koffie"';
           csvDraft = parseCSV([knab, ing]);
-          $('csv-out').innerHTML = '<div class="box" style="margin-bottom:10px;"><div class="row-t">' + csvDraft.banks.join(' + ') + ' herkend</div><div class="row-s">Salaris 1: ' + eur(csvDraft.p1) + ' &bull; Salaris 2: ' + eur(csvDraft.p2) + ' &bull; ' + csvDraft.rows.length + ' posten</div></div><button class="btn btn-blue btn-full" data-action="apply-csv">Importeer gegevens</button>';
+          renderCSVPreview();
         }
-        else if (act === 'apply-csv' && csvDraft) {
-          state.exp = csvDraft.rows;
-          if (csvDraft.p1) { state.inc.p1 = csvDraft.p1; state.sc.p1 = csvDraft.p1; }
-          if (csvDraft.p2) { state.inc.p2 = csvDraft.p2; state.sc.p2 = csvDraft.p2; }
-          if (csvDraft.toe) state.inc.toe = csvDraft.toe;
-          state.audit = csvDraft.audit;
-          save(); closeSheets(); renderAll(); toast('Multi-bank gegevens ingeladen');
+        else if (act === 'apply-csv' && csvDraft && csvDraft.agg) {
+          var ag = csvDraft.agg, mode = actEl.getAttribute('data-mode') || 'replace';
+          if (mode === 'replace') {
+            state.exp = ag.rows;
+          } else {
+            ag.rows.forEach(function (nr) {
+              var idx = state.exp.findIndex(function (x) { return x.name.toLowerCase() === nr.name.toLowerCase(); });
+              if (idx >= 0) state.exp[idx].amt = nr.amt; else state.exp.push(nr);
+            });
+          }
+          if (ag.p1) { state.inc.p1 = ag.p1; state.sc.p1 = ag.p1; }
+          if (ag.p2) { state.inc.p2 = ag.p2; state.sc.p2 = ag.p2; }
+          if (ag.toe) state.inc.toe = ag.toe;
+          if (ag.ext) state.inc.ext = ag.ext;
+          state.audit = ag.audit;
+          save(); closeSheets(); renderAll(); toast(mode === 'replace' ? 'Bankgegevens ingeladen' : 'Bankgegevens toegevoegd');
         }
         else if (act === 'ai-chip') { $('ai-q').value = actEl.getAttribute('data-q'); }
         else if (act === 'preview-ai' || act === 'ask-ai') {
@@ -1629,13 +1844,10 @@
       document.addEventListener('input', function (e) {
         var id = e.target.id;
         if (id === 'ai-key') { store.set(AKEY, e.target.value); return; }
-        if (['sc-p1', 'sc-p2', 'sc-mort-amt', 'sc-mort-rate', 'sc-mort-yrs'].indexOf(id) >= 0) {
-          state.sc.p1 = Math.max(0, Number($('sc-p1').value) || 0);
-          state.sc.p2 = Math.max(0, Number($('sc-p2').value) || 0);
-          state.sc.mortAmt = Math.max(0, Number($('sc-mort-amt').value) || 0);
-          state.sc.mortRate = Math.max(0, Number($('sc-mort-rate').value) || 0);
-          state.sc.mortYrs = Math.max(5, Number($('sc-mort-yrs').value) || 30);
-          save(); renderAll();
+        if (id === 'csv-months' && csvDraft) {
+          var v = parseFloat(e.target.value);
+          if (!isNaN(v) && v >= 0.25) { csvDraft.months = v; renderCSVPreview(); }
+          return;
         }
       });
 
@@ -1652,7 +1864,7 @@
           })).then(function (txts) {
             csvDraft = parseCSV(txts);
             if (!csvDraft) { toast('Geen geldige CSV-transacties gevonden'); return; }
-            $('csv-out').innerHTML = '<div class="box" style="margin-bottom:10px;"><div class="row-t">' + csvDraft.banks.join(' + ') + ' herkend</div><div class="row-s">' + csvDraft.rows.length + ' posten gevonden</div></div><button class="btn btn-blue btn-full" data-action="apply-csv">Importeer gegevens</button>';
+            renderCSVPreview();
           });
           e.target.value = '';
         }
