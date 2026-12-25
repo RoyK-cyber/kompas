@@ -235,7 +235,7 @@
   <header class="app-header header-on-dark" id="app-header">
     <div class="brand">
       <span>Kompas</span>
-      <span class="brand-badge">Knab v2.1</span>
+      <span class="brand-badge">Knab v2.2</span>
     </div>
     <div class="header-actions">
       <button class="icon-btn" type="button" data-open-sheet="csv">CSV</button>
@@ -591,7 +591,7 @@
         { rx: /bol\.com|coolblue|amazon|ikea|hema|action|gamma|praxis|hornbach|karwei|zalando|wehkamp|mediamarkt|decathlon|blokker|xenos|intratuin|tuincentrum|primark|h&m|zara/i, name: null, cat: 'Winkelen', role: 'variabel' },
         { rx: /kinderopvang|\bkdv\b|\bbso\b|sportclub|voetbal|padel|tennis|basic.fit|sportschool|zwembad|school/i, name: null, cat: 'Kinderen & Sport', role: 'vast' },
         { rx: /belastingdienst|gemeente|waterschap|\bgblt\b|cjib|rdw/i, name: null, cat: 'Belasting & Overheid', role: 'vast' },
-        { rx: /salaris|loon|werkgever|svb|kinderbijslag|toeslag|vakantiegeld|reiskosten/i, name: null, cat: 'Inkomen', role: 'inkomen' },
+        { rx: /salaris|loon|werkgever|svb|kinderbijslag|toeslag|vakantiegeld|reiskosten/i, name: null, keepMerchant: true, cat: 'Inkomen', role: 'inkomen' },
         { rx: /spaarrekening|eigen\s*rekening|overboeking\s*eigen|knab\s*sparen|degiro|meesman|brand\s*new\s*day|beleggen/i, name: 'Eigen overboeking', cat: 'Intern / Sparen', role: 'negeer' }
       ];
 
@@ -669,7 +669,6 @@
         var n = parseFloat(s); return Number.isFinite(n) ? n : NaN;
       }
 
-      // Slimme opschoning: herkent bedrijven ook uit Omschrijving en slaat eigen en/of-naam & PSP's over
       function cleanMerchantName(raw) {
         var s = String(raw || '').trim()
           .replace(/^(bea|sepa|incasso|ideal|betaalpas|euroincasso|incasso\s+algemeen)\b[\s:,-]*/i, '')
@@ -694,15 +693,24 @@
 
       function resolveBaseName(tx) {
         var combined = (tx.rawMerchant || '') + ' ' + (tx.rawNote || '');
+        var ownOrPsp = isOwnOrPsp(tx.rawMerchant);
+
         for (var i = 0; i < NL_MERCHANTS.length; i++) {
           var m = NL_MERCHANTS[i];
           var match = combined.match(m.rx);
           if (match) {
-            var matchedLabel = m.name || cleanMerchantName(match[0]);
+            var matchedLabel;
+            if (m.name) {
+              matchedLabel = m.name;
+            } else if (m.keepMerchant && !ownOrPsp) {
+              matchedLabel = cleanMerchantName(tx.rawMerchant);
+            } else {
+              matchedLabel = cleanMerchantName(match[0]);
+            }
             return { name: matchedLabel, cat: m.cat, role: m.role, matched: true };
           }
         }
-        var fromNote = isOwnOrPsp(tx.rawMerchant) ? extractNameFromNote(tx.rawNote) : '';
+        var fromNote = ownOrPsp ? extractNameFromNote(tx.rawNote) : '';
         var fallbackName = (fromNote && fromNote !== 'Onbekend') ? fromNote : cleanMerchantName(tx.rawMerchant);
         return {
           name: fallbackName,
