@@ -251,7 +251,7 @@
   <header class="app-header header-on-dark" id="app-header">
     <div class="brand">
       <span>Kompas</span>
-      <span class="brand-badge">Knab v2.8</span>
+      <span class="brand-badge">Knab v2.9</span>
     </div>
     <div class="header-actions">
       <button class="icon-btn" type="button" data-open-sheet="triage">Overig</button>
@@ -681,7 +681,13 @@
         { rx: /spaarrekening|eigen\s*rekening|overboeking\s*eigen|knab\s*sparen|degiro|meesman|brand\s*new\s*day|beleggen/i, name: 'Eigen overboeking', cat: 'Intern / Sparen', role: 'negeer' }
       ];
 
-      var tab = 'overview', selectedMonth = 'all', roleFilter = 'all', activeCat = 'all', splitMode = 'ratio', activeDetailId = null;
+      function currentMonthKey() {
+        var d = new Date();
+        var m = String(d.getMonth() + 1);
+        return d.getFullYear() + '-' + (m.length < 2 ? '0' + m : m);
+      }
+
+      var tab = 'overview', selectedMonth = currentMonthKey(), didInitMonth = false, roleFilter = 'all', activeCat = 'all', splitMode = 'ratio', activeDetailId = null;
       var loadedFiles = [], draftTxs = [], fcSeries = [], wipeArmed = false, wipeTimer = null, recurringKeys = {};
 
       var defaults = {
@@ -913,11 +919,25 @@
 
       function renderOverview() {
         var allCatsObj = getAllCategories();
-        var months = getMonths();
-        if (selectedMonth !== 'all' && months.indexOf(selectedMonth) === -1) selectedMonth = 'all';
+        var months = getMonths().sort().reverse();
+        var curM = currentMonthKey();
+
+        if (!didInitMonth) {
+          didInitMonth = true;
+          if (months.indexOf(curM) > -1) selectedMonth = curM;
+          else if (months.length > 0) selectedMonth = months[0];
+          else selectedMonth = 'all';
+        } else if (selectedMonth !== 'all' && months.indexOf(selectedMonth) === -1) {
+          selectedMonth = months.length > 0 ? months[0] : 'all';
+        }
+
         document.getElementById('month-strip').innerHTML =
-          ['<button class="month-pill ' + (selectedMonth === 'all' ? 'active' : '') + '" type="button" data-month="all">Gemiddelde / Alle</button>']
-          .concat(months.map(function (m) { return '<button class="month-pill ' + (selectedMonth === m ? 'active' : '') + '" type="button" data-month="' + m + '">' + m + '</button>'; })).join('');
+          months.map(function (m) {
+            var label = (m === curM) ? (m + ' · Nu') : m;
+            return '<button class="month-pill ' + (selectedMonth === m ? 'active' : '') + '" type="button" data-month="' + m + '">' + label + '</button>';
+          }).concat([
+            '<button class="month-pill ' + (selectedMonth === 'all' ? 'active' : '') + '" type="button" data-month="all">Gemiddelde / Alle</button>'
+          ]).join('');
 
         var m = calcMetrics();
         document.getElementById('hero-eyebrow').textContent = selectedMonth === 'all' ? 'Vrije maandruimte (gem. ' + m.divisor + ' mnd)' : 'Vrije ruimte · ' + selectedMonth;
@@ -1231,7 +1251,7 @@
           else if (a === 'reset-rules') { state.merchantRules = {}; save(); safeRender(); renderRulesList(); toast('Eigen regels gewist'); }
           else if (a === 'wipe-confirm') {
             if (!wipeArmed) { wipeArmed = true; document.getElementById('wipe-btn').textContent = 'Zeker weten?'; clearTimeout(wipeTimer); wipeTimer = setTimeout(function () { wipeArmed = false; document.getElementById('wipe-btn').textContent = 'Alles wissen'; }, 3500); }
-            else { wipeArmed = false; clearTimeout(wipeTimer); document.getElementById('wipe-btn').textContent = 'Alles wissen'; state.txs = []; state.goals = []; state.contracts = []; state.buffer = 0; state.merchantRules = {}; save(); safeRender(); renderRulesList(); document.getElementById('csv-area').style.display = 'none'; toast('Alle gegevens gewist'); }
+            else { wipeArmed = false; clearTimeout(wipeTimer); document.getElementById('wipe-btn').textContent = 'Alles wissen'; state.txs = []; state.goals = []; state.contracts = []; state.buffer = 0; state.merchantRules = {}; didInitMonth = false; save(); safeRender(); renderRulesList(); document.getElementById('csv-area').style.display = 'none'; toast('Alle gegevens gewist'); }
           }
           else if (a === 'gemini-categorize') {
             var groups = getOverigGroups(); if (!groups.length) return toast('Geen Overig-bedrijven meer');
@@ -1276,7 +1296,7 @@
           }
           else if (a === 'delete-detail') { state.txs = state.txs.filter(function (x) { return x.id !== activeDetailId; }); save(); safeRender(); document.getElementById('sheet-detail').classList.remove('open'); toast('Verwijderd'); }
           else if (a === 'save-add') {
-            var rm = document.getElementById('f-name').value.trim(), am = Math.abs(parseAmount(document.getElementById('f-amt').value) || 0), ro = document.getElementById('f-role').value, mo = document.getElementById('f-month').value || '2026-12';
+            var rm = document.getElementById('f-name').value.trim(), am = Math.abs(parseAmount(document.getElementById('f-amt').value) || 0), ro = document.getElementById('f-role').value, mo = document.getElementById('f-month').value || currentMonthKey();
             if (!rm || !am) return toast('Vul bedrijf en bedrag in');
             state.txs.unshift({ id: 'm_' + Date.now(), month: mo, date: mo + '-01', rawMerchant: rm, rawNote: 'Handmatig', amount: ro === 'inkomen' ? am : -am, customRole: ro });
             document.getElementById('f-name').value = ''; document.getElementById('f-amt').value = ''; save(); safeRender(); document.getElementById('sheet-add').classList.remove('open'); toast('Post opgeslagen');
@@ -1301,7 +1321,8 @@
             loadedFiles = [parseFile(demo, 'knab-demo.csv')]; populateCSVControls(); rebuildDraft();
           }
           else if (a === 'import-replace' || a === 'import-merge') {
-            state.txs = a === 'import-replace' ? draftTxs.slice() : state.txs.concat(draftTxs); selectedMonth = 'all'; activeCat = 'all'; save(); safeRender(); document.getElementById('sheet-csv').classList.remove('open'); toast(draftTxs.length + ' transacties gesorteerd');
+            state.txs = a === 'import-replace' ? draftTxs.slice() : state.txs.concat(draftTxs);
+            didInitMonth = false; activeCat = 'all'; save(); safeRender(); document.getElementById('sheet-csv').classList.remove('open'); toast(draftTxs.length + ' transacties gesorteerd');
           }
           else if (a === 'run-local-coach') {
             var m2 = calcMetrics(), rate2 = m2.inc > 0 ? Math.round((m2.free / m2.inc) * 100) : 0;
@@ -1310,7 +1331,7 @@
             outLocal.innerHTML = '<h3>Lokale check</h3><ul><li><b>Spaarquote:</b> ' + rate2 + '% (' + fmt(m2.free) + '/mnd)</li><li><b>Bufferdekking:</b> ' + (state.buffer / Math.max(1, m2.exp)).toFixed(1).replace('.', ',') + ' maanden</li></ul>';
           }
           else if (a === 'encrypt-pack') { var pass = document.getElementById('sync-pass').value; if (pass.length < 6) return toast('Minimaal 6 tekens'); document.getElementById('sync-blob').value = await cryptoPack(true, pass, JSON.stringify(state)); toast('Versleuteld'); }
-          else if (a === 'decrypt-pack') { var pass2 = document.getElementById('sync-pass').value, blob = document.getElementById('sync-blob').value; if (!pass2 || !blob) return toast('Vul wachtwoord en pakket in'); state = Object.assign({}, defaults, JSON.parse(await cryptoPack(false, pass2, blob))); save(); safeRender(); renderCustomCategories(); renderRulesList(); toast('Pakket geladen'); }
+          else if (a === 'decrypt-pack') { var pass2 = document.getElementById('sync-pass').value, blob = document.getElementById('sync-blob').value; if (!pass2 || !blob) return toast('Vul wachtwoord en pakket in'); state = Object.assign({}, defaults, JSON.parse(await cryptoPack(false, pass2, blob))); didInitMonth = false; save(); safeRender(); renderCustomCategories(); renderRulesList(); toast('Pakket geladen'); }
           else if (a === 'export-json') { var link = document.createElement('a'); link.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' })); link.download = 'kompas-2.0-backup.json'; link.click(); toast('JSON backup gedownload'); }
         } catch (err) {
           var btnReset = document.getElementById('gemini-btn'); if (btnReset) btnReset.textContent = 'Auto-sorteer met Google Gemini API';
