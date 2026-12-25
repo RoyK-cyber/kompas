@@ -132,6 +132,9 @@
 
     .bento-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
     @media (min-width: 760px) { .bento-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+    .sc-compare-grid { display: grid; grid-template-columns: 1fr; gap: 14px; margin-bottom: 14px; }
+    @media (min-width: 760px) { .sc-compare-grid { grid-template-columns: 1fr 1fr; } }
+
     .bento-card { background: var(--surface); backdrop-filter: blur(14px); border: 0.5px solid var(--border); border-radius: var(--radius-md); padding: 16px; }
     .ring-card { cursor: pointer; transition: border-color 180ms ease, transform 140ms ease; }
     .ring-card:active { transform: scale(0.98); }
@@ -272,7 +275,7 @@
   <header class="app-header header-on-dark" id="app-header">
     <div class="brand">
       <span>Kompas</span>
-      <span class="brand-badge"><span class="sync-dot" id="hdr-sync-dot"></span>Knab v3.8</span>
+      <span class="brand-badge"><span class="sync-dot" id="hdr-sync-dot"></span>Knab v3.9</span>
     </div>
     <div class="header-actions">
       <button class="icon-btn" type="button" data-open-sheet="triage">Overig</button>
@@ -368,62 +371,69 @@
   <main class="view" id="view-scenario">
     <section class="melt-band-1 band-top">
       <div class="band-inner">
-        <h1 class="section-title" style="font-size:30px;margin-bottom:6px;">Huidig vs. Nieuw Salaris</h1>
-        <p style="color:var(--text-secondary);margin:0 0 16px;font-size:14px;">Kies per partner zelf de bron, vink maandkosten aan en stel zo nodig een handmatig maandbedrag in.</p>
+        <h1 class="section-title" style="font-size:30px;margin-bottom:6px;">Scenario: Huidig vs. Nieuw</h1>
+        <p style="color:var(--text-secondary);margin:0 0 16px;font-size:14px;">Kies per partner een ontvanger uit je CSV (of handmatig), stel de maandkosten vast en vergelijk zonder dat je basisdata stilletjes wordt overschreven.</p>
+
+        <div class="sc-compare-grid">
+          <div class="bento-card">
+            <div class="bento-label">Huidig model (bron)</div>
+            <div class="row-2">
+              <div class="field"><label for="base-p1">Partner 1 netto (€/mnd)</label><input type="text" inputmode="decimal" id="base-p1" /></div>
+              <div class="field"><label for="base-p2">Partner 2 netto (€/mnd)</label><input type="text" inputmode="decimal" id="base-p2" /></div>
+            </div>
+            <div class="row-2">
+              <div class="field"><label for="base-p1-src">Bron P1 (CSV-ontvanger)</label><select id="base-p1-src"><option value="">Handmatig bedrag</option></select></div>
+              <div class="field"><label for="base-p2-src">Bron P2 (CSV-ontvanger)</label><select id="base-p2-src"><option value="">Handmatig bedrag</option></select></div>
+            </div>
+            <div class="row-2">
+              <div class="field" style="margin-bottom:0;"><label for="base-fixed">Vaste lasten (€/mnd)</label><input type="text" inputmode="decimal" id="base-fixed" /></div>
+              <div class="field" style="margin-bottom:0;"><label for="base-var">Variabele kosten (€/mnd)</label><input type="text" inputmode="decimal" id="base-var" /></div>
+            </div>
+          </div>
+
+          <div class="bento-card">
+            <div class="bento-label">Nieuw scenario</div>
+            <div class="row-2">
+              <div class="field"><label for="sc-p1">Partner 1 nieuw (€/mnd)</label><input type="text" inputmode="decimal" id="sc-p1" /></div>
+              <div class="field"><label for="sc-p2">Partner 2 nieuw (€/mnd)</label><input type="text" inputmode="decimal" id="sc-p2" /></div>
+            </div>
+            <div class="row-2">
+              <div class="field"><label for="sc-p1-src">Nieuw P1 uit ontvanger</label><select id="sc-p1-src"><option value="">Handmatig / % knoppen</option></select></div>
+              <div class="field"><label for="sc-p2-src">Nieuw P2 uit ontvanger</label><select id="sc-p2-src"><option value="">Handmatig / % knoppen</option></select></div>
+            </div>
+            <div class="row-2">
+              <div class="field" style="margin-bottom:8px;"><label for="sc-extra">Lease / bijtelling (+/-)</label><input type="text" inputmode="decimal" id="sc-extra" value="0,00" /></div>
+              <div class="field" style="margin-bottom:8px;"><label for="sc-fixed-delta">Extra vaste lasten (+/-)</label><input type="text" inputmode="decimal" id="sc-fixed-delta" value="0,00" /></div>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;">
+              <button class="pill-btn pill-ghost" style="min-height:34px;padding:4px 10px;font-size:12px;" type="button" data-pct="5">+5%</button>
+              <button class="pill-btn pill-ghost" style="min-height:34px;padding:4px 10px;font-size:12px;" type="button" data-pct="10">+10%</button>
+              <button class="pill-btn pill-ghost" style="min-height:34px;padding:4px 10px;font-size:12px;" type="button" data-pct="-20">-1 dag (-20%)</button>
+              <button class="pill-btn pill-ghost" style="min-height:34px;padding:4px 10px;font-size:12px;" type="button" data-action="reset-scenario-new">Reset nieuw</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="bento-grid" style="margin-bottom:14px;">
+          <div class="bento-card"><div class="bento-label">Huidige ruimte</div><div class="bento-value tabular" id="sc-base-free">€ 0,00</div></div>
+          <div class="bento-card"><div class="bento-label">Nieuwe ruimte</div><div class="bento-value tabular" id="sc-free">€ 0,00</div></div>
+          <div class="bento-card"><div class="bento-label">Verschil / mnd</div><div class="bento-value tabular" id="sc-diff-m">€ 0,00</div></div>
+          <div class="bento-card"><div class="bento-label">Verschil / jaar (+8%)</div><div class="bento-value tabular" id="sc-diff-y">€ 0,00</div></div>
+        </div>
 
         <div class="bento-card" style="margin-bottom:14px;">
           <div class="section-head" style="margin-bottom:10px;">
-            <div class="bento-label" style="margin:0;">Huidige basis (netto salaris &amp; vaste lasten)</div>
+            <div class="bento-label" style="margin:0;">Kostenbron voor scenario (CSV &amp; contracten)</div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <button class="pill-btn pill-ghost" style="min-height:32px;padding:4px 12px;font-size:12px;" type="button" data-action="toggle-cost-basis" id="sc-basis-btn">Basis: Jaar / 12</button>
+              <button class="pill-btn pill-ghost" style="min-height:32px;padding:4px 12px;font-size:12px;" type="button" data-action="cycle-cost-basis" id="sc-basis-btn">Basis: Jaar / 12</button>
               <button class="pill-btn pill-ghost" style="min-height:32px;padding:4px 12px;font-size:12px;" type="button" data-action="pick-fixed-defaults">Vink vaste posten aan</button>
-              <button class="pill-btn pill-ghost" style="min-height:32px;padding:4px 12px;font-size:12px;" type="button" data-action="clear-picked-costs">Wis vinkjes</button>
+              <button class="pill-btn pill-ghost" style="min-height:32px;padding:4px 12px;font-size:12px;" type="button" data-action="apply-picked-to-base">Gebruik selectie als vaste lasten</button>
             </div>
           </div>
-          <div class="row-2">
-            <div class="field"><label for="base-p1">Partner 1 huidig netto (€/mnd)</label><input type="text" inputmode="decimal" id="base-p1" /></div>
-            <div class="field"><label for="base-p2">Partner 2 huidig netto (€/mnd)</label><input type="text" inputmode="decimal" id="base-p2" /></div>
-          </div>
-          <div class="row-2">
-            <div class="field"><label for="base-p1-src">Bron P1 (gem. ontvanger uit CSV)</label><select id="base-p1-src"><option value="">Handmatig bedrag</option></select></div>
-            <div class="field"><label for="base-p2-src">Bron P2 (gem. ontvanger uit CSV)</label><select id="base-p2-src"><option value="">Handmatig bedrag</option></select></div>
-          </div>
-          <div class="row-2">
-            <div class="field" style="margin-bottom:0;"><label for="base-fixed">Huidige vaste lasten (€/mnd)</label><input type="text" inputmode="decimal" id="base-fixed" /></div>
-            <div class="field" style="margin-bottom:0;"><label for="base-var">Huidige variabele kosten (€/mnd)</label><input type="text" inputmode="decimal" id="base-var" /></div>
-          </div>
-          <div class="field" style="margin-top:12px;margin-bottom:0;">
-            <label>Selecteer maandelijkse kosten uit CSV &amp; contracten (rechts: handmatig maandbedrag)</label>
-            <div class="list-group" id="sc-cost-picker" style="max-height:360px;overflow-y:auto;"></div>
-            <div class="bento-sub tabular" id="sc-cost-picked-total" style="margin-top:6px;">Geselecteerd: € 0,00 / mnd</div>
-          </div>
+          <div class="list-group" id="sc-cost-picker" style="max-height:360px;overflow-y:auto;"></div>
+          <div class="bento-sub tabular" id="sc-cost-picked-total" style="margin-top:8px;">Geselecteerd: € 0,00 / mnd · Woon/vast-quote: 0%</div>
         </div>
 
-        <div class="bento-card" style="margin-bottom:14px;">
-          <div class="bento-label">Nieuw scenario</div>
-          <div class="row-3">
-            <div class="field"><label for="sc-p1">Partner 1 nieuw netto (€/mnd)</label><input type="text" inputmode="decimal" id="sc-p1" /></div>
-            <div class="field"><label for="sc-p2">Partner 2 nieuw netto (€/mnd)</label><input type="text" inputmode="decimal" id="sc-p2" /></div>
-            <div class="field"><label for="sc-extra">Lease / bijtelling / reiskosten (+/-)</label><input type="text" inputmode="decimal" id="sc-extra" value="0,00" /></div>
-          </div>
-          <div class="row-2">
-            <div class="field"><label for="sc-p1-src">Nieuw P1 uit ontvanger (optioneel)</label><select id="sc-p1-src"><option value="">Handmatig / % knoppen</option></select></div>
-            <div class="field"><label for="sc-p2-src">Nieuw P2 uit ontvanger (optioneel)</label><select id="sc-p2-src"><option value="">Handmatig / % knoppen</option></select></div>
-          </div>
-          <div class="field" style="margin-bottom:8px;"><label for="sc-fixed-delta">Extra vaste lasten / aflossing (+/-)</label><input type="text" inputmode="decimal" id="sc-fixed-delta" value="0,00" /></div>
-          <div style="display:flex;flex-wrap:wrap;gap:8px;">
-            <button class="pill-btn pill-ghost" style="min-height:36px;padding:6px 12px;font-size:12px;" type="button" data-pct="5">+5%</button>
-            <button class="pill-btn pill-ghost" style="min-height:36px;padding:6px 12px;font-size:12px;" type="button" data-pct="10">+10%</button>
-            <button class="pill-btn pill-ghost" style="min-height:36px;padding:6px 12px;font-size:12px;" type="button" data-pct="-20">-1 dag (-20%)</button>
-          </div>
-        </div>
-
-        <div class="bento-grid" style="margin-bottom:16px;">
-          <div class="bento-card"><div class="bento-label">Verschil / mnd</div><div class="bento-value tabular" id="sc-diff-m">€ 0,00</div></div>
-          <div class="bento-card"><div class="bento-label">Verschil / jaar (+8%)</div><div class="bento-value tabular" id="sc-diff-y">€ 0,00</div></div>
-          <div class="bento-card"><div class="bento-label">Nieuwe ruimte</div><div class="bento-value tabular" id="sc-free">€ 0,00</div></div>
-          <div class="bento-card"><div class="bento-label">Woon/vast-quote</div><div class="bento-value tabular" id="sc-quote">0%</div></div>
-        </div>
         <div class="segmented">
           <button class="seg-btn active" type="button" data-split="ratio">Naar rato (Aanrader)</button>
           <button class="seg-btn" type="button" data-split="even">50 / 50</button>
@@ -503,7 +513,7 @@
           </div>
         </div>
         <div class="status-box" id="ai-vault-preview">Context-overzicht verschijnt hier bij een vraag.</div>
-        <div class="bento-card ai-prose" id="ai-answer">Stel een vraag om advies op transactieniveau te krijgen.</div>
+        <div class="bento-card" id="ai-answer">Stel een vraag om advies op transactieniveau te krijgen.</div>
       </div>
     </section>
   </main>
@@ -601,7 +611,7 @@
     (function () {
       'use strict';
 
-      var isRendering = false;
+      var isRendering = false, activeDetailId = null, wipeArmed = false, wipeTimer = null;
       function clearErr() { var b = document.getElementById('err-bar'); if (!b) return; b.style.display = 'none'; b.textContent = ''; }
       function showErr(msg) { var b = document.getElementById('err-bar'); if (!b) return; b.style.display = 'block'; b.textContent = 'Kompas fout: ' + msg; }
       window.onerror = function (msg, src, line) { showErr(msg + (line ? ' (regel ' + line + ')' : '')); return false; };
@@ -645,14 +655,17 @@
 
       function currentMonthKey() { var d = new Date(), m = String(d.getMonth() + 1); return d.getFullYear() + '-' + (m.length < 2 ? '0' + m : m); }
 
-      var tab = 'overview', selectedMonth = currentMonthKey(), didInitMonth = false, roleFilter = 'all', activeCat = 'all', splitMode = 'ratio', activeDetailId = null;
-      var loadedFiles = [], draftTxs = [], fcSeries = [], wipeArmed = false, wipeTimer = null, recurringKeys = {};
+      var tab = 'overview', selectedMonth = currentMonthKey(), didInitMonth = false, roleFilter = 'all', activeCat = 'all', splitMode = 'ratio';
+      var loadedFiles = [], draftTxs = [], fcSeries = [], recurringKeys = {};
 
       var defaults = {
         theme: 'light', buffer: 12000, retPct: 3, geminiKey: '', geminiModel: 'gemini-3.5-flash-lite', includeTxInCoach: true,
         baseline: { p1Salary: 3100, p2Salary: 2250, fixedCosts: 1652.5, variableCosts: 307.3 },
-        scenarioSources: { baseP1: '', baseP2: '', scP1: '', scP2: '' },
-        scenarioCosts: { selectedIds: null, usePicked: false, basis: 'year12', overrides: {} },
+        scenario: {
+          p1New: 3100, p2New: 2250, extraDelta: 0, fixedDelta: 0,
+          baseP1Src: '', baseP2Src: '', scP1Src: '', scP2Src: '',
+          selectedIds: null, basis: 'year12', overrides: {}
+        },
         profile: { dateCol: 1, merchCol: 6, dcCol: 3, amtCol: 4, noteCol: 9 },
         merchantRules: {}, customCategories: {},
         pots: [
@@ -683,9 +696,8 @@
           var st = Object.assign({}, defaults, parsed);
           st.profile = Object.assign({}, defaults.profile, st.profile || {});
           st.baseline = Object.assign({}, defaults.baseline, st.baseline || {});
-          st.scenarioSources = Object.assign({}, defaults.scenarioSources, st.scenarioSources || {});
-          st.scenarioCosts = Object.assign({}, defaults.scenarioCosts, st.scenarioCosts || {});
-          st.scenarioCosts.overrides = (st.scenarioCosts.overrides && typeof st.scenarioCosts.overrides === 'object') ? st.scenarioCosts.overrides : {};
+          st.scenario = Object.assign({}, defaults.scenario, st.scenario || {});
+          st.scenario.overrides = (st.scenario.overrides && typeof st.scenario.overrides === 'object') ? st.scenario.overrides : {};
           st.merchantRules = st.merchantRules || {};
           st.customCategories = (parsed.customCategories && typeof parsed.customCategories === 'object') ? parsed.customCategories : {};
           if (!Array.isArray(st.txs)) st.txs = defaults.txs.slice();
@@ -740,9 +752,12 @@
           if (silent && (+data.updatedAt || 0) <= localTs) return;
           var parsed = JSON.parse(await cryptoPack(false, pass, data.blob));
           state = Object.assign({}, defaults, parsed);
+          state.scenario = Object.assign({}, defaults.scenario, state.scenario || {});
+          state.scenario.overrides = (state.scenario.overrides && typeof state.scenario.overrides === 'object') ? state.scenario.overrides : {};
           localStorage.setItem(SYNC_TS_KEY, String(data.updatedAt || Date.now()));
           didInitMonth = false;
           save(true);
+          syncScenarioFieldsFromState();
           safeRender(); renderCustomCategories(); renderRulesList();
           setSyncUI('Live gesynchroniseerd · ' + new Date(data.updatedAt || Date.now()).toLocaleTimeString('nl-NL'), liveSyncActive, true);
           if (!silent) toast('Cloud-data opgehaald');
@@ -808,6 +823,13 @@
         var n = parseFloat(s); return Number.isFinite(n) ? n : NaN;
       }
 
+      function median(vals) {
+        if (!vals.length) return 0;
+        var s = vals.slice().sort(function (a, b) { return a - b; });
+        var mid = Math.floor(s.length / 2);
+        return s.length % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2;
+      }
+
       function calcContractMeta(c) {
         var months = Math.max(0, parseInt(c.termMonths, 10) || 0), amt = Math.abs(parseAmount(c.amount) || 0), endDate = c.date || '';
         if (c.startDate && months > 0) { var d = new Date(c.startDate + 'T00:00:00'); if (!isNaN(d.getTime())) { d.setMonth(d.getMonth() + months); endDate = d.toISOString().slice(0, 10); } }
@@ -861,15 +883,17 @@
         });
         return Object.values(map).map(function (s) {
           var vals = Object.values(s.byMonth);
-          return { name: s.name, months: vals.length, count: s.count, avgMonth: vals.length ? vals.reduce(function (a, b) { return a + b; }, 0) / vals.length : 0, total: s.total };
+          return { name: s.name, months: vals.length, count: s.count, avgMonth: vals.length ? vals.reduce(function (a, b) { return a + b; }, 0) / vals.length : 0, medianMonth: median(vals), total: s.total };
         }).sort(function (a, b) { return b.avgMonth - a.avgMonth; });
       }
 
       function getSelectableCostItems() {
-        var basis = (state.scenarioCosts && state.scenarioCosts.basis) || 'year12', overrides = (state.scenarioCosts && state.scenarioCosts.overrides) || {}, items = [];
+        var basis = (state.scenario && state.scenario.basis) || 'year12';
+        var overrides = (state.scenario && state.scenario.overrides) || {};
+        var items = [];
         (state.contracts || []).forEach(function (c) {
           var id = 'con:' + c.id, amt = Math.abs(+c.amount || 0), ov = Number(overrides[id]), hasOv = Number.isFinite(ov) && ov >= 0;
-          items.push({ id: id, name: c.name, cat: c.type || 'Contract', monthsCount: 12, yearTotal: amt * 12, avgActive: amt, avgYear12: amt, amount: hasOv ? ov : amt, isOverride: hasOv, isDefaultFixed: c.includeFixed !== false });
+          items.push({ id: id, name: c.name, cat: c.type || 'Contract', monthsCount: 12, yearTotal: amt * 12, avgActive: amt, avgYear12: amt, medianMonth: amt, amount: hasOv ? ov : amt, isOverride: hasOv, isDefaultFixed: c.includeFixed !== false });
         });
         var map = {};
         (state.txs || []).forEach(function (t) {
@@ -879,32 +903,45 @@
         });
         Object.values(map).forEach(function (s) {
           var vals = Object.values(s.byMonth), yearTotal = vals.reduce(function (a, b) { return a + b; }, 0);
-          var avgActive = vals.length ? yearTotal / vals.length : 0, avgYear12 = yearTotal / 12, calcAmount = basis === 'year12' ? avgYear12 : avgActive;
+          var avgActive = vals.length ? yearTotal / vals.length : 0, avgYear12 = yearTotal / 12, med = median(vals);
+          var calcAmount = basis === 'active' ? avgActive : (basis === 'median' ? med : avgYear12);
           var ov = Number(overrides[s.id]), hasOv = Number.isFinite(ov) && ov >= 0;
-          items.push({ id: s.id, name: s.name, cat: s.cat, monthsCount: vals.length, yearTotal: yearTotal, avgActive: avgActive, avgYear12: avgYear12, amount: hasOv ? ov : calcAmount, isOverride: hasOv, isDefaultFixed: s.isDefaultFixed });
+          items.push({ id: s.id, name: s.name, cat: s.cat, monthsCount: vals.length, yearTotal: yearTotal, avgActive: avgActive, avgYear12: avgYear12, medianMonth: med, amount: hasOv ? ov : calcAmount, isOverride: hasOv, isDefaultFixed: s.isDefaultFixed });
         });
         return items.sort(function (a, b) { return b.amount - a.amount; });
       }
 
       function refreshScenarioSourceDropdowns() {
-        var sources = getIncomeSources();
-        var baseOpts = '<option value="">Handmatig bedrag</option>' + sources.map(function (s) { return '<option value="' + esc(s.name) + '">' + esc(s.name) + ' (gem. ' + fmt(s.avgMonth) + '/mnd · ' + s.months + ' mnd)</option>'; }).join('');
-        var scOpts = '<option value="">Handmatig / % knoppen</option>' + sources.map(function (s) { return '<option value="' + esc(s.name) + '">' + esc(s.name) + ' (gem. ' + fmt(s.avgMonth) + '/mnd · ' + s.months + ' mnd)</option>'; }).join('');
-        var srcMap = { 'base-p1-src': [baseOpts, state.scenarioSources.baseP1 || ''], 'base-p2-src': [baseOpts, state.scenarioSources.baseP2 || ''], 'sc-p1-src': [scOpts, state.scenarioSources.scP1 || ''], 'sc-p2-src': [scOpts, state.scenarioSources.scP2 || ''] };
-        Object.keys(srcMap).forEach(function (id) { var el = document.getElementById(id); if (el) { el.innerHTML = srcMap[id][0]; el.value = srcMap[id][1]; } });
+        var sources = getIncomeSources(), sc = state.scenario || defaults.scenario;
+        var baseOpts = '<option value="">Handmatig bedrag</option>' + sources.map(function (s) { return '<option value="' + esc(s.name) + '">' + esc(s.name) + ' (gem. ' + fmt(s.avgMonth) + '/mnd · med. ' + fmt(s.medianMonth) + ')</option>'; }).join('');
+        var scOpts = '<option value="">Handmatig / % knoppen</option>' + sources.map(function (s) { return '<option value="' + esc(s.name) + '">' + esc(s.name) + ' (gem. ' + fmt(s.avgMonth) + '/mnd · med. ' + fmt(s.medianMonth) + ')</option>'; }).join('');
+        var map = { 'base-p1-src': [baseOpts, sc.baseP1Src || ''], 'base-p2-src': [baseOpts, sc.baseP2Src || ''], 'sc-p1-src': [scOpts, sc.scP1Src || ''], 'sc-p2-src': [scOpts, sc.scP2Src || ''] };
+        Object.keys(map).forEach(function (id) { var el = document.getElementById(id); if (el) { el.innerHTML = map[id][0]; el.value = map[id][1]; } });
+      }
+
+      function syncScenarioFieldsFromState() {
+        var b = state.baseline || defaults.baseline, sc = state.scenario || defaults.scenario;
+        var vals = {
+          'base-p1': fmtInput(b.p1Salary), 'base-p2': fmtInput(b.p2Salary),
+          'base-fixed': fmtInput(b.fixedCosts), 'base-var': fmtInput(b.variableCosts),
+          'sc-p1': fmtInput(sc.p1New), 'sc-p2': fmtInput(sc.p2New),
+          'sc-extra': fmtInput(sc.extraDelta), 'sc-fixed-delta': fmtInput(sc.fixedDelta)
+        };
+        Object.keys(vals).forEach(function (id) { var el = document.getElementById(id); if (el && document.activeElement !== el) el.value = vals[id]; });
       }
 
       function renderScenarioCostPicker() {
-        var basis = (state.scenarioCosts && state.scenarioCosts.basis) || 'year12', items = getSelectableCostItems();
-        var picked = Array.isArray(state.scenarioCosts.selectedIds) ? state.scenarioCosts.selectedIds : [], pickedSet = {}, total = 0;
+        var basis = (state.scenario && state.scenario.basis) || 'year12', items = getSelectableCostItems();
+        var picked = Array.isArray(state.scenario.selectedIds) ? state.scenario.selectedIds : [], pickedSet = {}, total = 0;
         picked.forEach(function (id) { pickedSet[id] = true; });
         document.getElementById('sc-cost-picker').innerHTML = items.slice(0, 40).map(function (it) {
           var checked = Boolean(pickedSet[it.id]); if (checked) total += it.amount;
-          var secondary = basis === 'year12' ? ('jaar ' + fmt(it.yearTotal) + ' · ' + it.monthsCount + ' mnd actief') : ('/12: ' + fmt(it.avgYear12) + '/mnd · jaar ' + fmt(it.yearTotal));
-          return '<div class="check-row"><input type="checkbox" data-sc-cost="' + esc(it.id) + '"' + (checked ? ' checked' : '') + ' /><div class="check-meta"><div class="check-title">' + esc(it.name) + (it.isOverride ? ' <span class="badge badge-warn">handmatig</span>' : '') + '</div><div class="check-sub"><span class="badge">' + esc(it.cat) + '</span><span>' + esc(secondary) + '</span></div></div><div class="check-right"><div class="check-amt-wrap"><div class="check-amt tabular">' + fmt(it.amount) + '</div><div class="check-sub-amt tabular">' + (it.isOverride ? 'override' : (basis === 'year12' ? 'gem. /12' : 'gem. actief')) + '</div></div><input class="override-inp tabular" type="text" inputmode="decimal" data-cost-override="' + esc(it.id) + '" value="' + fmtInput(it.amount) + '" />' + (it.isOverride ? '<button class="mini-reset" type="button" data-reset-override="' + esc(it.id) + '">↺</button>' : '') + '</div></div>';
+          var basisLabel = basis === 'active' ? 'gem. actief' : (basis === 'median' ? 'mediaan' : 'gem. /12');
+          var secondary = 'jaar ' + fmt(it.yearTotal) + ' · ' + it.monthsCount + ' mnd · /12: ' + fmt(it.avgYear12);
+          return '<div class="check-row"><input type="checkbox" data-sc-cost="' + esc(it.id) + '"' + (checked ? ' checked' : '') + ' /><div class="check-meta"><div class="check-title">' + esc(it.name) + (it.isOverride ? ' <span class="badge badge-warn">handmatig</span>' : '') + '</div><div class="check-sub"><span class="badge">' + esc(it.cat) + '</span><span>' + esc(secondary) + '</span></div></div><div class="check-right"><div class="check-amt-wrap"><div class="check-amt tabular">' + fmt(it.amount) + '</div><div class="check-sub-amt tabular">' + (it.isOverride ? 'override' : basisLabel) + '</div></div><input class="override-inp tabular" type="text" inputmode="decimal" data-cost-override="' + esc(it.id) + '" value="' + fmtInput(it.amount) + '" />' + (it.isOverride ? '<button class="mini-reset" type="button" data-reset-override="' + esc(it.id) + '">↺</button>' : '') + '</div></div>';
         }).join('') || '<div class="list-row"><div class="bento-sub">Geen kosten gevonden om te selecteren.</div></div>';
-        var basisBtn = document.getElementById('sc-basis-btn'); if (basisBtn) basisBtn.textContent = basis === 'year12' ? 'Basis: Jaar / 12' : 'Basis: Actieve mnd';
-        document.getElementById('sc-cost-picked-total').textContent = 'Geselecteerd (' + (basis === 'year12' ? 'jaargemiddelde /12' : 'actieve maanden') + '): ' + fmt(total) + ' / mnd';
+        var basisBtn = document.getElementById('sc-basis-btn');
+        if (basisBtn) basisBtn.textContent = basis === 'active' ? 'Basis: Actieve mnd' : (basis === 'median' ? 'Basis: Mediaan' : 'Basis: Jaar / 12');
         return total;
       }
 
@@ -1023,37 +1060,44 @@
         }).join('') || '<div style="padding:16px;">Geen transacties.</div>';
       }
 
-      function renderScenario() {
-        refreshScenarioSourceDropdowns();
-        var b = state.baseline || defaults.baseline;
-        var map = { 'base-p1': b.p1Salary, 'base-p2': b.p2Salary, 'base-fixed': b.fixedCosts, 'base-var': b.variableCosts };
-        Object.keys(map).forEach(function (id) { var el = document.getElementById(id); if (el && document.activeElement !== el) el.value = fmtInput(map[id]); });
-        var sc1 = document.getElementById('sc-p1'), sc2 = document.getElementById('sc-p2');
-        if (sc1 && !sc1.dataset.touched) sc1.value = fmtInput(b.p1Salary);
-        if (sc2 && !sc2.dataset.touched) sc2.value = fmtInput(b.p2Salary);
+      function renderScenarioTotalsOnly(pickedTotal) {
+        var b = state.baseline || defaults.baseline, sc = state.scenario || defaults.scenario;
+        var baseInc = (+b.p1Salary || 0) + (+b.p2Salary || 0);
+        var baseExp = (+b.fixedCosts || 0) + (+b.variableCosts || 0);
+        var baseFree = baseInc - baseExp;
+        var newInc = (+sc.p1New || 0) + (+sc.p2New || 0) + (+sc.extraDelta || 0);
+        var newFixed = Math.max(0, (+b.fixedCosts || 0) + (+sc.fixedDelta || 0));
+        var newFree = newInc - (newFixed + (+b.variableCosts || 0));
+        var diffM = newFree - baseFree;
 
-        var pickedTotal = renderScenarioCostPicker();
-        if (state.scenarioCosts.usePicked) { state.baseline.fixedCosts = Math.round(pickedTotal * 100) / 100; var bf = document.getElementById('base-fixed'); if (bf && document.activeElement !== bf) bf.value = fmtInput(state.baseline.fixedCosts); }
-
-        var baseInc = (parseAmount(document.getElementById('base-p1').value) || 0) + (parseAmount(document.getElementById('base-p2').value) || 0);
-        var baseFixed = parseAmount(document.getElementById('base-fixed').value) || 0, baseVar = parseAmount(document.getElementById('base-var').value) || 0;
-        var p1 = parseAmount(document.getElementById('sc-p1').value) || 0, p2 = parseAmount(document.getElementById('sc-p2').value) || 0;
-        var extra = parseAmount(document.getElementById('sc-extra').value) || 0, fixedDelta = parseAmount(document.getElementById('sc-fixed-delta').value) || 0;
-        var newInc = p1 + p2 + extra, newFixed = Math.max(0, baseFixed + fixedDelta), newFree = newInc - (newFixed + baseVar), diffM = newFree - (baseInc - (baseFixed + baseVar));
-
-        document.getElementById('sc-diff-m').textContent = (diffM >= 0 ? '+' : '') + fmt(diffM);
-        document.getElementById('sc-diff-y').textContent = (diffM >= 0 ? '+' : '') + fmt(diffM * 12 * 1.08);
+        document.getElementById('sc-base-free').textContent = fmt(baseFree);
         document.getElementById('sc-free').textContent = fmt(newFree);
-        document.getElementById('sc-quote').textContent = Math.round((newFixed / Math.max(1, newInc)) * 100) + '%';
+        var diffEl = document.getElementById('sc-diff-m');
+        diffEl.textContent = (diffM >= 0 ? '+' : '') + fmt(diffM);
+        diffEl.style.color = diffM >= 0 ? 'var(--green)' : 'var(--red)';
+        document.getElementById('sc-diff-y').textContent = (diffM >= 0 ? '+' : '') + fmt(diffM * 12 * 1.08);
 
-        var ratioBase = Math.max(0.01, p1 + p2), r1 = splitMode === 'ratio' ? p1 / ratioBase : 0.5, r2 = 1 - r1, totalExp = newFixed + baseVar;
-        document.getElementById('sc-split-list').innerHTML = '<div class="list-row"><div class="tx-main">Partner 1 (' + Math.round(r1 * 100) + '%)</div><span class="tx-amt tabular">' + fmt(totalExp * r1) + '</span></div><div class="list-row"><div class="tx-main">Partner 2 (' + Math.round(r2 * 100) + '%)</div><span class="tx-amt tabular">' + fmt(totalExp * r2) + '</span></div>';
+        var quote = Math.round((newFixed / Math.max(1, newInc)) * 100);
+        document.getElementById('sc-cost-picked-total').textContent = 'Geselecteerd: ' + fmt(pickedTotal) + ' / mnd · Woon/vast-quote: ' + quote + '%';
+
+        var ratioBase = Math.max(0.01, (+sc.p1New || 0) + (+sc.p2New || 0));
+        var r1 = splitMode === 'ratio' ? (+sc.p1New || 0) / ratioBase : 0.5, r2 = 1 - r1, totalExp = newFixed + (+b.variableCosts || 0);
+        document.getElementById('sc-split-list').innerHTML =
+          '<div class="list-row"><div class="tx-main">Partner 1 (' + Math.round(r1 * 100) + '%)</div><span class="tx-amt tabular">' + fmt(totalExp * r1) + '</span></div>' +
+          '<div class="list-row"><div class="tx-main">Partner 2 (' + Math.round(r2 * 100) + '%)</div><span class="tx-amt tabular">' + fmt(totalExp * r2) + '</span></div>';
 
         var loan = parseAmount(document.getElementById('mort-loan').value) || 0, rate = (parseAmount(document.getElementById('mort-rate').value) || 0) / 100 / 12, n = 360;
         var mp = rate > 0 ? loan * (rate * Math.pow(1 + rate, n)) / (Math.pow(1 + rate, n) - 1) : loan / n;
         document.getElementById('mort-out').textContent = fmt(mp) + ' / mnd';
         document.getElementById('management-plan').innerHTML = '<div class="bento-label">Managementplan (50/30/20)</div><div class="alloc-bar"><div style="width:50%;background:var(--green);"></div><div style="width:30%;background:var(--accent);"></div><div style="width:20%;background:var(--amber);"></div></div><div style="font-size:14px;"><b>' + fmt(diffM * 0.5) + '</b> buffer · <b>' + fmt(diffM * 0.3) + '</b> leefruimte · <b>' + fmt(diffM * 0.2) + '</b> belasting</div>';
         document.getElementById('job-checklist').innerHTML = '<li>Check <b>toeslagen</b> &amp; <b>voorlopige aanslag</b>.</li><li>Vergelijk <b>pensioen</b> &amp; <b>vakantiegeld</b>.</li>';
+      }
+
+      function renderScenario() {
+        refreshScenarioSourceDropdowns();
+        syncScenarioFieldsFromState();
+        var pickedTotal = renderScenarioCostPicker();
+        renderScenarioTotalsOnly(pickedTotal);
       }
 
       function renderForecast() {
@@ -1080,6 +1124,44 @@
         document.querySelectorAll('.view').forEach(function (v) { v.classList.toggle('active', v.id === 'view-' + tab); });
         window.scrollTo(0, 0); safeRender(); renderCustomCategories(); renderRulesList(); updateHeader();
       }
+
+      function bindSourceSelect(id, stateKey, inputKey) {
+        var el = document.getElementById(id);
+        if (!el) return;
+        el.addEventListener('change', function () {
+          state.scenario[stateKey] = el.value;
+          if (el.value) {
+            var src = getIncomeSources().find(function (s) { return s.name === el.value; });
+            if (src) {
+              var val = Math.round(src.avgMonth * 100) / 100;
+              if (inputKey === 'baseP1') state.baseline.p1Salary = val;
+              if (inputKey === 'baseP2') state.baseline.p2Salary = val;
+              if (inputKey === 'scP1') state.scenario.p1New = val;
+              if (inputKey === 'scP2') state.scenario.p2New = val;
+            }
+          }
+          save(); syncScenarioFieldsFromState(); renderScenarioTotalsOnly(renderScenarioCostPicker());
+        });
+      }
+      bindSourceSelect('base-p1-src', 'baseP1Src', 'baseP1');
+      bindSourceSelect('base-p2-src', 'baseP2Src', 'baseP2');
+      bindSourceSelect('sc-p1-src',   'scP1Src',   'scP1');
+      bindSourceSelect('sc-p2-src',   'scP2Src',   'scP2');
+
+      var scInputs = {
+        'base-p1': ['baseline', 'p1Salary'], 'base-p2': ['baseline', 'p2Salary'],
+        'base-fixed': ['baseline', 'fixedCosts'], 'base-var': ['baseline', 'variableCosts'],
+        'sc-p1': ['scenario', 'p1New'], 'sc-p2': ['scenario', 'p2New'],
+        'sc-extra': ['scenario', 'extraDelta'], 'sc-fixed-delta': ['scenario', 'fixedDelta']
+      };
+      Object.keys(scInputs).forEach(function (id) {
+        var el = document.getElementById(id); if (!el) return;
+        el.addEventListener('input', function () {
+          var v = parseAmount(el.value); if (!Number.isFinite(v)) return;
+          state[scInputs[id][0]][scInputs[id][1]] = v;
+          save(); renderScenarioTotalsOnly(getSelectableCostItems().filter(function (it) { return (state.scenario.selectedIds || []).indexOf(it.id) > -1; }).reduce(function (a, b) { return a + b.amount; }, 0));
+        });
+      });
 
       async function cryptoPack(encrypt, password, text) {
         if (!window.crypto || !window.crypto.subtle) throw new Error('WebCrypto niet beschikbaar.');
@@ -1127,25 +1209,32 @@
       document.getElementById('err-bar').addEventListener('click', clearErr);
       document.addEventListener('change', function (e) {
         var costBox = e.target.closest('[data-sc-cost]');
-        if (costBox) { var id = costBox.dataset.scCost, list = Array.isArray(state.scenarioCosts.selectedIds) ? state.scenarioCosts.selectedIds.slice() : [], idx = list.indexOf(id); if (costBox.checked && idx === -1) list.push(id); if (!costBox.checked && idx > -1) list.splice(idx, 1); state.scenarioCosts.selectedIds = list; state.scenarioCosts.usePicked = true; save(); renderScenario(); return; }
+        if (costBox) { var id = costBox.dataset.scCost, list = Array.isArray(state.scenario.selectedIds) ? state.scenario.selectedIds.slice() : [], idx = list.indexOf(id); if (costBox.checked && idx === -1) list.push(id); if (!costBox.checked && idx > -1) list.splice(idx, 1); state.scenario.selectedIds = list; save(); renderScenarioTotalsOnly(renderScenarioCostPicker()); return; }
         var ovInp = e.target.closest('[data-cost-override]');
-        if (ovInp) { var val = parseAmount(ovInp.value); if (Number.isFinite(val) && val >= 0) { state.scenarioCosts.overrides[ovInp.dataset.costOverride] = Math.round(val * 100) / 100; state.scenarioCosts.usePicked = true; save(); renderScenario(); toast('Handmatig maandbedrag opgeslagen'); } }
+        if (ovInp) { var val = parseAmount(ovInp.value); if (Number.isFinite(val) && val >= 0) { state.scenario.overrides[ovInp.dataset.costOverride] = Math.round(val * 100) / 100; save(); renderScenarioTotalsOnly(renderScenarioCostPicker()); toast('Handmatig maandbedrag opgeslagen'); } }
       });
 
       document.addEventListener('click', async function (e) {
         try {
           var ringEl = e.target.closest('[data-ring-role],[data-ring-tab]');
           if (ringEl) { if (ringEl.dataset.ringRole) { roleFilter = roleFilter === ringEl.dataset.ringRole ? 'all' : ringEl.dataset.ringRole; activeCat = 'all'; document.querySelectorAll('[data-role-filter]').forEach(function (b) { b.classList.toggle('active', b.dataset.roleFilter === roleFilter); }); renderOverview(); } else if (ringEl.dataset.ringTab) switchTab(ringEl.dataset.ringTab); return; }
-          var resetOv = e.target.closest('[data-reset-override]'); if (resetOv) { delete state.scenarioCosts.overrides[resetOv.dataset.resetOverride]; save(); renderScenario(); return; }
+          var resetOv = e.target.closest('[data-reset-override]'); if (resetOv) { delete state.scenario.overrides[resetOv.dataset.resetOverride]; save(); renderScenario(); return; }
           var mBtn = e.target.closest('[data-month]'); if (mBtn) { selectedMonth = mBtn.dataset.month; safeRender(); return; }
           var catBtn = e.target.closest('[data-cat]'); if (catBtn) { activeCat = activeCat === catBtn.dataset.cat ? 'all' : catBtn.dataset.cat; renderOverview(); return; }
           var tBtn = e.target.closest('[data-tab]'); if (tBtn) { switchTab(tBtn.dataset.tab); return; }
           var open = e.target.closest('[data-open-sheet]'); if (open) { if (open.dataset.openSheet === 'triage') renderTriage(); document.getElementById('sheet-' + open.dataset.openSheet).classList.add('open'); return; }
           if (e.target.closest('[data-close-sheet]') || e.target.classList.contains('sheet-backdrop')) { document.querySelectorAll('.sheet-backdrop').forEach(function (s) { s.classList.remove('open'); }); return; }
           var rBtn = e.target.closest('[data-role-filter]'); if (rBtn) { roleFilter = rBtn.dataset.roleFilter; document.querySelectorAll('[data-role-filter]').forEach(function (b) { b.classList.toggle('active', b === rBtn); }); renderOverview(); return; }
+          var sBtn = e.target.closest('[data-split]'); if (sBtn) { splitMode = sBtn.dataset.split; document.querySelectorAll('[data-split]').forEach(function (b) { b.classList.toggle('active', b === sBtn); }); renderScenarioTotalsOnly(getSelectableCostItems().filter(function (it) { return (state.scenario.selectedIds || []).indexOf(it.id) > -1; }).reduce(function (a, b) { return a + b.amount; }, 0)); return; }
+          var pBtn = e.target.closest('[data-pct]');
+          if (pBtn) { var k = 1 + (+pBtn.dataset.pct / 100); state.scenario.p1New = Math.round((+state.scenario.p1New || 0) * k * 100) / 100; state.scenario.p2New = Math.round((+state.scenario.p2New || 0) * k * 100) / 100; save(); syncScenarioFieldsFromState(); renderScenarioTotalsOnly(getSelectableCostItems().filter(function (it) { return (state.scenario.selectedIds || []).indexOf(it.id) > -1; }).reduce(function (a, b) { return a + b.amount; }, 0)); return; }
           var act = e.target.closest('[data-action]'); if (!act) return; var a = act.dataset.action;
 
-          if (a === 'toggle-live-sync') { if (liveSyncActive) stopLiveSync(); else await startLiveSync(); }
+          if (a === 'reset-scenario-new') { state.scenario.p1New = state.baseline.p1Salary; state.scenario.p2New = state.baseline.p2Salary; state.scenario.extraDelta = 0; state.scenario.fixedDelta = 0; state.scenario.scP1Src = ''; state.scenario.scP2Src = ''; save(); renderScenario(); toast('Nieuw scenario gereset'); }
+          else if (a === 'cycle-cost-basis') { var order = ['year12', 'active', 'median']; state.scenario.basis = order[(order.indexOf(state.scenario.basis || 'year12') + 1) % order.length]; save(); renderScenario(); }
+          else if (a === 'pick-fixed-defaults') { state.scenario.selectedIds = getSelectableCostItems().filter(function (it) { return it.isDefaultFixed; }).map(function (it) { return it.id; }); save(); renderScenario(); toast('Vaste posten aangevinkt'); }
+          else if (a === 'apply-picked-to-base') { var pickedSum = renderScenarioCostPicker(); state.baseline.fixedCosts = Math.round(pickedSum * 100) / 100; save(); renderScenario(); toast('Vaste lasten bijgewerkt uit selectie'); }
+          else if (a === 'toggle-live-sync') { if (liveSyncActive) stopLiveSync(); else await startLiveSync(); }
           else if (a === 'cloud-push-now') { await pushToCloud(false); }
           else if (a === 'cloud-pull-now') {
             if (!window.KompasCloud) return toast('Firebase laadt nog...');
@@ -1156,12 +1245,9 @@
             await applyRemoteData(remote, false);
           }
           else if (a === 'toggle-theme') { state.theme = state.theme === 'dark' ? 'light' : 'dark'; save(); document.documentElement.setAttribute('data-theme', state.theme); updateHeader(); }
-          else if (a === 'toggle-cost-basis') { state.scenarioCosts.basis = state.scenarioCosts.basis === 'active' ? 'year12' : 'active'; save(); renderScenario(); }
-          else if (a === 'pick-fixed-defaults') { state.scenarioCosts.selectedIds = getSelectableCostItems().filter(function (it) { return it.isDefaultFixed; }).map(function (it) { return it.id; }); state.scenarioCosts.usePicked = true; save(); renderScenario(); }
-          else if (a === 'clear-picked-costs') { state.scenarioCosts.selectedIds = []; state.scenarioCosts.usePicked = false; save(); renderScenario(); }
           else if (a === 'add-custom-cat') { var cname = document.getElementById('cat-name').value.trim(); if (!cname) return; state.customCategories[cname] = { color: document.getElementById('cat-color').value || '#5E5CE6', defRole: document.getElementById('cat-role').value || 'variabel' }; document.getElementById('cat-name').value = ''; save(); safeRender(); renderCustomCategories(); }
           else if (a === 'encrypt-pack') { var pass = document.getElementById('sync-pass').value; if (pass.length < 6) return toast('Minimaal 6 tekens'); document.getElementById('sync-blob').value = await cryptoPack(true, pass, JSON.stringify(state)); toast('Versleuteld'); }
-          else if (a === 'decrypt-pack') { var pass2 = document.getElementById('sync-pass').value, blob = document.getElementById('sync-blob').value; if (!pass2 || !blob) return; state = Object.assign({}, defaults, JSON.parse(await cryptoPack(false, pass2, blob))); didInitMonth = false; save(); safeRender(); renderCustomCategories(); renderRulesList(); toast('Geladen'); }
+          else if (a === 'decrypt-pack') { var pass2 = document.getElementById('sync-pass').value, blob = document.getElementById('sync-blob').value; if (!pass2 || !blob) return; state = Object.assign({}, defaults, JSON.parse(await cryptoPack(false, pass2, blob))); didInitMonth = false; save(); syncScenarioFieldsFromState(); safeRender(); renderCustomCategories(); renderRulesList(); toast('Geladen'); }
           else if (a === 'export-json') { var link = document.createElement('a'); link.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' })); link.download = 'kompas-2.0-backup.json'; link.click(); }
           else if (a === 'export-clean-csv') { var header = 'Datum;Maand;Tegenpartij;Categorie;Type;Bedrag'; var body = (state.txs || []).map(function (t) { var c = classifyTx(t); return [t.date, t.month, c.name, c.cat, c.role, fmtInput(t.amount)].join(';'); }); var cLink = document.createElement('a'); cLink.href = URL.createObjectURL(new Blob([[header].concat(body).join('\n')], { type: 'text/csv;charset=utf-8' })); cLink.download = 'kompas-zonder-iban.csv'; cLink.click(); }
           else if (a === 'import-replace' || a === 'import-merge') { state.txs = a === 'import-replace' ? draftTxs.slice() : state.txs.concat(draftTxs); didInitMonth = false; save(); safeRender(); document.getElementById('sheet-csv').classList.remove('open'); toast(draftTxs.length + ' regels geïmporteerd'); }
