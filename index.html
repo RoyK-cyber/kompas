@@ -277,7 +277,7 @@
   <header class="app-header header-on-dark" id="app-header">
     <div class="brand">
       <span>Kompas</span>
-      <span class="brand-badge"><span class="sync-dot" id="hdr-sync-dot"></span>Knab v3.12</span>
+      <span class="brand-badge"><span class="sync-dot" id="hdr-sync-dot"></span>Knab v3.13</span>
     </div>
     <div class="header-actions">
       <button class="icon-btn" type="button" data-open-sheet="triage">Overig</button>
@@ -736,7 +736,37 @@
       function resolveBaseName(tx) { var combined = (tx.rawMerchant || '') + ' ' + (tx.rawNote || ''), ownOrPsp = isOwnOrPsp(tx.rawMerchant); for (var i = 0; i < NL_MERCHANTS.length; i++) { var m = NL_MERCHANTS[i], match = combined.match(m.rx); if (match) return { name: m.name ? m.name : ((m.keepMerchant && !ownOrPsp) ? cleanMerchantName(tx.rawMerchant) : cleanMerchantName(match[0])), cat: m.cat, role: m.role, matched: true }; } var fromNote = ownOrPsp ? extractNameFromNote(tx.rawNote) : ''; return { name: (fromNote && fromNote !== 'Onbekend') ? fromNote : cleanMerchantName(tx.rawMerchant), cat: tx.amount > 0 ? 'Inkomen' : 'Overig', role: tx.amount > 0 ? 'inkomen' : 'variabel', matched: false }; }
       function merchantKey(txOrRaw) { return (txOrRaw && typeof txOrRaw === 'object') ? resolveBaseName(txOrRaw).name.toLowerCase() : cleanMerchantName(txOrRaw).toLowerCase(); }
       function computeRecurring() { var map = {}; state.txs.forEach(function (t) { if (t.amount >= 0) return; var k = merchantKey(t); if (!map[k]) map[k] = {}; map[k][t.month] = true; }); recurringKeys = {}; Object.keys(map).forEach(function (k) { if (Object.keys(map[k]).length >= 2) recurringKeys[k] = true; }); }
-      function classifyTx(tx) { var allCats = getAllCategories(), base = resolveBaseName(tx), key = base.name.toLowerCase(), userRule = state.merchantRules[key]; var name = base.name, cat = base.cat, role = (tx.amount > 0 && base.role !== 'negeer') ? 'inkomen' : base.role; if (!base.matched && cat !== 'Overig' && role === 'variabel' && recurringKeys[key]) role = 'vast'; if (userRule) { if (userRule.name) name = userRule.name; if (userRule.cat) cat = userRule.cat; if (userRule.role) role = userRule.role; } if (tx.customName) name = tx.customName; if (tx.customCat) cat = tx.customCat; if (tx.customRole) role = tx.customRole; return { key: key, name: name, cat: cat, role: role, color: (allCats[cat] || CATEGORIES['Overig']).color }; }
+
+      function findRule(key, rawMerchant, rawNote) {
+        var rules = state.merchantRules || {};
+        if (rules[key]) return rules[key];
+        var combined = (String(rawMerchant || '') + ' ' + String(rawNote || '')).toLowerCase();
+        var ruleKeys = Object.keys(rules);
+        for (var i = 0; i < ruleKeys.length; i++) {
+          var rk = ruleKeys[i];
+          if (rk && rk.length >= 3 && combined.indexOf(rk) > -1) return rules[rk];
+        }
+        return null;
+      }
+
+      function classifyTx(tx) {
+        var allCats = getAllCategories();
+        var base = resolveBaseName(tx);
+        var key = base.name.toLowerCase();
+        var userRule = findRule(key, tx.rawMerchant, tx.rawNote);
+        var name = base.name, cat = base.cat, role = (tx.amount > 0 && base.role !== 'negeer') ? 'inkomen' : base.role;
+        if (!base.matched && cat !== 'Overig' && role === 'variabel' && recurringKeys[key]) role = 'vast';
+        if (userRule) {
+          if (userRule.name) name = userRule.name;
+          if (userRule.cat) cat = userRule.cat;
+          if (userRule.role) role = userRule.role;
+        }
+        if (tx.customName) name = tx.customName;
+        if (tx.customCat) cat = tx.customCat;
+        if (tx.customRole) role = tx.customRole;
+        return { key: key, name: name, cat: cat, role: role, color: (allCats[cat] || CATEGORIES['Overig']).color };
+      }
+
       function getMonths() { return Array.from(new Set(state.txs.map(function (t) { return t.month; }).filter(Boolean))).sort(); }
       function filteredTxs() { return selectedMonth === 'all' ? state.txs : state.txs.filter(function (t) { return t.month === selectedMonth; }); }
       function getIncomeSources() { var map = {}; (state.txs || []).forEach(function (t) { var c = classifyTx(t); if (c.role !== 'inkomen' && (+t.amount || 0) <= 0) return; var key = c.name || 'Onbekend'; if (!map[key]) map[key] = { name: key, byMonth: {}, total: 0, count: 0 }; var m = t.month || 'onbekend'; map[key].byMonth[m] = (map[key].byMonth[m] || 0) + Math.abs(+t.amount || 0); map[key].total += Math.abs(+t.amount || 0); map[key].count++; }); return Object.values(map).map(function (s) { var vals = Object.values(s.byMonth); return { name: s.name, months: vals.length, count: s.count, avgMonth: vals.length ? vals.reduce(function (a, b) { return a + b; }, 0) / vals.length : 0, medianMonth: median(vals), total: s.total }; }).sort(function (a, b) { return b.avgMonth - a.avgMonth; }); }
@@ -875,7 +905,25 @@
           if (a === 'detect-contracts-csv') detectContractsFromCsv();
           else if (a === 'save-pot') { var pn = document.getElementById('p-name').value.trim(); if (!pn) return toast('Vul een naam in'); var pedit = document.getElementById('p-edit-id').value; var pPayload = { id: pedit || ('p_' + Date.now()), name: pn, kind: document.getElementById('p-kind').value, current: parseAmount(document.getElementById('p-cur').value) || 0, target: parseAmount(document.getElementById('p-tgt').value) || 0, monthly: parseAmount(document.getElementById('p-monthly').value) || 0, note: document.getElementById('p-note').value.trim(), includeBuffer: document.getElementById('p-inc-buf').checked }; if (pedit) state.pots = (state.pots || []).map(function (x) { return x.id === pedit ? pPayload : x; }); else { state.pots = state.pots || []; state.pots.push(pPayload); } save(); safeRender(); document.getElementById('sheet-pot').classList.remove('open'); toast('Spaarpotje opgeslagen'); }
           else if (a === 'save-contract') { var cn = document.getElementById('c-name').value.trim(); if (!cn) return toast('Vul een naam in'); var editId = document.getElementById('c-edit-id').value; var payload = { id: editId || ('c_' + Date.now()), name: cn, type: document.getElementById('c-type').value, startDate: document.getElementById('c-start').value, termMonths: Math.max(0, parseInt(document.getElementById('c-months').value, 10) || 0), noticeDays: Math.max(0, parseInt(document.getElementById('c-notice').value, 10) || 0), amount: Math.abs(parseAmount(document.getElementById('c-amt').value) || 0), ratePct: parseAmount(document.getElementById('c-rate').value) || 0, includeFixed: document.getElementById('c-include').checked, note: document.getElementById('c-note').value.trim() }; if (editId) state.contracts = state.contracts.map(function (x) { return x.id === editId ? payload : x; }); else state.contracts.push(payload); save(); safeRender(); document.getElementById('sheet-contract').classList.remove('open'); toast('Contract opgeslagen'); }
-          else if (a === 'save-detail') { var tx = state.txs.find(function (x) { return x.id === activeDetailId; }); if (!tx) return; var nm = document.getElementById('det-merchant').value.trim(), ct = document.getElementById('det-cat').value, rl = document.getElementById('det-role').value; if (document.getElementById('det-apply-all').checked) state.merchantRules[merchantKey(tx)] = { name: nm, cat: ct, role: rl }; else { tx.customName = nm; tx.customCat = ct; tx.customRole = rl; } save(); safeRender(); renderRulesList(); document.getElementById('sheet-detail').classList.remove('open'); toast('Opgeslagen'); }
+          else if (a === 'save-detail') {
+            var tx = state.txs.find(function (x) { return x.id === activeDetailId; });
+            if (!tx) return;
+            var nm = document.getElementById('det-merchant').value.trim();
+            var ct = document.getElementById('det-cat').value;
+            var rl = document.getElementById('det-role').value;
+            if (document.getElementById('det-apply-all').checked) {
+              var rk2 = merchantKey(tx);
+              state.merchantRules[rk2] = { name: nm, cat: ct, role: rl };
+              state.txs.forEach(function (t) {
+                if (merchantKey(t) === rk2) { delete t.customName; delete t.customCat; delete t.customRole; }
+              });
+            } else {
+              tx.customName = nm; tx.customCat = ct; tx.customRole = rl;
+            }
+            save(); safeRender(); renderRulesList();
+            document.getElementById('sheet-detail').classList.remove('open');
+            toast('Naam & regel opgeslagen');
+          }
           else if (a === 'delete-detail') { var idxT = state.txs.findIndex(function (x) { return x.id === activeDetailId; }); if (idxT > -1) { var removedT = state.txs.splice(idxT, 1)[0]; save(); safeRender(); document.getElementById('sheet-detail').classList.remove('open'); toast('Transactie verwijderd', function () { state.txs.splice(idxT, 0, removedT); save(); safeRender(); toast('Transactie hersteld'); }); } }
           else if (a === 'save-add') { var rm = document.getElementById('f-name').value.trim(), am = Math.abs(parseAmount(document.getElementById('f-amt').value) || 0), ro = document.getElementById('f-role').value, mo = document.getElementById('f-month').value || currentMonthKey(); if (!rm || !am) return toast('Vul bedrijf en bedrag in'); state.txs.unshift({ id: 'm_' + Date.now(), month: mo, date: mo + '-01', rawMerchant: rm, rawNote: 'Handmatig', amount: ro === 'inkomen' ? am : -am, customRole: ro }); document.getElementById('f-name').value = ''; document.getElementById('f-amt').value = ''; save(); safeRender(); document.getElementById('sheet-add').classList.remove('open'); toast('Post opgeslagen'); }
           else if (a === 'reset-rules') { var oldRules = Object.assign({}, state.merchantRules); state.merchantRules = {}; save(); safeRender(); renderRulesList(); toast('Regels gewist', function () { state.merchantRules = oldRules; save(); safeRender(); renderRulesList(); }); }
