@@ -277,7 +277,7 @@
   <header class="app-header header-on-dark" id="app-header">
     <div class="brand">
       <span>Kompas</span>
-      <span class="brand-badge"><span class="sync-dot" id="hdr-sync-dot"></span>Knab v3.13</span>
+      <span class="brand-badge"><span class="sync-dot" id="hdr-sync-dot"></span>Knab v3.14</span>
     </div>
     <div class="header-actions">
       <button class="icon-btn" type="button" data-open-sheet="triage">Overig</button>
@@ -742,28 +742,16 @@
         if (rules[key]) return rules[key];
         var combined = (String(rawMerchant || '') + ' ' + String(rawNote || '')).toLowerCase();
         var ruleKeys = Object.keys(rules);
-        for (var i = 0; i < ruleKeys.length; i++) {
-          var rk = ruleKeys[i];
-          if (rk && rk.length >= 3 && combined.indexOf(rk) > -1) return rules[rk];
-        }
+        for (var i = 0; i < ruleKeys.length; i++) { var rk = ruleKeys[i]; if (rk && rk.length >= 3 && combined.indexOf(rk) > -1) return rules[rk]; }
         return null;
       }
 
       function classifyTx(tx) {
-        var allCats = getAllCategories();
-        var base = resolveBaseName(tx);
-        var key = base.name.toLowerCase();
-        var userRule = findRule(key, tx.rawMerchant, tx.rawNote);
+        var allCats = getAllCategories(), base = resolveBaseName(tx), key = base.name.toLowerCase(), userRule = findRule(key, tx.rawMerchant, tx.rawNote);
         var name = base.name, cat = base.cat, role = (tx.amount > 0 && base.role !== 'negeer') ? 'inkomen' : base.role;
         if (!base.matched && cat !== 'Overig' && role === 'variabel' && recurringKeys[key]) role = 'vast';
-        if (userRule) {
-          if (userRule.name) name = userRule.name;
-          if (userRule.cat) cat = userRule.cat;
-          if (userRule.role) role = userRule.role;
-        }
-        if (tx.customName) name = tx.customName;
-        if (tx.customCat) cat = tx.customCat;
-        if (tx.customRole) role = tx.customRole;
+        if (userRule) { if (userRule.name) name = userRule.name; if (userRule.cat) cat = userRule.cat; if (userRule.role) role = userRule.role; }
+        if (tx.customName) name = tx.customName; if (tx.customCat) cat = tx.customCat; if (tx.customRole) role = tx.customRole;
         return { key: key, name: name, cat: cat, role: role, color: (allCats[cat] || CATEGORIES['Overig']).color };
       }
 
@@ -773,13 +761,16 @@
 
       function getSelectableCostItems() {
         var basis = (state.scenario && state.scenario.basis) || 'year12', overrides = (state.scenario && state.scenario.overrides) || {}, items = [];
+        var contractNames = {};
         (state.contracts || []).forEach(function (c) {
+          contractNames[String(c.name || '').toLowerCase().trim()] = true;
           var id = 'con:' + c.id, amt = Math.abs(+c.amount || 0), ov = Number(overrides[id]), hasOv = Number.isFinite(ov) && ov >= 0;
           items.push({ id: id, name: c.name, cat: c.type || 'Contract', cadence: 'Maandelijks', isMonthly: true, monthsCount: 12, yearTotal: amt * 12, avgActive: amt, avgYear12: amt, medianMonth: amt, amount: hasOv ? ov : amt, isOverride: hasOv, isDefaultFixed: c.includeFixed !== false });
         });
         var map = {};
         (state.txs || []).forEach(function (t) { var c = classifyTx(t); if (c.role === 'inkomen' || c.role === 'negeer' || (+t.amount || 0) >= 0) return; var key = c.name || 'Onbekend'; if (!map[key]) map[key] = { id: 'tx:' + key, name: key, cat: c.cat + ' · ' + c.role, byMonth: {}, isDefaultFixed: c.role === 'vast' }; var m = t.month || 'onbekend'; map[key].byMonth[m] = (map[key].byMonth[m] || 0) + Math.abs(+t.amount || 0); });
         Object.values(map).forEach(function (s) {
+          if (contractNames[String(s.name || '').toLowerCase().trim()]) return;
           var monthsArr = Object.keys(s.byMonth), vals = Object.values(s.byMonth), yearTotal = vals.reduce(function (a, b) { return a + b; }, 0);
           var avgActive = vals.length ? yearTotal / vals.length : 0, avgYear12 = yearTotal / 12, med = median(vals);
           var cad = detectCadence(monthsArr, false);
@@ -792,21 +783,7 @@
 
       function refreshScenarioSourceDropdowns() { var sources = getIncomeSources(), sc = state.scenario || defaults.scenario; var baseOpts = '<option value="">Handmatig bedrag</option>' + sources.map(function (s) { return '<option value="' + esc(s.name) + '">' + esc(s.name) + ' (gem. ' + fmt(s.avgMonth) + '/mnd · med. ' + fmt(s.medianMonth) + ')</option>'; }).join(''); var scOpts = '<option value="">Handmatig / % knoppen</option>' + sources.map(function (s) { return '<option value="' + esc(s.name) + '">' + esc(s.name) + ' (gem. ' + fmt(s.avgMonth) + '/mnd · med. ' + fmt(s.medianMonth) + ')</option>'; }).join(''); var map = { 'base-p1-src': [baseOpts, sc.baseP1Src || ''], 'base-p2-src': [baseOpts, sc.baseP2Src || ''], 'sc-p1-src': [scOpts, sc.scP1Src || ''], 'sc-p2-src': [scOpts, sc.scP2Src || ''] }; Object.keys(map).forEach(function (id) { var el = document.getElementById(id); if (el) { el.innerHTML = map[id][0]; el.value = map[id][1]; } }); }
       function syncScenarioFieldsFromState() { var b = state.baseline || defaults.baseline, sc = state.scenario || defaults.scenario; var vals = { 'base-p1': fmtInput(b.p1Salary), 'base-p2': fmtInput(b.p2Salary), 'base-fixed': fmtInput(b.fixedCosts), 'base-var': fmtInput(b.variableCosts), 'sc-p1': fmtInput(sc.p1New), 'sc-p2': fmtInput(sc.p2New), 'sc-extra': fmtInput(sc.extraDelta), 'sc-fixed-delta': fmtInput(sc.fixedDelta) }; Object.keys(vals).forEach(function (id) { var el = document.getElementById(id); if (el && document.activeElement !== el) el.value = vals[id]; }); var undoBtn = document.getElementById('undo-fixed-btn'); if (undoBtn) undoBtn.style.display = (typeof b.prevFixedCosts === 'number' && Number.isFinite(b.prevFixedCosts)) ? 'inline-flex' : 'none'; }
-
-      function renderScenarioCostPicker() {
-        var basis = (state.scenario && state.scenario.basis) || 'year12', items = getSelectableCostItems();
-        var picked = Array.isArray(state.scenario.selectedIds) ? state.scenario.selectedIds : [], pickedSet = {}, total = 0;
-        picked.forEach(function (id) { pickedSet[id] = true; });
-        document.getElementById('sc-cost-picker').innerHTML = items.slice(0, 40).map(function (it) {
-          var checked = Boolean(pickedSet[it.id]); if (checked) total += it.amount;
-          var basisLabel = basis === 'active' ? 'gem. actief' : (basis === 'median' ? 'mediaan' : '/12 mnd');
-          var secondary = 'jaar ' + fmt(it.yearTotal) + ' · ' + it.monthsCount + ' mnd · /12: ' + fmt(it.avgYear12);
-          var cadCls = it.isMonthly ? 'badge-vast' : 'badge-warn';
-          return '<div class="check-row"><input type="checkbox" data-sc-cost="' + esc(it.id) + '"' + (checked ? ' checked' : '') + ' /><div class="check-meta"><div class="check-title">' + esc(it.name) + ' <span class="badge ' + cadCls + '">' + esc(it.cadence) + '</span>' + (it.isOverride ? ' <span class="badge badge-warn">handmatig</span>' : '') + '</div><div class="check-sub"><span class="badge">' + esc(it.cat) + '</span><span>' + esc(secondary) + '</span></div></div><div class="check-right"><div class="check-amt-wrap"><div class="check-amt tabular">' + fmt(it.amount) + '</div><div class="check-sub-amt tabular">' + (it.isOverride ? 'override' : basisLabel) + '</div></div><input class="override-inp tabular" type="text" inputmode="decimal" data-cost-override="' + esc(it.id) + '" value="' + fmtInput(it.amount) + '" />' + (it.isOverride ? '<button class="mini-reset" type="button" data-reset-override="' + esc(it.id) + '">↺</button>' : '') + '</div></div>';
-        }).join('') || '<div class="list-row"><div class="bento-sub">Geen kosten gevonden.</div></div>';
-        var basisBtn = document.getElementById('sc-basis-btn'); if (basisBtn) basisBtn.textContent = basis === 'active' ? 'Basis: Actieve mnd' : (basis === 'median' ? 'Basis: Mediaan' : 'Basis: Jaar / 12');
-        return total;
-      }
+      function renderScenarioCostPicker() { var basis = (state.scenario && state.scenario.basis) || 'year12', items = getSelectableCostItems(); var picked = Array.isArray(state.scenario.selectedIds) ? state.scenario.selectedIds : [], pickedSet = {}, total = 0; picked.forEach(function (id) { pickedSet[id] = true; }); document.getElementById('sc-cost-picker').innerHTML = items.slice(0, 40).map(function (it) { var checked = Boolean(pickedSet[it.id]); if (checked) total += it.amount; var basisLabel = basis === 'active' ? 'gem. actief' : (basis === 'median' ? 'mediaan' : '/12 mnd'); var secondary = 'jaar ' + fmt(it.yearTotal) + ' · ' + it.monthsCount + ' mnd · /12: ' + fmt(it.avgYear12); var cadCls = it.isMonthly ? 'badge-vast' : 'badge-warn'; return '<div class="check-row"><input type="checkbox" data-sc-cost="' + esc(it.id) + '"' + (checked ? ' checked' : '') + ' /><div class="check-meta"><div class="check-title">' + esc(it.name) + ' <span class="badge ' + cadCls + '">' + esc(it.cadence) + '</span>' + (it.isOverride ? ' <span class="badge badge-warn">handmatig</span>' : '') + '</div><div class="check-sub"><span class="badge">' + esc(it.cat) + '</span><span>' + esc(secondary) + '</span></div></div><div class="check-right"><div class="check-amt-wrap"><div class="check-amt tabular">' + fmt(it.amount) + '</div><div class="check-sub-amt tabular">' + (it.isOverride ? 'override' : basisLabel) + '</div></div><input class="override-inp tabular" type="text" inputmode="decimal" data-cost-override="' + esc(it.id) + '" value="' + fmtInput(it.amount) + '" />' + (it.isOverride ? '<button class="mini-reset" type="button" data-reset-override="' + esc(it.id) + '">↺</button>' : '') + '</div></div>'; }).join('') || '<div class="list-row"><div class="bento-sub">Geen kosten gevonden.</div></div>'; var basisBtn = document.getElementById('sc-basis-btn'); if (basisBtn) basisBtn.textContent = basis === 'active' ? 'Basis: Actieve mnd' : (basis === 'median' ? 'Basis: Mediaan' : 'Basis: Jaar / 12'); return total; }
 
       function calcMetrics() { computeRecurring(); var list = filteredTxs(), divisor = selectedMonth === 'all' ? Math.max(1, getMonths().length) : 1, inc = 0, fixed = 0, variable = 0, overigCount = 0, catTotals = {}; list.forEach(function (t) { var c = classifyTx(t); if (c.role === 'negeer') return; var a = Math.abs(+t.amount || 0); if (c.role === 'inkomen') inc += a; else { if (c.role === 'vast') fixed += a; else variable += a; if (c.cat === 'Overig') overigCount++; catTotals[c.cat] = (catTotals[c.cat] || 0) + a; } }); inc /= divisor; fixed /= divisor; variable /= divisor; Object.keys(catTotals).forEach(function (k) { catTotals[k] /= divisor; }); return { inc: inc, fixed: fixed, variable: variable, exp: fixed + variable, free: inc - (fixed + variable), divisor: divisor, catTotals: catTotals, overigCount: overigCount }; }
       function updateHeader() { var h = document.getElementById('app-header'); var hero = tab === 'overview' ? document.getElementById('overview-hero') : (tab === 'forecast' ? document.getElementById('forecast-hero') : null); var onDark = Boolean(hero && hero.getBoundingClientRect().bottom > 70); h.classList.toggle('header-on-dark', onDark); h.classList.toggle('header-on-light', !onDark); document.getElementById('theme-color-meta').setAttribute('content', onDark ? '#0A0A0C' : (state.theme === 'dark' ? '#050608' : '#FFFFFF')); }
@@ -838,7 +815,7 @@
         var items = [ { label: 'Woon/Vast', val: Math.min(100, Math.round((m.fixed / Math.max(1, m.inc)) * 100)), sub: 'Filter Vast', color: '#2997FF', role: 'vast' }, { label: 'Spaarquote', val: Math.max(0, Math.min(100, savePct)), sub: 'Open Scenario', color: '#30D158', tab: 'scenario' }, { label: 'Buffer', val: Math.min(100, Math.round((effBuf / Math.max(1, m.exp * 6)) * 100)), sub: bufMnd.toFixed(1).replace('.', ',') + ' mnd', color: '#FF9F0A', tab: 'forecast' }, { label: 'Variabel', val: Math.min(100, Math.round((m.variable / Math.max(1, m.inc)) * 100)), sub: 'Filter Variabel', color: '#BF5AF2', role: 'variabel' } ];
         var r = 20, circ = 2 * Math.PI * r;
         document.getElementById('health-rings').innerHTML = items.map(function (it) { var dash = (it.val / 100) * circ, isAct = it.role && roleFilter === it.role; var attr = it.role ? (' data-ring-role="' + it.role + '"') : (' data-ring-tab="' + it.tab + '"'); return '<div class="bento-card ring-card ' + (isAct ? 'active' : '') + '"' + attr + ' style="display:flex;align-items:center;gap:12px;"><svg viewBox="0 0 52 52" width="52" height="52"><circle cx="26" cy="26" r="' + r + '" fill="none" stroke="var(--border)" stroke-width="5"/><circle cx="26" cy="26" r="' + r + '" fill="none" stroke="' + it.color + '" stroke-width="5" stroke-linecap="round" stroke-dasharray="' + dash.toFixed(1) + ' ' + circ.toFixed(1) + '" transform="rotate(-90 26 26)"/></svg><div><div class="bento-label" style="margin:0;">' + it.label + '</div><div class="tabular" style="font-size:18px;font-weight:700;">' + it.val + '%</div><div class="bento-sub">' + it.sub + '</div></div></div>'; }).join('');
-        document.getElementById('ring-hint').textContent = roleFilter !== 'all' ? ('Filter: ' + roleFilter) : 'Tik op een ring om te filteren of te openen';
+        document.getElementById('ring-hint').textContent = (roleFilter !== 'all' || activeCat !== 'all') ? ('Filter actief (tik Alles om te wissen)') : 'Tik op een ring om te filteren of te openen';
         var entries = Object.entries(m.catTotals).sort(function (a, b) { return b[1] - a[1]; }), totalExp = Math.max(0.01, m.exp), dr = 72, dcirc = 2 * Math.PI * dr, off = 0;
         document.getElementById('donut-svg').innerHTML = entries.map(function (pair) { var cat = pair[0], val = pair[1], dash = (val / totalExp) * dcirc, color = (allCatsObj[cat] || CATEGORIES['Overig']).color; var el = '<circle class="donut-seg" data-cat="' + esc(cat) + '" cx="100" cy="100" r="' + dr + '" fill="none" stroke="' + color + '" stroke-width="22" stroke-dasharray="' + dash.toFixed(1) + ' ' + dcirc.toFixed(1) + '" stroke-dashoffset="' + (-off).toFixed(1) + '" transform="rotate(-90 100 100)"/>'; off += dash; return el; }).join('');
         var actVal = activeCat !== 'all' ? (m.catTotals[activeCat] || 0) : m.exp;
@@ -853,6 +830,21 @@
       function renderScenario() { refreshScenarioSourceDropdowns(); syncScenarioFieldsFromState(); var pickedTotal = renderScenarioCostPicker(); renderScenarioTotalsOnly(pickedTotal); }
       function renderForecast() { var m = calcMetrics(), effBuf = getEffectiveBuffer(), bufEl = document.getElementById('fc-buf'), retEl = document.getElementById('fc-ret'); if (document.activeElement !== bufEl) bufEl.value = fmtInput(effBuf); retEl.value = state.retPct; document.getElementById('fc-ret-label').textContent = Number(state.retPct).toFixed(1).replace('.', ',') + '%'; var r = (+state.retPct || 0) / 100 / 12, v = +effBuf || 0; fcSeries = []; for (var i = 0; i <= 60; i++) { fcSeries.push(v); v = v * (1 + r) + m.free; } document.getElementById('fc-end').textContent = fmt(fcSeries[60]); document.getElementById('fc-val').textContent = fmt(fcSeries[60]); document.getElementById('fc-monthly').textContent = (m.free >= 0 ? '+' : '') + fmt(m.free); document.getElementById('fc-cov').textContent = m.exp > 0 ? (effBuf / m.exp).toFixed(1).replace('.', ',') + ' mnd' : '∞'; document.getElementById('fc-1y').textContent = fmt(fcSeries[12]); document.getElementById('fc-3y').textContent = fmt(fcSeries[36]); var min = Math.min.apply(null, fcSeries.concat([0])), max = Math.max.apply(null, fcSeries.concat([1000])), W = 600, H = 220, pad = 18; var pts = fcSeries.map(function (val, idx) { return [pad + (idx / 60) * (W - pad * 2), H - pad - ((val - min) / Math.max(max - min, 1)) * (H - pad * 2)]; }); var lp = 'M' + pts[0][0].toFixed(1) + ',' + pts[0][1].toFixed(1); for (var j = 1; j < pts.length; j++) { var cx = (pts[j - 1][0] + pts[j][0]) / 2; lp += ' C' + cx.toFixed(1) + ',' + pts[j - 1][1].toFixed(1) + ' ' + cx.toFixed(1) + ',' + pts[j][1].toFixed(1) + ' ' + pts[j][0].toFixed(1) + ',' + pts[j][1].toFixed(1); } var ap = lp + ' L' + pts[60][0].toFixed(1) + ',' + (H - pad) + ' L' + pts[0][0].toFixed(1) + ',' + (H - pad) + ' Z'; document.getElementById('fc-svg').innerHTML = '<defs><linearGradient id="fcA" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#30D158" stop-opacity="0.36"/><stop offset="100%" stop-color="#30D158" stop-opacity="0"/></linearGradient></defs><path d="' + ap + '" fill="url(#fcA)"></path><path d="' + lp + '" fill="none" stroke="#30D158" stroke-width="3" stroke-linecap="round"></path><line id="fc-l" x1="' + pts[60][0].toFixed(1) + '" x2="' + pts[60][0].toFixed(1) + '" y1="' + pad + '" y2="' + (H - pad) + '" stroke="rgba(255,255,255,0.5)" stroke-dasharray="3 3"/><circle id="fc-d" cx="' + pts[60][0].toFixed(1) + '" cy="' + pts[60][1].toFixed(1) + '" r="5.5" fill="#30D158" stroke="#fff" stroke-width="2"/>'; }
       function switchTab(nextTab) { tab = nextTab; document.querySelectorAll('.tab-btn').forEach(function (b) { b.classList.toggle('active', b.dataset.tab === tab); }); document.querySelectorAll('.view').forEach(function (v) { v.classList.toggle('active', v.id === 'view-' + tab); }); window.scrollTo(0, 0); safeRender(); renderCustomCategories(); renderRulesList(); updateHeader(); }
+
+      async function callGemini(promptText, jsonMode) {
+        clearErr();
+        var key = (state.geminiKey || (document.getElementById('ai-gemini-key') ? document.getElementById('ai-gemini-key').value : '') || '').trim();
+        var model = (state.geminiModel || (document.getElementById('ai-gemini-model') ? document.getElementById('ai-gemini-model').value : '') || 'gemini-3.5-flash-lite').trim();
+        if (!key) throw new Error('Vul eerst je Google Gemini API-sleutel in onder Instellingen.');
+        var cfg = jsonMode ? { responseMimeType: 'application/json' } : {};
+        var res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent?key=' + encodeURIComponent(key), {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ contents: [{ parts: [{ text: promptText }] }], generationConfig: cfg })
+        });
+        var data = await res.json();
+        if (data && data.error) throw new Error(data.error.message || 'Gemini API fout');
+        return (data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text) || '';
+      }
 
       function bindSourceSelect(id, stateKey, inputKey) { var el = document.getElementById(id); if (!el) return; el.addEventListener('change', function () { state.scenario[stateKey] = el.value; if (el.value) { var src = getIncomeSources().find(function (s) { return s.name === el.value; }); if (src) { var val = Math.round(src.avgMonth * 100) / 100; if (inputKey === 'baseP1') state.baseline.p1Salary = val; if (inputKey === 'baseP2') state.baseline.p2Salary = val; if (inputKey === 'scP1') state.scenario.p1New = val; if (inputKey === 'scP2') state.scenario.p2New = val; } } save(); syncScenarioFieldsFromState(); renderScenarioTotalsOnly(renderScenarioCostPicker()); }); }
       bindSourceSelect('base-p1-src', 'baseP1Src', 'baseP1'); bindSourceSelect('base-p2-src', 'baseP2Src', 'baseP2'); bindSourceSelect('sc-p1-src', 'scP1Src', 'scP1'); bindSourceSelect('sc-p2-src', 'scP2Src', 'scP2');
@@ -897,33 +889,36 @@
           var tBtn = e.target.closest('[data-tab]'); if (tBtn) { switchTab(tBtn.dataset.tab); return; }
           var open = e.target.closest('[data-open-sheet]'); if (open) { var sName = open.dataset.openSheet; if (sName === 'triage') renderTriage(); if (sName === 'contract') openContractSheet(null); else if (sName === 'pot') openPotSheet(null); else document.getElementById('sheet-' + sName).classList.add('open'); return; }
           if (e.target.closest('[data-close-sheet]') || e.target.classList.contains('sheet-backdrop')) { document.querySelectorAll('.sheet-backdrop').forEach(function (s) { s.classList.remove('open'); }); return; }
-          var rBtn = e.target.closest('[data-role-filter]'); if (rBtn) { roleFilter = rBtn.dataset.roleFilter; document.querySelectorAll('[data-role-filter]').forEach(function (b) { b.classList.toggle('active', b === rBtn); }); renderOverview(); return; }
+          var rBtn = e.target.closest('[data-role-filter]');
+          if (rBtn) {
+            roleFilter = rBtn.dataset.roleFilter;
+            if (roleFilter === 'all') activeCat = 'all';
+            document.querySelectorAll('[data-role-filter]').forEach(function (b) { b.classList.toggle('active', b === rBtn); });
+            renderOverview();
+            return;
+          }
           var sBtn = e.target.closest('[data-split]'); if (sBtn) { splitMode = sBtn.dataset.split; document.querySelectorAll('[data-split]').forEach(function (b) { b.classList.toggle('active', b === sBtn); }); renderScenarioTotalsOnly(getSelectableCostItems().filter(function (it) { return (state.scenario.selectedIds || []).indexOf(it.id) > -1; }).reduce(function (a, b) { return a + b.amount; }, 0)); return; }
           var pBtn = e.target.closest('[data-pct]'); if (pBtn) { var k = 1 + (+pBtn.dataset.pct / 100); state.scenario.p1New = Math.round((+state.scenario.p1New || 0) * k * 100) / 100; state.scenario.p2New = Math.round((+state.scenario.p2New || 0) * k * 100) / 100; save(); syncScenarioFieldsFromState(); renderScenarioTotalsOnly(getSelectableCostItems().filter(function (it) { return (state.scenario.selectedIds || []).indexOf(it.id) > -1; }).reduce(function (a, b) { return a + b.amount; }, 0)); return; }
 
           var act = e.target.closest('[data-action]'); if (!act) return; var a = act.dataset.action;
           if (a === 'detect-contracts-csv') detectContractsFromCsv();
+          else if (a === 'run-gemini-coach') {
+            var m = calcMetrics(), q = (document.getElementById('ai-prompt').value || '').trim() || 'Analyseer mijn transacties, spaarpotjes en contracten en geef concreet advies.';
+            var btn2 = document.getElementById('gemini-coach-btn'); btn2.textContent = 'Gemini denkt na...';
+            try {
+              var ctx = 'Selectie: ' + selectedMonth + ', Inkomen: ' + fmt(m.inc) + ', Vast: ' + fmt(m.fixed) + ', Variabel: ' + fmt(m.variable) + ', Vrij: ' + fmt(m.free) + ', Buffer: ' + fmt(getEffectiveBuffer());
+              document.getElementById('ai-vault-preview').textContent = 'Context: ' + ctx;
+              var ans = await callGemini('Je bent een nuchtere Nederlandse financieel adviseur. ' + ctx + '\n\nVraag: ' + q, false);
+              document.getElementById('ai-answer').textContent = ans;
+            } finally { btn2.textContent = 'Vraag aan Gemini Coach'; }
+          }
+          else if (a === 'run-local-coach') {
+            var m2 = calcMetrics(), effB = getEffectiveBuffer(), rate2 = m2.inc > 0 ? Math.round((m2.free / m2.inc) * 100) : 0;
+            document.getElementById('ai-answer').innerHTML = '<b>Lokale check</b> — Spaarquote: ' + rate2 + '% (' + fmt(m2.free) + '/mnd) · Buffer: ' + (effB / Math.max(1, m2.exp)).toFixed(1).replace('.', ',') + ' mnd (' + fmt(effB) + ').';
+          }
           else if (a === 'save-pot') { var pn = document.getElementById('p-name').value.trim(); if (!pn) return toast('Vul een naam in'); var pedit = document.getElementById('p-edit-id').value; var pPayload = { id: pedit || ('p_' + Date.now()), name: pn, kind: document.getElementById('p-kind').value, current: parseAmount(document.getElementById('p-cur').value) || 0, target: parseAmount(document.getElementById('p-tgt').value) || 0, monthly: parseAmount(document.getElementById('p-monthly').value) || 0, note: document.getElementById('p-note').value.trim(), includeBuffer: document.getElementById('p-inc-buf').checked }; if (pedit) state.pots = (state.pots || []).map(function (x) { return x.id === pedit ? pPayload : x; }); else { state.pots = state.pots || []; state.pots.push(pPayload); } save(); safeRender(); document.getElementById('sheet-pot').classList.remove('open'); toast('Spaarpotje opgeslagen'); }
           else if (a === 'save-contract') { var cn = document.getElementById('c-name').value.trim(); if (!cn) return toast('Vul een naam in'); var editId = document.getElementById('c-edit-id').value; var payload = { id: editId || ('c_' + Date.now()), name: cn, type: document.getElementById('c-type').value, startDate: document.getElementById('c-start').value, termMonths: Math.max(0, parseInt(document.getElementById('c-months').value, 10) || 0), noticeDays: Math.max(0, parseInt(document.getElementById('c-notice').value, 10) || 0), amount: Math.abs(parseAmount(document.getElementById('c-amt').value) || 0), ratePct: parseAmount(document.getElementById('c-rate').value) || 0, includeFixed: document.getElementById('c-include').checked, note: document.getElementById('c-note').value.trim() }; if (editId) state.contracts = state.contracts.map(function (x) { return x.id === editId ? payload : x; }); else state.contracts.push(payload); save(); safeRender(); document.getElementById('sheet-contract').classList.remove('open'); toast('Contract opgeslagen'); }
-          else if (a === 'save-detail') {
-            var tx = state.txs.find(function (x) { return x.id === activeDetailId; });
-            if (!tx) return;
-            var nm = document.getElementById('det-merchant').value.trim();
-            var ct = document.getElementById('det-cat').value;
-            var rl = document.getElementById('det-role').value;
-            if (document.getElementById('det-apply-all').checked) {
-              var rk2 = merchantKey(tx);
-              state.merchantRules[rk2] = { name: nm, cat: ct, role: rl };
-              state.txs.forEach(function (t) {
-                if (merchantKey(t) === rk2) { delete t.customName; delete t.customCat; delete t.customRole; }
-              });
-            } else {
-              tx.customName = nm; tx.customCat = ct; tx.customRole = rl;
-            }
-            save(); safeRender(); renderRulesList();
-            document.getElementById('sheet-detail').classList.remove('open');
-            toast('Naam & regel opgeslagen');
-          }
+          else if (a === 'save-detail') { var tx = state.txs.find(function (x) { return x.id === activeDetailId; }); if (!tx) return; var nm = document.getElementById('det-merchant').value.trim(), ct = document.getElementById('det-cat').value, rl = document.getElementById('det-role').value; if (document.getElementById('det-apply-all').checked) { var rk2 = merchantKey(tx); state.merchantRules[rk2] = { name: nm, cat: ct, role: rl }; state.txs.forEach(function (t) { if (merchantKey(t) === rk2) { delete t.customName; delete t.customCat; delete t.customRole; } }); } else { tx.customName = nm; tx.customCat = ct; tx.customRole = rl; } save(); safeRender(); renderRulesList(); document.getElementById('sheet-detail').classList.remove('open'); toast('Naam & regel opgeslagen'); }
           else if (a === 'delete-detail') { var idxT = state.txs.findIndex(function (x) { return x.id === activeDetailId; }); if (idxT > -1) { var removedT = state.txs.splice(idxT, 1)[0]; save(); safeRender(); document.getElementById('sheet-detail').classList.remove('open'); toast('Transactie verwijderd', function () { state.txs.splice(idxT, 0, removedT); save(); safeRender(); toast('Transactie hersteld'); }); } }
           else if (a === 'save-add') { var rm = document.getElementById('f-name').value.trim(), am = Math.abs(parseAmount(document.getElementById('f-amt').value) || 0), ro = document.getElementById('f-role').value, mo = document.getElementById('f-month').value || currentMonthKey(); if (!rm || !am) return toast('Vul bedrijf en bedrag in'); state.txs.unshift({ id: 'm_' + Date.now(), month: mo, date: mo + '-01', rawMerchant: rm, rawNote: 'Handmatig', amount: ro === 'inkomen' ? am : -am, customRole: ro }); document.getElementById('f-name').value = ''; document.getElementById('f-amt').value = ''; save(); safeRender(); document.getElementById('sheet-add').classList.remove('open'); toast('Post opgeslagen'); }
           else if (a === 'reset-rules') { var oldRules = Object.assign({}, state.merchantRules); state.merchantRules = {}; save(); safeRender(); renderRulesList(); toast('Regels gewist', function () { state.merchantRules = oldRules; save(); safeRender(); renderRulesList(); }); }
@@ -948,6 +943,13 @@
       });
 
       document.getElementById('csv-file').addEventListener('change', async function (e) { try { var files = Array.from(e.target.files || []); if (!files.length) return; loadedFiles = []; for (var i = 0; i < files.length; i++) loadedFiles.push(parseFile(await files[i].text(), files[i].name)); e.target.value = ''; populateCSVControls(); rebuildDraft(); } catch (err) { showErr(err && err.message ? err.message : String(err)); } });
+
+      var gk = document.getElementById('ai-gemini-key');
+      var gm = document.getElementById('ai-gemini-model');
+      var gtx = document.getElementById('ai-include-tx');
+      if (gk) { gk.value = state.geminiKey || ''; gk.addEventListener('input', function () { state.geminiKey = gk.value.trim(); save(); }); }
+      if (gm) { gm.value = state.geminiModel || 'gemini-3.5-flash-lite'; gm.addEventListener('change', function () { state.geminiModel = gm.value; save(); }); }
+      if (gtx) { gtx.checked = state.includeTxInCoach !== false; gtx.addEventListener('change', function () { state.includeTxInCoach = gtx.checked; save(); }); }
 
       function safeRender() { if (isRendering) return; isRendering = true; try { renderOverview(); renderScenario(); renderForecast(); } catch (e) { showErr(e && e.message ? e.message : String(e)); } finally { isRendering = false; } }
 
