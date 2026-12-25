@@ -131,6 +131,9 @@
     .bento-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
     @media (min-width: 760px) { .bento-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
     .bento-card { background: var(--surface); backdrop-filter: blur(14px); border: 0.5px solid var(--border); border-radius: var(--radius-md); padding: 16px; }
+    .ring-card { cursor: pointer; transition: border-color 180ms ease, transform 140ms ease; }
+    .ring-card:active { transform: scale(0.98); }
+    .ring-card.active { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
     .bento-label { font-size: 12px; color: var(--text-secondary); margin-bottom: 6px; font-weight: 500; }
     .bento-value { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
     .bento-sub { font-size: 12px; color: var(--text-tertiary); margin-top: 2px; }
@@ -277,7 +280,7 @@
   <header class="app-header header-on-dark" id="app-header">
     <div class="brand">
       <span>Kompas</span>
-      <span class="brand-badge">Knab v3.5</span>
+      <span class="brand-badge">Knab v3.6</span>
     </div>
     <div class="header-actions">
       <button class="icon-btn" type="button" data-open-sheet="triage">Overig</button>
@@ -315,7 +318,10 @@
     <section class="melt-band-1">
       <div class="band-inner">
         <div class="coach-card" id="coach-box"></div>
-        <div class="section-head"><h2 class="section-title">Gezondheidsringen</h2></div>
+        <div class="section-head">
+          <h2 class="section-title">Gezondheidsringen</h2>
+          <span class="bento-sub" id="ring-hint">Tik op een ring om te filteren of te openen</span>
+        </div>
         <div class="bento-grid" id="health-rings" style="margin-bottom:26px;"></div>
 
         <div class="section-head">
@@ -553,6 +559,7 @@
             <button class="pill-btn pill-primary" type="button" data-action="encrypt-pack">Versleutel</button>
             <button class="pill-btn pill-ghost" type="button" data-action="decrypt-pack">Ontsleutel</button>
             <button class="pill-btn pill-ghost" type="button" data-action="export-json">JSON backup</button>
+            <button class="pill-btn pill-ghost" type="button" data-action="export-clean-csv">CSV zonder IBAN</button>
           </div>
           <div class="field" style="margin-bottom:0;"><label for="sync-blob">Versleuteld pakket</label><textarea id="sync-blob" rows="3"></textarea></div>
         </div>
@@ -635,7 +642,7 @@
       <div class="sheet-handle"></div>
       <div class="sheet-head"><h3 class="sheet-title">Knab / Bank CSV Import</h3><button class="del-btn" type="button" data-close-sheet>&times;</button></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
-        <label class="pill-btn pill-primary" style="cursor:pointer;"><span>Kies CSV</span><input type="file" id="csv-file" accept=".csv,.txt,text/csv" multiple style="display:none;" /></label>
+        <label class="pill-btn pill-primary" style="cursor:pointer;"><span>Kies CSV</span><input type="file" id="csv-file" accept=".csv,.txt,text/csv,application/vnd.ms-excel,application/csv" multiple style="display:none;" /></label>
         <button class="pill-btn pill-ghost" type="button" data-action="demo-csv">Knab Testvoorbeeld</button>
         <button class="pill-btn pill-ghost" type="button" data-action="reset-rules">Reset regels</button>
         <button class="pill-btn pill-danger" type="button" data-action="wipe-confirm" id="wipe-btn">Alles wissen</button>
@@ -710,6 +717,7 @@
       window.addEventListener('unhandledrejection', function (e) { showErr(e && e.reason ? (e.reason.message || String(e.reason)) : 'Onbekende async fout'); });
 
       var KEY = 'kompas_2_0_knab_v2';
+      var storageWarned = false;
       var CATEGORIES = {
         'Hypotheek & Leningen':   { color: '#0A84FF', defRole: 'vast' },
         'Wonen & Energie':        { color: '#32ADE6', defRole: 'vast' },
@@ -820,7 +828,12 @@
       }
 
       var state = loadState();
-      function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+      function save() {
+        try { localStorage.setItem(KEY, JSON.stringify(state)); }
+        catch (e) {
+          if (!storageWarned) { storageWarned = true; toast('Opslag beperkt (privémodus/limiet); sessie blijft actief'); }
+        }
+      }
       function getEffectiveBuffer() {
         var fromPots = (state.pots || []).reduce(function (sum, p) { return sum + (p.includeBuffer === false ? 0 : Math.max(0, +p.current || 0)); }, 0);
         return fromPots > 0 ? fromPots : (+state.buffer || 0);
@@ -932,11 +945,11 @@
         var overrides = (state.scenarioCosts && state.scenarioCosts.overrides) || {};
         var items = [];
         (state.contracts || []).forEach(function (c) {
-          var id = 'con:' + c.id, amt = Math.abs(+c.amount || 0), hasOv = typeof overrides[id] === 'number' && Number.isFinite(overrides[id]);
+          var id = 'con:' + c.id, amt = Math.abs(+c.amount || 0), ov = Number(overrides[id]), hasOv = Number.isFinite(ov) && ov >= 0;
           items.push({
             id: id, name: c.name, cat: c.type || 'Contract',
             monthsCount: 12, yearTotal: amt * 12, avgActive: amt, avgYear12: amt,
-            calcAmount: amt, amount: hasOv ? overrides[id] : amt, isOverride: hasOv,
+            calcAmount: amt, amount: hasOv ? ov : amt, isOverride: hasOv,
             isDefaultFixed: c.includeFixed !== false
           });
         });
@@ -955,11 +968,11 @@
           var avgActive = vals.length ? yearTotal / vals.length : 0;
           var avgYear12 = yearTotal / 12;
           var calcAmount = basis === 'year12' ? avgYear12 : avgActive;
-          var hasOv = typeof overrides[s.id] === 'number' && Number.isFinite(overrides[s.id]);
+          var ov = Number(overrides[s.id]), hasOv = Number.isFinite(ov) && ov >= 0;
           items.push({
             id: s.id, name: s.name, cat: s.cat, monthsCount: vals.length,
             yearTotal: yearTotal, avgActive: avgActive, avgYear12: avgYear12,
-            calcAmount: calcAmount, amount: hasOv ? overrides[s.id] : calcAmount, isOverride: hasOv,
+            calcAmount: calcAmount, amount: hasOv ? ov : calcAmount, isOverride: hasOv,
             isDefaultFixed: s.isDefaultFixed
           });
         });
@@ -1153,8 +1166,14 @@
 
       function renderOverview() {
         var allCatsObj = getAllCategories(), months = getMonths().sort().reverse(), curM = currentMonthKey();
-        if (!didInitMonth) { didInitMonth = true; selectedMonth = months.indexOf(curM) > -1 ? curM : (months.length > 0 ? months[0] : 'all'); }
-        else if (selectedMonth !== 'all' && months.indexOf(selectedMonth) === -1) selectedMonth = months.length > 0 ? months[0] : 'all';
+        if (!didInitMonth) {
+          didInitMonth = true;
+          if (months.indexOf(curM) > -1) selectedMonth = curM;
+          else if (months.length > 0) selectedMonth = 'all';
+          else selectedMonth = 'all';
+        } else if (selectedMonth !== 'all' && months.indexOf(selectedMonth) === -1) {
+          selectedMonth = months.length > 0 ? 'all' : 'all';
+        }
 
         document.getElementById('month-strip').innerHTML =
           months.map(function (m) { return '<button class="month-pill ' + (selectedMonth === m ? 'active' : '') + '" type="button" data-month="' + m + '">' + (m === curM ? m + ' · Nu' : m) + '</button>'; })
@@ -1184,16 +1203,20 @@
         document.getElementById('coach-box').innerHTML = '<div style="font-size:14px;font-weight:700;">Kompas Coach — Jouw directe inzichten</div><ul class="coach-list">' + tips.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul>';
 
         var items = [
-          { label: 'Woon/Vast', val: Math.min(100, Math.round((m.fixed / Math.max(1, m.inc)) * 100)), sub: 'Doel < 38%', color: '#2997FF' },
-          { label: 'Spaarquote', val: Math.max(0, Math.min(100, Math.round((m.free / Math.max(1, m.inc)) * 100))), sub: 'Doel ~20%', color: '#30D158' },
-          { label: 'Buffer', val: Math.min(100, Math.round((effBuf / Math.max(1, m.exp * 6)) * 100)), sub: (effBuf / Math.max(1, m.exp)).toFixed(1).replace('.', ',') + ' mnd', color: '#FF9F0A' },
-          { label: 'Variabel', val: Math.min(100, Math.round((m.variable / Math.max(1, m.inc)) * 100)), sub: fmt(m.variable) + '/mnd', color: '#BF5AF2' }
+          { label: 'Woon/Vast',  val: Math.min(100, Math.round((m.fixed / Math.max(1, m.inc)) * 100)), sub: 'Filter Vast', color: '#2997FF', role: 'vast' },
+          { label: 'Spaarquote', val: Math.max(0, Math.min(100, Math.round((m.free / Math.max(1, m.inc)) * 100))), sub: 'Open Scenario', color: '#30D158', tab: 'scenario' },
+          { label: 'Buffer',     val: Math.min(100, Math.round((effBuf / Math.max(1, m.exp * 6)) * 100)), sub: (effBuf / Math.max(1, m.exp)).toFixed(1).replace('.', ',') + ' mnd · Prognose', color: '#FF9F0A', tab: 'forecast' },
+          { label: 'Variabel',   val: Math.min(100, Math.round((m.variable / Math.max(1, m.inc)) * 100)), sub: 'Filter Variabel', color: '#BF5AF2', role: 'variabel' }
         ];
         var r = 20, circ = 2 * Math.PI * r;
         document.getElementById('health-rings').innerHTML = items.map(function (it) {
           var dash = (it.val / 100) * circ;
-          return '<div class="bento-card" style="display:flex;align-items:center;gap:12px;"><svg viewBox="0 0 52 52" width="52" height="52" style="flex-shrink:0;"><circle cx="26" cy="26" r="' + r + '" fill="none" stroke="var(--border)" stroke-width="5"/><circle cx="26" cy="26" r="' + r + '" fill="none" stroke="' + it.color + '" stroke-width="5" stroke-linecap="round" stroke-dasharray="' + dash.toFixed(1) + ' ' + circ.toFixed(1) + '" transform="rotate(-90 26 26)"/></svg><div><div class="bento-label" style="margin:0;">' + it.label + '</div><div class="tabular" style="font-size:18px;font-weight:700;">' + it.val + '%</div><div class="bento-sub">' + it.sub + '</div></div></div>';
+          var isAct = it.role && roleFilter === it.role;
+          var attr = it.role ? (' data-ring-role="' + it.role + '"') : (' data-ring-tab="' + it.tab + '"');
+          return '<div class="bento-card ring-card ' + (isAct ? 'active' : '') + '"' + attr + ' style="display:flex;align-items:center;gap:12px;"><svg viewBox="0 0 52 52" width="52" height="52" style="flex-shrink:0;"><circle cx="26" cy="26" r="' + r + '" fill="none" stroke="var(--border)" stroke-width="5"/><circle cx="26" cy="26" r="' + r + '" fill="none" stroke="' + it.color + '" stroke-width="5" stroke-linecap="round" stroke-dasharray="' + dash.toFixed(1) + ' ' + circ.toFixed(1) + '" transform="rotate(-90 26 26)"/></svg><div><div class="bento-label" style="margin:0;">' + it.label + '</div><div class="tabular" style="font-size:18px;font-weight:700;">' + it.val + '%</div><div class="bento-sub">' + it.sub + '</div></div></div>';
         }).join('');
+        var hintEl = document.getElementById('ring-hint');
+        if (hintEl) hintEl.textContent = roleFilter !== 'all' ? ('Actief filter: ' + roleFilter + ' (tik opnieuw om te wissen)') : 'Tik op een ring om te filteren of te openen';
 
         var entries = Object.entries(m.catTotals).sort(function (a, b) { return b[1] - a[1]; }), totalExp = Math.max(0.01, m.exp), dr = 72, dcirc = 2 * Math.PI * dr, off = 0;
         document.getElementById('donut-svg').innerHTML = entries.map(function (pair) {
@@ -1356,13 +1379,14 @@
       }
       function toMonth(raw) {
         var s = String(raw || '').trim(), m;
-        if ((m = s.match(/^(\d{2})[-/](\d{2})[-/](\d{4})$/))) return m[3] + '-' + m[2];
+        if ((m = s.match(/^(\d{2})[-/](\d{2})[-/](\d{4})/))) return m[3] + '-' + m[2];
         if ((m = s.match(/^(\d{4})[-/](\d{2})[-/](\d{2})/))) return m[1] + '-' + m[2];
-        if ((m = s.match(/^(\d{4})(\d{2})(\d{2})$/))) return m[1] + '-' + m[2];
-        return '2026-12';
+        if ((m = s.match(/^(\d{4})(\d{2})(\d{2})/))) return m[1] + '-' + m[2];
+        return currentMonthKey();
       }
       function parseFile(text, name) {
-        var lines = text.replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n').filter(function (l) { return l.trim(); });
+        var clean = String(text || '').replace(/^\uFEFF/, '');
+        var lines = clean.replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n').filter(function (l) { return l.trim(); });
         var sample = lines.slice(0, 6).join('\n'), delim = (sample.match(/;/g) || []).length >= (sample.match(/,/g) || []).length ? ';' : ',';
         var hIdx = 0;
         for (var i = 0; i < Math.min(lines.length, 6); i++) { var cols = splitCSV(lines[i], delim), j = cols.join(' ').toLowerCase(); if (cols.length >= 4 && (j.indexOf('transactiedatum') > -1 || j.indexOf('creditdebet') > -1 || j.indexOf('bedrag') > -1 || j.indexOf('datum') > -1)) { hIdx = i; break; } }
@@ -1463,6 +1487,22 @@
       document.addEventListener('click', async function (e) {
         try {
           var allCatsObj = getAllCategories();
+          var ringEl = e.target.closest('[data-ring-role],[data-ring-tab]');
+          if (ringEl) {
+            if (ringEl.dataset.ringRole) {
+              var rRole = ringEl.dataset.ringRole;
+              roleFilter = roleFilter === rRole ? 'all' : rRole;
+              activeCat = 'all';
+              document.querySelectorAll('[data-role-filter]').forEach(function (b) { b.classList.toggle('active', b.dataset.roleFilter === roleFilter); });
+              renderOverview();
+              toast(roleFilter === 'all' ? 'Filter gewist' : ('Filter: ' + roleFilter));
+            } else if (ringEl.dataset.ringTab) {
+              var dest = ringEl.dataset.ringTab;
+              var tEl = document.querySelector('[data-tab="' + dest + '"]');
+              if (tEl) tEl.click();
+            }
+            return;
+          }
           var resetOv = e.target.closest('[data-reset-override]');
           if (resetOv) {
             delete state.scenarioCosts.overrides[resetOv.dataset.resetOverride];
@@ -1602,7 +1642,10 @@
             loadedFiles = [parseFile(demo, 'knab-demo.csv')]; populateCSVControls(); rebuildDraft();
           }
           else if (a === 'import-replace' || a === 'import-merge') {
-            state.txs = a === 'import-replace' ? draftTxs.slice() : state.txs.concat(draftTxs); didInitMonth = false; activeCat = 'all'; save(); safeRender(); document.getElementById('sheet-csv').classList.remove('open'); toast(draftTxs.length + ' transacties gesorteerd');
+            state.txs = a === 'import-replace' ? draftTxs.slice() : state.txs.concat(draftTxs);
+            didInitMonth = false; activeCat = 'all'; roleFilter = 'all';
+            save(); safeRender(); document.getElementById('sheet-csv').classList.remove('open');
+            toast(draftTxs.length + ' transacties geïmporteerd');
           }
           else if (a === 'run-local-coach') {
             var m2 = calcMetrics(), effB = getEffectiveBuffer(), rate2 = m2.inc > 0 ? Math.round((m2.free / m2.inc) * 100) : 0, outLocal = document.getElementById('ai-answer');
@@ -1611,10 +1654,20 @@
           else if (a === 'encrypt-pack') { var pass = document.getElementById('sync-pass').value; if (pass.length < 6) return toast('Minimaal 6 tekens'); document.getElementById('sync-blob').value = await cryptoPack(true, pass, JSON.stringify(state)); toast('Versleuteld'); }
           else if (a === 'decrypt-pack') { var pass2 = document.getElementById('sync-pass').value, blob = document.getElementById('sync-blob').value; if (!pass2 || !blob) return toast('Vul wachtwoord en pakket in'); state = Object.assign({}, defaults, JSON.parse(await cryptoPack(false, pass2, blob))); didInitMonth = false; save(); safeRender(); renderCustomCategories(); renderRulesList(); toast('Pakket geladen'); }
           else if (a === 'export-json') { var link = document.createElement('a'); link.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' })); link.download = 'kompas-2.0-backup.json'; link.click(); toast('JSON backup gedownload'); }
+          else if (a === 'export-clean-csv') {
+            var header = 'Datum;Maand;Tegenpartij;Categorie;Type;Bedrag';
+            var body = (state.txs || []).map(function (t) {
+              var c = classifyTx(t);
+              return [t.date, t.month, c.name, c.cat, c.role, fmtInput(t.amount)].map(function (v) { return '"' + String(v || '').replace(/"/g, '""') + '"'; }).join(';');
+            });
+            var cLink = document.createElement('a');
+            cLink.href = URL.createObjectURL(new Blob([[header].concat(body).join('\n')], { type: 'text/csv;charset=utf-8' }));
+            cLink.download = 'kompas-zonder-iban.csv'; cLink.click(); toast('Geschoonde CSV gedownload');
+          }
         } catch (err) {
           var btnReset = document.getElementById('gemini-btn'); if (btnReset) btnReset.textContent = 'Auto-sorteer met Google Gemini API';
           var btnCoach = document.getElementById('gemini-coach-btn'); if (btnCoach) btnCoach.textContent = 'Vraag aan Gemini Coach';
-          showErr(err.message || String(err));
+          showErr(err && err.message ? err.message : String(err));
         }
       });
 
@@ -1661,7 +1714,7 @@
       });
 
       document.getElementById('csv-file').addEventListener('change', async function (e) {
-        try { var files = Array.from(e.target.files || []); if (!files.length) return; loadedFiles = []; for (var i = 0; i < files.length; i++) loadedFiles.push(parseFile(await files[i].text(), files[i].name)); e.target.value = ''; populateCSVControls(); rebuildDraft(); } catch (err) { showErr(err.message || String(err)); }
+        try { var files = Array.from(e.target.files || []); if (!files.length) return; loadedFiles = []; for (var i = 0; i < files.length; i++) loadedFiles.push(parseFile(await files[i].text(), files[i].name)); e.target.value = ''; populateCSVControls(); rebuildDraft(); } catch (err) { showErr(err && err.message ? err.message : String(err)); }
       });
       [['date', 'dateCol'], ['merch', 'merchCol'], ['dc', 'dcCol'], ['amt', 'amtCol'], ['note', 'noteCol']].forEach(function (pair) {
         document.getElementById('csv-' + pair[0] + '-col').addEventListener('change', function (e) { state.profile[pair[1]] = parseInt(e.target.value, 10); save(); rebuildDraft(); });
@@ -1691,9 +1744,9 @@
       fcSvg.addEventListener('touchmove', scrub, { passive: true });
 
       function safeRender() {
-        try { renderOverview(); } catch (e) { showErr('Overzicht: ' + e.message); }
-        try { renderScenario(); } catch (e) { showErr('Scenario: ' + e.message); }
-        try { renderForecast(); } catch (e) { showErr('Prognose: ' + e.message); }
+        try { renderOverview(); } catch (e) { showErr('Overzicht: ' + (e && e.message ? e.message : e)); }
+        try { renderScenario(); } catch (e) { showErr('Scenario: ' + (e && e.message ? e.message : e)); }
+        try { renderForecast(); } catch (e) { showErr('Prognose: ' + (e && e.message ? e.message : e)); }
       }
 
       document.documentElement.setAttribute('data-theme', state.theme);
