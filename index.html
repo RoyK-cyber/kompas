@@ -252,7 +252,7 @@
   <header class="app-header header-on-dark" id="app-header">
     <div class="brand">
       <span>Kompas</span>
-      <span class="brand-badge">Knab v3.0</span>
+      <span class="brand-badge">Knab v3.2</span>
     </div>
     <div class="header-actions">
       <button class="icon-btn" type="button" data-open-sheet="triage">Overig</button>
@@ -321,10 +321,10 @@
         <div class="list-group" id="contract-list" style="margin-bottom:26px;"></div>
 
         <div class="section-head">
-          <h2 class="section-title">Spaardoelen</h2>
-          <button class="round-add" type="button" data-open-sheet="goal">+</button>
+          <h2 class="section-title">Spaarpotjes</h2>
+          <button class="round-add" type="button" data-open-sheet="pot">+</button>
         </div>
-        <div class="goals-grid" id="goals-grid" style="margin-bottom:26px;"></div>
+        <div class="goals-grid" id="pots-grid" style="margin-bottom:26px;"></div>
 
         <div class="section-head">
           <h2 class="section-title">Transacties <span style="font-size:13px;font-weight:500;color:var(--text-secondary);">(tik om aan te passen)</span></h2>
@@ -346,19 +346,22 @@
     <section class="melt-band-1 band-top">
       <div class="band-inner">
         <h1 class="section-title" style="font-size:30px;margin-bottom:6px;">Huidig vs. Nieuw Salaris</h1>
-        <p style="color:var(--text-secondary);margin:0 0 16px;font-size:14px;">Vergelijk jullie huidige salarissen en vaste verplichtingen (hypotheek, leningen, lease) met een nieuw scenario.</p>
+        <p style="color:var(--text-secondary);margin:0 0 16px;font-size:14px;">Kies per partner zelf de bron (gemiddelde van een ontvanger uit je CSV of handmatig) en vergelijk met een nieuw scenario.</p>
 
         <div class="bento-card" style="margin-bottom:14px;">
           <div class="section-head" style="margin-bottom:10px;">
             <div class="bento-label" style="margin:0;">Huidige basis (salaris &amp; vaste lasten)</div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <button class="pill-btn pill-ghost" style="min-height:32px;padding:4px 12px;font-size:12px;" type="button" data-action="sync-baseline">Uit huidige maand</button>
               <button class="pill-btn pill-ghost" style="min-height:32px;padding:4px 12px;font-size:12px;" type="button" data-action="sync-contracts-fixed">Vaste lasten uit contracten</button>
             </div>
           </div>
           <div class="row-2">
             <div class="field"><label for="base-p1">Partner 1 huidig netto (€/mnd)</label><input type="text" inputmode="decimal" id="base-p1" /></div>
             <div class="field"><label for="base-p2">Partner 2 huidig netto (€/mnd)</label><input type="text" inputmode="decimal" id="base-p2" /></div>
+          </div>
+          <div class="row-2">
+            <div class="field"><label for="base-p1-src">Bron P1 (gem. ontvanger uit CSV)</label><select id="base-p1-src"><option value="">Handmatig bedrag</option></select></div>
+            <div class="field"><label for="base-p2-src">Bron P2 (gem. ontvanger uit CSV)</label><select id="base-p2-src"><option value="">Handmatig bedrag</option></select></div>
           </div>
           <div class="row-3">
             <div class="field" style="margin-bottom:0;"><label for="base-p1-gross">Partner 1 bruto (richtlijn)</label><input type="text" inputmode="decimal" id="base-p1-gross" /></div>
@@ -373,6 +376,10 @@
             <div class="field"><label for="sc-p1">Partner 1 nieuw netto (€/mnd)</label><input type="text" inputmode="decimal" id="sc-p1" /></div>
             <div class="field"><label for="sc-p2">Partner 2 nieuw netto (€/mnd)</label><input type="text" inputmode="decimal" id="sc-p2" /></div>
             <div class="field"><label for="sc-extra">Lease / bijtelling / reiskosten (+/-)</label><input type="text" inputmode="decimal" id="sc-extra" value="0,00" /></div>
+          </div>
+          <div class="row-2">
+            <div class="field"><label for="sc-p1-src">Nieuw P1 uit ontvanger (optioneel)</label><select id="sc-p1-src"><option value="">Handmatig / % knoppen</option></select></div>
+            <div class="field"><label for="sc-p2-src">Nieuw P2 uit ontvanger (optioneel)</label><select id="sc-p2-src"><option value="">Handmatig / % knoppen</option></select></div>
           </div>
           <div class="row-2">
             <div class="field" style="margin-bottom:8px;"><label for="sc-p1-gross">Partner 1 nieuw bruto (richtlijn)</label><input type="text" inputmode="decimal" id="sc-p1-gross" /></div>
@@ -419,7 +426,7 @@
       <div class="hero-inner">
         <p class="hero-eyebrow">5-Jaars Vermogensprognose</p>
         <h1 class="hero-amount tabular" id="fc-end">€ 0,00</h1>
-        <p class="hero-subline">Op basis van je actieve maandruimte.</p>
+        <p class="hero-subline">Op basis van je actieve maandruimte en spaarpotjes-buffer.</p>
         <div class="chart-card">
           <div class="chart-head">
             <span style="font-size:12px;color:#A1A1A6;" id="fc-label">Sleep over de grafiek</span>
@@ -435,6 +442,10 @@
           <div class="row-2">
             <div class="field" style="margin-bottom:0;"><label for="fc-buf">Startbuffer (€)</label><input type="text" inputmode="decimal" id="fc-buf" /></div>
             <div class="field" style="margin-bottom:0;"><label for="fc-ret">Jaarrendement: <span id="fc-ret-label">3,0%</span></label><input type="range" id="fc-ret" min="0" max="8" step="0.5" value="3" /></div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+            <button class="pill-btn pill-ghost" style="min-height:32px;padding:4px 12px;font-size:12px;" type="button" data-action="sync-buffer-pots">Sync buffer uit spaarpotjes</button>
+            <button class="pill-btn pill-ghost" style="min-height:32px;padding:4px 12px;font-size:12px;" type="button" data-open-sheet="pot">+ Spaarpotje</button>
           </div>
         </div>
         <div class="bento-grid">
@@ -452,13 +463,13 @@
     <section class="melt-band-1 band-top">
       <div class="band-inner">
         <h1 class="section-title" style="font-size:30px;margin-bottom:6px;">Gemini Coach</h1>
-        <p style="color:var(--text-secondary);margin:0 0 16px;font-size:14px;">Geeft vrij advies op basis van je transacties, hypotheek/leningen/lease en maandcijfers.</p>
+        <p style="color:var(--text-secondary);margin:0 0 16px;font-size:14px;">Geeft vrij advies op basis van je transacties, spaarpotjes, hypotheek/leningen/lease en maandcijfers.</p>
         <div class="bento-card" style="margin-bottom:14px;">
           <label style="display:flex;align-items:center;gap:8px;font-size:13px;margin:0 0 12px;cursor:pointer;">
             <input type="checkbox" id="ai-include-tx" checked />
-            <span>Neem gegroepeerde transacties, grootste losse posten &amp; lopende contracten mee (zonder IBAN's)</span>
+            <span>Neem gegroepeerde transacties, spaarpotjes &amp; lopende contracten mee (zonder IBAN's)</span>
           </label>
-          <div class="field"><label for="ai-prompt">Vraag aan Gemini Coach</label><textarea id="ai-prompt" rows="3" placeholder="Waar zie je op transactieniveau uitschieters, dubbele of stijgende posten en kansen met hypotheek/lease?"></textarea></div>
+          <div class="field"><label for="ai-prompt">Vraag aan Gemini Coach</label><textarea id="ai-prompt" rows="3" placeholder="Waar zie je op transactieniveau uitschieters, dubbele of stijgende posten en kansen met hypotheek/lease/potjes?"></textarea></div>
           <div style="display:flex;gap:10px;flex-wrap:wrap;">
             <button class="pill-btn pill-primary" type="button" data-action="run-gemini-coach" id="gemini-coach-btn">Vraag aan Gemini Coach</button>
             <button class="pill-btn pill-ghost" type="button" data-open-sheet="triage">Sorteer Overig met Gemini</button>
@@ -530,6 +541,27 @@
       <button class="tab-btn" type="button" data-tab="settings">Instellingen</button>
     </div>
   </nav>
+
+  <!-- SHEET: SPAARPOTJE -->
+  <div class="sheet-backdrop" id="sheet-pot">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head"><h3 class="sheet-title" id="p-sheet-title">Nieuw spaarpotje</h3><button class="del-btn" type="button" data-close-sheet>&times;</button></div>
+      <input type="hidden" id="p-edit-id" value="" />
+      <div class="row-2">
+        <div class="field"><label for="p-name">Naam</label><input id="p-name" type="text" placeholder="Bijv. Belastingpotje" /></div>
+        <div class="field"><label for="p-kind">Type</label><select id="p-kind"><option value="Buffer">Buffer</option><option value="Belasting">Belasting</option><option value="Auto">Auto</option><option value="Wonen">Wonen</option><option value="Vakantie">Vakantie</option><option value="Overig">Overig</option></select></div>
+      </div>
+      <div class="row-3">
+        <div class="field"><label for="p-cur">Huidig saldo (€)</label><input id="p-cur" type="text" inputmode="decimal" value="0,00" /></div>
+        <div class="field"><label for="p-tgt">Doelbedrag (€)</label><input id="p-tgt" type="text" inputmode="decimal" value="5000,00" /></div>
+        <div class="field"><label for="p-monthly">Inleg / mnd (€)</label><input id="p-monthly" type="text" inputmode="decimal" value="0,00" /></div>
+      </div>
+      <div class="field"><label for="p-note">Notitie</label><input id="p-note" type="text" placeholder="Optioneel" /></div>
+      <label style="display:flex;align-items:center;gap:8px;font-size:13px;margin:4px 0 14px;cursor:pointer;"><input type="checkbox" id="p-inc-buf" checked /><span>Meenemen in totale startbuffer (Prognose)</span></label>
+      <button class="pill-btn pill-primary" style="width:100%;justify-content:center;" type="button" data-action="save-pot">Opslaan</button>
+    </div>
+  </div>
 
   <!-- SHEET: CONTRACT / HYPOTHEEK / LENING / LEASE -->
   <div class="sheet-backdrop" id="sheet-contract">
@@ -638,19 +670,6 @@
     </div>
   </div>
 
-  <div class="sheet-backdrop" id="sheet-goal">
-    <div class="sheet">
-      <div class="sheet-handle"></div>
-      <div class="sheet-head"><h3 class="sheet-title">Nieuw spaardoel</h3><button class="del-btn" type="button" data-close-sheet>&times;</button></div>
-      <div class="field"><label for="g-name">Naam</label><input id="g-name" type="text" placeholder="Bijv. Noodbuffer" /></div>
-      <div class="row-2">
-        <div class="field"><label for="g-cur">Gespaard (€)</label><input id="g-cur" type="text" inputmode="decimal" value="0,00" /></div>
-        <div class="field"><label for="g-tgt">Doel (€)</label><input id="g-tgt" type="text" inputmode="decimal" placeholder="10000,00" /></div>
-      </div>
-      <button class="pill-btn pill-primary" style="width:100%;justify-content:center;" type="button" data-action="save-goal">Opslaan</button>
-    </div>
-  </div>
-
   <div class="toast" id="toast"></div>
 
   <script>
@@ -720,12 +739,13 @@
       var defaults = {
         theme: 'light', buffer: 12000, retPct: 3, geminiKey: '', geminiModel: 'gemini-3.5-flash-lite', includeTxInCoach: true,
         baseline: { p1Salary: 3100, p2Salary: 2250, p1Gross: 4400, fixedCosts: 1652.5, variableCosts: 307.3 },
+        scenarioSources: { baseP1: '', baseP2: '', scP1: '', scP2: '' },
         profile: { dateCol: 1, merchCol: 6, dcCol: 3, amtCol: 4, noteCol: 9 },
         merchantRules: {},
         customCategories: {},
-        goals: [
-          { id: 'g1', name: 'Noodbuffer', current: 9000, target: 15000 },
-          { id: 'g2', name: 'Vakantie', current: 1800, target: 3500 }
+        pots: [
+          { id: 'p1', name: 'Noodbuffer', kind: 'Buffer', current: 9000, target: 15000, monthly: 250, includeBuffer: true, note: 'Knab spaarrekening' },
+          { id: 'p2', name: 'Vakantie & Uitjes', kind: 'Vakantie', current: 1800, target: 3500, monthly: 100, includeBuffer: false, note: '' }
         ],
         contracts: [
           { id: 'c_hyp', name: 'Hypotheek (St Argenta)', type: 'Hypotheek', startDate: '2022-01-01', termMonths: 360, ratePct: 3.8, noticeDays: 30, amount: 1380, includeFixed: true, note: 'Rentevast tot 2032' },
@@ -753,11 +773,16 @@
           var st = Object.assign({}, defaults, parsed);
           st.profile = Object.assign({}, defaults.profile, st.profile || {});
           st.baseline = Object.assign({}, defaults.baseline, st.baseline || {});
+          st.scenarioSources = Object.assign({}, defaults.scenarioSources, st.scenarioSources || {});
           st.merchantRules = st.merchantRules || {};
           st.customCategories = (parsed.customCategories && typeof parsed.customCategories === 'object') ? parsed.customCategories : {};
           if (!st.geminiModel || st.geminiModel === 'gemini-2.5-flash') st.geminiModel = 'gemini-3.5-flash-lite';
           if (!Array.isArray(st.txs)) st.txs = defaults.txs.slice();
-          if (!Array.isArray(st.goals)) st.goals = defaults.goals.slice();
+          if (!Array.isArray(st.pots)) {
+            st.pots = Array.isArray(parsed.goals) && parsed.goals.length
+              ? parsed.goals.map(function (g, i) { return { id: g.id || ('p_' + i), name: g.name, kind: 'Doel', current: +g.current || 0, target: +g.target || 0, monthly: 0, includeBuffer: i === 0, note: '' }; })
+              : defaults.pots.slice();
+          }
           if (!Array.isArray(st.contracts)) st.contracts = defaults.contracts.slice();
           return st;
         } catch (e) { return Object.assign({}, defaults); }
@@ -765,6 +790,10 @@
 
       var state = loadState();
       function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+      function getEffectiveBuffer() {
+        var fromPots = (state.pots || []).reduce(function (sum, p) { return sum + (p.includeBuffer === false ? 0 : Math.max(0, +p.current || 0)); }, 0);
+        return fromPots > 0 ? fromPots : (+state.buffer || 0);
+      }
       function getAllCategories() {
         var out = {};
         Object.keys(CATEGORIES).forEach(function (k) { out[k] = CATEGORIES[k]; });
@@ -790,9 +819,7 @@
       }
 
       function calcContractMeta(c) {
-        var months = Math.max(0, parseInt(c.termMonths, 10) || 0);
-        var amt = Math.abs(parseAmount(c.amount) || 0);
-        var endDate = c.date || '';
+        var months = Math.max(0, parseInt(c.termMonths, 10) || 0), amt = Math.abs(parseAmount(c.amount) || 0), endDate = c.date || '';
         if (c.startDate && months > 0) {
           var d = new Date(c.startDate + 'T00:00:00');
           if (!isNaN(d.getTime())) { d.setMonth(d.getMonth() + months); endDate = d.toISOString().slice(0, 10); }
@@ -814,8 +841,7 @@
         return s.split(' ').slice(0, 3).map(function (w) { return w.charAt(0).toUpperCase() + w.slice(1).toLowerCase(); }).join(' ');
       }
       function isOwnOrPsp(raw) {
-        var s = String(raw || '').trim();
-        if (!s) return true;
+        var s = String(raw || '').trim(); if (!s) return true;
         return /\ben\/of\b|mollie|adyen|buckaroo|paypal|klarna|riverty|cm\.com|ems\s|ccv\s|stripe|tikkie|sumup|zettle/i.test(s);
       }
       function extractNameFromNote(note) { var s = String(note || '').trim(); if (!s) return ''; return cleanMerchantName(s.split(/[:;,]/)[0]); }
@@ -851,6 +877,47 @@
       function getMonths() { return Array.from(new Set(state.txs.map(function (t) { return t.month; }).filter(Boolean))).sort(); }
       function filteredTxs() { return selectedMonth === 'all' ? state.txs : state.txs.filter(function (t) { return t.month === selectedMonth; }); }
 
+      function getIncomeSources() {
+        var map = {};
+        (state.txs || []).forEach(function (t) {
+          var c = classifyTx(t);
+          if (c.role !== 'inkomen' && (+t.amount || 0) <= 0) return;
+          var key = c.name || 'Onbekend';
+          if (!map[key]) map[key] = { name: key, byMonth: {}, total: 0, count: 0 };
+          var m = t.month || 'onbekend';
+          map[key].byMonth[m] = (map[key].byMonth[m] || 0) + Math.abs(+t.amount || 0);
+          map[key].total += Math.abs(+t.amount || 0);
+          map[key].count++;
+        });
+        return Object.values(map).map(function (s) {
+          var vals = Object.values(s.byMonth);
+          var avgMonth = vals.length ? vals.reduce(function (a, b) { return a + b; }, 0) / vals.length : 0;
+          return { name: s.name, months: vals.length, count: s.count, avgMonth: avgMonth, total: s.total };
+        }).sort(function (a, b) { return b.avgMonth - a.avgMonth; });
+      }
+
+      function refreshScenarioSourceDropdowns() {
+        var sources = getIncomeSources();
+        var baseOpts = '<option value="">Handmatig bedrag</option>' + sources.map(function (s) {
+          return '<option value="' + esc(s.name) + '">' + esc(s.name) + ' (gem. ' + fmt(s.avgMonth) + '/mnd · ' + s.months + ' mnd)</option>';
+        }).join('');
+        var scOpts = '<option value="">Handmatig / % knoppen</option>' + sources.map(function (s) {
+          return '<option value="' + esc(s.name) + '">' + esc(s.name) + ' (gem. ' + fmt(s.avgMonth) + '/mnd · ' + s.months + ' mnd)</option>';
+        }).join('');
+        var srcMap = {
+          'base-p1-src': { opts: baseOpts, val: state.scenarioSources.baseP1 || '' },
+          'base-p2-src': { opts: baseOpts, val: state.scenarioSources.baseP2 || '' },
+          'sc-p1-src':   { opts: scOpts,   val: state.scenarioSources.scP1 || '' },
+          'sc-p2-src':   { opts: scOpts,   val: state.scenarioSources.scP2 || '' }
+        };
+        Object.keys(srcMap).forEach(function (id) {
+          var el = document.getElementById(id);
+          if (!el) return;
+          el.innerHTML = srcMap[id].opts;
+          el.value = srcMap[id].val;
+        });
+      }
+
       function calcMetrics() {
         computeRecurring();
         var list = filteredTxs(), divisor = selectedMonth === 'all' ? Math.max(1, getMonths().length) : 1;
@@ -885,7 +952,10 @@
           var meta = calcContractMeta(c);
           return { naam: c.name, type: c.type, maand: c.amount, rente: c.ratePct || 0, nogMaanden: meta.remainingMonths, restVerplichting: Math.round(meta.remainingTotal * 100) / 100 };
         });
-        return { topMerchants: topMerchants, biggestSingle: biggestSingle, contracts: contractDigest };
+        var potsDigest = (state.pots || []).map(function (p) {
+          return { naam: p.name, type: p.kind, saldo: p.current, doel: p.target, inlegMnd: p.monthly || 0, inBuffer: p.includeBuffer !== false };
+        });
+        return { topMerchants: topMerchants, biggestSingle: biggestSingle, contracts: contractDigest, pots: potsDigest };
       }
 
       function updateHeader() {
@@ -919,6 +989,14 @@
           map[c.key].count++; map[c.key].total += Math.abs(+t.amount || 0);
         });
         return Object.values(map).sort(function (a, b) { return b.total - a.total; });
+      }
+
+      function renderPots() {
+        var gr = 26, gcirc = 2 * Math.PI * gr, pots = state.pots || [];
+        document.getElementById('pots-grid').innerHTML = pots.map(function (p) {
+          var pct = p.target > 0 ? Math.min(100, Math.round((p.current / p.target) * 100)) : 0, dash = (pct / 100) * gcirc;
+          return '<div class="goal-card"><div class="ring-wrap"><svg viewBox="0 0 64 64" width="64" height="64"><circle cx="32" cy="32" r="' + gr + '" fill="none" stroke="var(--border)" stroke-width="6"/><circle cx="32" cy="32" r="' + gr + '" fill="none" stroke="var(--green)" stroke-width="6" stroke-linecap="round" stroke-dasharray="' + dash.toFixed(1) + ' ' + gcirc.toFixed(1) + '" transform="rotate(-90 32 32)"/></svg><div class="ring-label tabular">' + pct + '%</div></div><div class="tx-main"><div class="tx-merchant">' + esc(p.name) + ' <span class="badge" style="margin-left:4px;">' + esc(p.kind || 'Potje') + '</span>' + (p.includeBuffer === false ? ' <span class="badge badge-warn">los</span>' : '') + '</div><div class="bento-sub tabular">' + fmt(p.current) + ' / ' + fmt(p.target) + (p.monthly > 0 ? ' · +' + fmt(p.monthly) + '/mnd' : '') + '</div>' + (p.note ? '<div class="bento-sub">' + esc(p.note) + '</div>' : '') + '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:7px;"><button class="pill-btn pill-ghost" style="min-height:28px;padding:3px 9px;font-size:11px;" type="button" data-add-pot="' + esc(p.id) + '">+ € 250</button><button class="pill-btn pill-ghost" style="min-height:28px;padding:3px 9px;font-size:11px;" type="button" data-edit-pot="' + esc(p.id) + '">Bewerk</button><button class="del-btn" style="width:28px;height:28px;font-size:15px;" type="button" data-del-pot="' + esc(p.id) + '">&times;</button></div></div></div>';
+        }).join('') || '<div class="raw-box">Nog geen spaarpotjes.</div>';
       }
 
       function renderContracts() {
@@ -975,7 +1053,7 @@
           months.map(function (m) { return '<button class="month-pill ' + (selectedMonth === m ? 'active' : '') + '" type="button" data-month="' + m + '">' + (m === curM ? m + ' · Nu' : m) + '</button>'; })
           .concat(['<button class="month-pill ' + (selectedMonth === 'all' ? 'active' : '') + '" type="button" data-month="all">Gemiddelde / Alle</button>']).join('');
 
-        var m = calcMetrics();
+        var m = calcMetrics(), effBuf = getEffectiveBuffer();
         document.getElementById('hero-eyebrow').textContent = selectedMonth === 'all' ? 'Vrije maandruimte (gem. ' + m.divisor + ' mnd)' : 'Vrije ruimte · ' + selectedMonth;
         document.getElementById('hero-free').textContent = fmt(m.free);
         document.getElementById('hero-sub').textContent = 'Inkomen ' + fmt(m.inc) + ' · Vast ' + fmt(m.fixed) + ' · Variabel ' + fmt(m.variable);
@@ -987,21 +1065,21 @@
         document.getElementById('bar-var').style.width = Math.min(100, (m.variable / base) * 100) + '%';
         document.getElementById('bar-free').style.width = m.free > 0 ? Math.min(100, (m.free / base) * 100) + '%' : '0%';
 
-        var tips = [], savePct = m.inc > 0 ? Math.round((m.free / m.inc) * 100) : 0, bufMnd = m.exp > 0 ? (state.buffer / m.exp) : 0;
+        var tips = [], savePct = m.inc > 0 ? Math.round((m.free / m.inc) * 100) : 0, bufMnd = m.exp > 0 ? (effBuf / m.exp) : 0;
         var topCat = Object.entries(m.catTotals).sort(function (a, b) { return b[1] - a[1]; })[0];
         if (m.inc === 0) tips.push('Geen inkomsten herkend in deze selectie. Importeer je Knab-CSV of tik op een bijschrijving.');
         else if (savePct >= 20) tips.push('Sterke maand: je houdt <b>' + savePct + '%</b> (' + fmt(m.free) + ') over.');
         else if (savePct > 0) tips.push('Je spaarquote is <b>' + savePct + '%</b> (' + fmt(m.free) + '/mnd).');
         else tips.push('Let op: je geeft <b>' + fmt(Math.abs(m.free)) + '</b> meer uit dan er binnenkomt.');
         if (topCat) tips.push('Grootste categorie: <b>' + esc(topCat[0]) + '</b> (' + fmt(topCat[1]) + '/mnd).');
-        if (bufMnd < 3 && m.exp > 0) tips.push('Buffer dekt <b>' + bufMnd.toFixed(1).replace('.', ',') + ' maanden</b> lasten (doel: 3–6 mnd).');
+        if (bufMnd < 3 && m.exp > 0) tips.push('Spaarpotjes-buffer dekt <b>' + bufMnd.toFixed(1).replace('.', ',') + ' maanden</b> lasten (doel: 3–6 mnd).');
         if (m.overigCount > 0) tips.push('Nog <b>' + m.overigCount + '</b> posten op <i>Overig</i> — klik op <b>Overig opruimen</b> of gebruik Gemini.');
         document.getElementById('coach-box').innerHTML = '<div style="font-size:14px;font-weight:700;">Kompas Coach — Jouw directe inzichten</div><ul class="coach-list">' + tips.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul>';
 
         var items = [
           { label: 'Woon/Vast', val: Math.min(100, Math.round((m.fixed / Math.max(1, m.inc)) * 100)), sub: 'Doel < 38%', color: '#2997FF' },
           { label: 'Spaarquote', val: Math.max(0, Math.min(100, Math.round((m.free / Math.max(1, m.inc)) * 100))), sub: 'Doel ~20%', color: '#30D158' },
-          { label: 'Buffer', val: Math.min(100, Math.round((state.buffer / Math.max(1, m.exp * 6)) * 100)), sub: (state.buffer / Math.max(1, m.exp)).toFixed(1).replace('.', ',') + ' mnd', color: '#FF9F0A' },
+          { label: 'Buffer', val: Math.min(100, Math.round((effBuf / Math.max(1, m.exp * 6)) * 100)), sub: (effBuf / Math.max(1, m.exp)).toFixed(1).replace('.', ',') + ' mnd', color: '#FF9F0A' },
           { label: 'Variabel', val: Math.min(100, Math.round((m.variable / Math.max(1, m.inc)) * 100)), sub: fmt(m.variable) + '/mnd', color: '#BF5AF2' }
         ];
         var r = 20, circ = 2 * Math.PI * r;
@@ -1024,13 +1102,8 @@
           return '<div class="cat-row ' + (activeCat === cat ? 'active' : '') + '" data-cat="' + esc(cat) + '"><span style="display:flex;align-items:center;"><span class="dot" style="background:' + color + ';"></span><b>' + esc(cat) + '</b></span><span class="tabular">' + fmt(val) + ' (' + Math.round((val / totalExp) * 100) + '%)</span></div>';
         }).join('') || '<div class="raw-box">Nog geen uitgaven in deze maand.</div>';
 
+        renderPots();
         renderContracts();
-
-        var gr = 26, gcirc = 2 * Math.PI * gr;
-        document.getElementById('goals-grid').innerHTML = state.goals.map(function (g) {
-          var pct = g.target > 0 ? Math.min(100, Math.round((g.current / g.target) * 100)) : 0, dash = (pct / 100) * gcirc;
-          return '<div class="goal-card"><div class="ring-wrap"><svg viewBox="0 0 64 64" width="64" height="64"><circle cx="32" cy="32" r="' + gr + '" fill="none" stroke="var(--border)" stroke-width="6"/><circle cx="32" cy="32" r="' + gr + '" fill="none" stroke="var(--green)" stroke-width="6" stroke-linecap="round" stroke-dasharray="' + dash.toFixed(1) + ' ' + gcirc.toFixed(1) + '" transform="rotate(-90 32 32)"/></svg><div class="ring-label tabular">' + pct + '%</div></div><div class="tx-main"><div class="tx-merchant">' + esc(g.name) + '</div><div class="bento-sub tabular">' + fmt(g.current) + ' / ' + fmt(g.target) + '</div><button class="pill-btn pill-ghost" style="min-height:30px;padding:4px 10px;font-size:11px;margin-top:6px;" type="button" data-add-goal="' + esc(g.id) + '">+ € 250</button></div></div>';
-        }).join('') || '<div class="raw-box">Nog geen spaardoelen.</div>';
 
         var rows = filteredTxs().filter(function (t) {
           var c = classifyTx(t);
@@ -1047,6 +1120,7 @@
       }
 
       function populateBaselineInputs() {
+        refreshScenarioSourceDropdowns();
         var b = state.baseline || defaults.baseline;
         var map = { 'base-p1': b.p1Salary, 'base-p2': b.p2Salary, 'base-p1-gross': b.p1Gross, 'base-fixed': b.fixedCosts, 'base-var': b.variableCosts };
         Object.keys(map).forEach(function (id) { var el = document.getElementById(id); if (el && document.activeElement !== el) el.value = fmtInput(map[id]); });
@@ -1059,9 +1133,8 @@
       function renderScenario() {
         populateBaselineInputs();
         var baseInc = (parseAmount(document.getElementById('base-p1').value) || 0) + (parseAmount(document.getElementById('base-p2').value) || 0);
-        var baseFixed = parseAmount(document.getElementById('base-fixed').value) || 0;
-        var baseVar = parseAmount(document.getElementById('base-var').value) || 0;
-        var baseFree = baseInc - (baseFixed + baseVar);
+        var baseFixed = parseAmount(document.getElementById('base-fixed').value) || 0, baseVar = parseAmount(document.getElementById('base-var').value) || 0;
+        var baseFree = baseInc - (baseFixed + baseVar), effBuf = getEffectiveBuffer();
 
         var p1 = parseAmount(document.getElementById('sc-p1').value) || 0, p2 = parseAmount(document.getElementById('sc-p2').value) || 0;
         var extra = parseAmount(document.getElementById('sc-extra').value) || 0, fixedDelta = parseAmount(document.getElementById('sc-fixed-delta').value) || 0;
@@ -1084,7 +1157,7 @@
 
         var plan = document.getElementById('management-plan');
         if (diffM >= 0) plan.innerHTML = '<div class="bento-label">Managementplan bij stijging (50/30/20)</div><div class="alloc-bar"><div style="width:50%;background:var(--green);"></div><div style="width:30%;background:var(--accent);"></div><div style="width:20%;background:var(--amber);"></div></div><div style="font-size:14px;"><b>' + fmt(diffM * 0.5) + '</b> buffer · <b>' + fmt(diffM * 0.3) + '</b> leefruimte · <b>' + fmt(diffM * 0.2) + '</b> belasting/toeslagen</div>';
-        else { var tek = Math.abs(diffM), mos = tek > 0 ? (state.buffer / tek).toFixed(1).replace('.', ',') : '∞'; plan.innerHTML = '<div class="bento-label" style="color:var(--red);">Opvangplan bij daling (' + fmt(tek) + '/mnd)</div><div style="font-size:14px;">Buffer overbrugt circa <b>' + mos + ' maanden</b>.</div>'; }
+        else { var tek = Math.abs(diffM), mos = tek > 0 ? (effBuf / tek).toFixed(1).replace('.', ',') : '∞'; plan.innerHTML = '<div class="bento-label" style="color:var(--red);">Opvangplan bij daling (' + fmt(tek) + '/mnd)</div><div style="font-size:14px;">Buffer overbrugt circa <b>' + mos + ' maanden</b>.</div>'; }
 
         document.getElementById('job-checklist').innerHTML = [
           diffM > 0 ? 'Pas je <b>toeslagen</b> en <b>voorlopige aanslag</b> aan om terugbetalen te voorkomen.' : 'Check bij lager inkomen op extra <b>toeslagen</b>.',
@@ -1095,14 +1168,14 @@
       }
 
       function renderForecast() {
-        var m = calcMetrics(), bufEl = document.getElementById('fc-buf'), retEl = document.getElementById('fc-ret');
-        if (document.activeElement !== bufEl) bufEl.value = fmtInput(state.buffer);
+        var m = calcMetrics(), effBuf = getEffectiveBuffer(), bufEl = document.getElementById('fc-buf'), retEl = document.getElementById('fc-ret');
+        if (document.activeElement !== bufEl) bufEl.value = fmtInput(effBuf);
         retEl.value = state.retPct; document.getElementById('fc-ret-label').textContent = Number(state.retPct).toFixed(1).replace('.', ',') + '%';
-        var r = (+state.retPct || 0) / 100 / 12, v = +state.buffer || 0; fcSeries = [];
+        var r = (+state.retPct || 0) / 100 / 12, v = +effBuf || 0; fcSeries = [];
         for (var i = 0; i <= 60; i++) { fcSeries.push(v); v = v * (1 + r) + m.free; }
         document.getElementById('fc-end').textContent = fmt(fcSeries[60]); document.getElementById('fc-val').textContent = fmt(fcSeries[60]);
         document.getElementById('fc-monthly').textContent = (m.free >= 0 ? '+' : '') + fmt(m.free);
-        document.getElementById('fc-cov').textContent = m.exp > 0 ? (state.buffer / m.exp).toFixed(1).replace('.', ',') + ' mnd' : '∞';
+        document.getElementById('fc-cov').textContent = m.exp > 0 ? (effBuf / m.exp).toFixed(1).replace('.', ',') + ' mnd' : '∞';
         document.getElementById('fc-1y').textContent = fmt(fcSeries[12]); document.getElementById('fc-3y').textContent = fmt(fcSeries[36]);
         var min = Math.min.apply(null, fcSeries.concat([0])), max = Math.max.apply(null, fcSeries.concat([1000])), W = 600, H = 220, pad = 18;
         var pts = fcSeries.map(function (val, idx) { return [pad + (idx / 60) * (W - pad * 2), H - pad - ((val - min) / Math.max(max - min, 1)) * (H - pad * 2)]; });
@@ -1126,6 +1199,19 @@
         var data = await res.json();
         if (data && data.error) throw new Error(data.error.message || 'Gemini API fout');
         return (data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text) || '';
+      }
+
+      function openPotSheet(pot) {
+        document.getElementById('p-edit-id').value = pot ? pot.id : '';
+        document.getElementById('p-sheet-title').textContent = pot ? 'Spaarpotje bewerken' : 'Nieuw spaarpotje';
+        document.getElementById('p-name').value = pot ? pot.name : '';
+        document.getElementById('p-kind').value = pot ? pot.kind : 'Buffer';
+        document.getElementById('p-cur').value = pot ? fmtInput(pot.current) : '0,00';
+        document.getElementById('p-tgt').value = pot ? fmtInput(pot.target) : '5000,00';
+        document.getElementById('p-monthly').value = pot ? fmtInput(pot.monthly) : '0,00';
+        document.getElementById('p-note').value = pot && pot.note ? pot.note : '';
+        document.getElementById('p-inc-buf').checked = pot ? (pot.includeBuffer !== false) : true;
+        document.getElementById('sheet-pot').classList.add('open');
       }
 
       function openContractSheet(con) {
@@ -1244,7 +1330,10 @@
           var detBtn = e.target.closest('[data-open-detail]'); if (detBtn) { openDetail(detBtn.dataset.openDetail); return; }
           var delRule = e.target.closest('[data-del-rule]'); if (delRule) { delete state.merchantRules[delRule.dataset.delRule]; save(); safeRender(); renderRulesList(); toast('Regel verwijderd'); return; }
           var delCat = e.target.closest('[data-del-cat]'); if (delCat) { delete state.customCategories[delCat.dataset.delCat]; save(); safeRender(); renderCustomCategories(); renderTriage(); toast('Categorie verwijderd'); return; }
-          var editCon = e.target.closest('[data-edit-con]'); if (editCon) { var found = state.contracts.find(function (x) { return x.id === editCon.dataset.editCon; }); if (found) openContractSheet(found); return; }
+          var editCon = e.target.closest('[data-edit-con]'); if (editCon) { var foundC = state.contracts.find(function (x) { return x.id === editCon.dataset.editCon; }); if (foundC) openContractSheet(foundC); return; }
+          var editPot = e.target.closest('[data-edit-pot]'); if (editPot) { var foundP = (state.pots || []).find(function (x) { return x.id === editPot.dataset.editPot; }); if (foundP) openPotSheet(foundP); return; }
+          var addPot = e.target.closest('[data-add-pot]'); if (addPot) { var pot = (state.pots || []).find(function (x) { return x.id === addPot.dataset.addPot; }); if (pot) { pot.current = (+pot.current || 0) + 250; save(); safeRender(); toast('+ € 250,00 in ' + pot.name); } return; }
+          var delPot = e.target.closest('[data-del-pot]'); if (delPot) { state.pots = (state.pots || []).filter(function (x) { return x.id !== delPot.dataset.delPot; }); save(); safeRender(); toast('Spaarpotje verwijderd'); return; }
           var tChip = e.target.closest('[data-triage-key]');
           if (tChip) {
             var tk = tChip.dataset.triageKey, tn = tChip.dataset.triageName, tc = tChip.dataset.triageCat;
@@ -1254,13 +1343,19 @@
           var tBtn = e.target.closest('[data-tab]');
           if (tBtn) { tab = tBtn.dataset.tab; document.querySelectorAll('.tab-btn').forEach(function (b) { b.classList.toggle('active', b === tBtn); }); document.querySelectorAll('.view').forEach(function (v) { v.classList.toggle('active', v.id === 'view-' + tab); }); window.scrollTo(0, 0); safeRender(); renderCustomCategories(); renderRulesList(); updateHeader(); return; }
           var open = e.target.closest('[data-open-sheet]');
-          if (open) { var sName = open.dataset.openSheet; if (sName === 'triage') renderTriage(); if (sName === 'contract') openContractSheet(null); else document.getElementById('sheet-' + sName).classList.add('open'); return; }
+          if (open) {
+            var sName = open.dataset.openSheet;
+            if (sName === 'triage') renderTriage();
+            if (sName === 'contract') openContractSheet(null);
+            else if (sName === 'pot') openPotSheet(null);
+            else document.getElementById('sheet-' + sName).classList.add('open');
+            return;
+          }
           if (e.target.closest('[data-close-sheet]') || e.target.classList.contains('sheet-backdrop')) { document.querySelectorAll('.sheet-backdrop').forEach(function (s) { s.classList.remove('open'); }); return; }
           var rBtn = e.target.closest('[data-role-filter]'); if (rBtn) { roleFilter = rBtn.dataset.roleFilter; document.querySelectorAll('[data-role-filter]').forEach(function (b) { b.classList.toggle('active', b === rBtn); }); renderOverview(); return; }
           var sBtn = e.target.closest('[data-split]'); if (sBtn) { splitMode = sBtn.dataset.split; document.querySelectorAll('[data-split]').forEach(function (b) { b.classList.toggle('active', b === sBtn); }); renderScenario(); return; }
           var pBtn = e.target.closest('[data-pct]');
           if (pBtn) { var k = 1 + (+pBtn.dataset.pct / 100); ['sc-p1', 'sc-p2'].forEach(function (id) { var el = document.getElementById(id); el.dataset.touched = '1'; el.value = fmtInput((parseAmount(el.value) || 0) * k); }); renderScenario(); return; }
-          var addGoal = e.target.closest('[data-add-goal]'); if (addGoal) { var g = state.goals.find(function (x) { return x.id === addGoal.dataset.addGoal; }); if (g) { g.current += 250; save(); renderOverview(); toast('+ € 250,00 bijgeschreven'); } return; }
           var icsBtn = e.target.closest('[data-ics]');
           if (icsBtn) { var c = state.contracts.find(function (x) { return x.id === icsBtn.dataset.ics; }); if (c) { var meta = calcContractMeta(c), dt = (meta.endDate && meta.endDate !== '—' ? meta.endDate : currentMonthKey() + '-01').replace(/-/g, ''); var ics = 'BEGIN:VCALENDAR\nVERSION:2.0\nBEGIN:VEVENT\nDTSTART:' + dt + '\nSUMMARY:Check ' + (c.type || 'contract') + ': ' + c.name + '\nEND:VEVENT\nEND:VCALENDAR'; var aEl = document.createElement('a'); aEl.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' })); aEl.download = c.name.toLowerCase().replace(/\s+/g, '-') + '.ics'; aEl.click(); toast('.ics gedownload'); } return; }
           var delCon = e.target.closest('[data-del-con]'); if (delCon) { state.contracts = state.contracts.filter(function (x) { return x.id !== delCon.dataset.delCon; }); save(); renderOverview(); return; }
@@ -1272,18 +1367,17 @@
             var cname = document.getElementById('cat-name').value.trim(), ccolor = document.getElementById('cat-color').value || '#5E5CE6', crole = document.getElementById('cat-role').value || 'variabel';
             if (!cname) return toast('Vul een categorienaam in'); state.customCategories[cname] = { color: ccolor, defRole: crole }; document.getElementById('cat-name').value = ''; save(); safeRender(); renderCustomCategories(); renderTriage(); toast('Categorie toegevoegd');
           }
-          else if (a === 'sync-baseline') {
-            var cm = calcMetrics(); state.baseline.p1Salary = Math.round(cm.inc * 100) / 100; state.baseline.p2Salary = 0; state.baseline.fixedCosts = Math.round(cm.fixed * 100) / 100; state.baseline.variableCosts = Math.round(cm.variable * 100) / 100;
-            document.getElementById('sc-p1').dataset.touched = ''; document.getElementById('sc-p2').dataset.touched = ''; save(); renderScenario(); toast('Huidige maand overgenomen');
-          }
           else if (a === 'sync-contracts-fixed') {
             var sumC = state.contracts.reduce(function (acc, c) { return acc + (c.includeFixed === false ? 0 : Math.abs(+c.amount || 0)); }, 0);
             state.baseline.fixedCosts = Math.round(sumC * 100) / 100; save(); renderScenario(); toast('Vaste lasten gevuld uit contracten');
           }
+          else if (a === 'sync-buffer-pots') {
+            state.buffer = Math.round(getEffectiveBuffer() * 100) / 100; save(); renderForecast(); renderOverview(); toast('Startbuffer bijgewerkt uit spaarpotjes');
+          }
           else if (a === 'reset-rules') { state.merchantRules = {}; save(); safeRender(); renderRulesList(); toast('Eigen regels gewist'); }
           else if (a === 'wipe-confirm') {
             if (!wipeArmed) { wipeArmed = true; document.getElementById('wipe-btn').textContent = 'Zeker weten?'; clearTimeout(wipeTimer); wipeTimer = setTimeout(function () { wipeArmed = false; document.getElementById('wipe-btn').textContent = 'Alles wissen'; }, 3500); }
-            else { wipeArmed = false; clearTimeout(wipeTimer); document.getElementById('wipe-btn').textContent = 'Alles wissen'; state.txs = []; state.goals = []; state.contracts = []; state.buffer = 0; state.merchantRules = {}; didInitMonth = false; save(); safeRender(); renderRulesList(); document.getElementById('csv-area').style.display = 'none'; toast('Alle gegevens gewist'); }
+            else { wipeArmed = false; clearTimeout(wipeTimer); document.getElementById('wipe-btn').textContent = 'Alles wissen'; state.txs = []; state.pots = []; state.contracts = []; state.buffer = 0; state.merchantRules = {}; didInitMonth = false; save(); safeRender(); renderRulesList(); document.getElementById('csv-area').style.display = 'none'; toast('Alle gegevens gewist'); }
           }
           else if (a === 'gemini-categorize') {
             var groups = getOverigGroups(); if (!groups.length) return toast('Geen Overig-bedrijven meer');
@@ -1298,12 +1392,12 @@
             btn.textContent = 'Auto-sorteer met Google Gemini API'; save(); safeRender(); renderTriage(); renderRulesList(); toast(totalMapped + ' bedrijven gesorteerd met Gemini');
           }
           else if (a === 'run-gemini-coach') {
-            var m = calcMetrics(), q = document.getElementById('ai-prompt').value.trim() || 'Analyseer mijn transacties, hypotheek/leningen/lease en geef concreet advies.';
+            var m = calcMetrics(), q = document.getElementById('ai-prompt').value.trim() || 'Analyseer mijn transacties, spaarpotjes, hypotheek/leningen/lease en geef concreet advies.';
             var btn2 = document.getElementById('gemini-coach-btn'); btn2.textContent = 'Gemini denkt na...';
             var includeTx = document.getElementById('ai-include-tx').checked, digest = includeTx ? buildTxDigest() : null;
-            var ctx = 'Selectie: ' + selectedMonth + ', Inkomen: ' + fmt(m.inc) + ', Vast: ' + fmt(m.fixed) + ', Variabel: ' + fmt(m.variable) + ', Vrij: ' + fmt(m.free) + ', Buffer: ' + fmt(state.buffer) + ', Categorieën: ' + JSON.stringify(m.catTotals);
-            document.getElementById('ai-vault-preview').textContent = includeTx ? 'Context incl. ' + digest.topMerchants.length + ' tegenpartijen, ' + digest.biggestSingle.length + ' losse posten & ' + digest.contracts.length + ' contracten (zonder IBAN).' : 'Context: alleen totalen & categorieën.';
-            var ans = await callGemini('Je bent een scherpe, nuchtere Nederlandse financiële adviseur. Geef direct en inhoudelijk antwoord op basis van de echte gegevens.\n\n' + ctx + (includeTx ? '\nContracten: ' + JSON.stringify(digest.contracts) + '\nTop tegenpartijen: ' + JSON.stringify(digest.topMerchants) + '\nGrootste losse transacties: ' + JSON.stringify(digest.biggestSingle) : '') + '\n\nVraag: ' + q, false);
+            var ctx = 'Selectie: ' + selectedMonth + ', Inkomen: ' + fmt(m.inc) + ', Vast: ' + fmt(m.fixed) + ', Variabel: ' + fmt(m.variable) + ', Vrij: ' + fmt(m.free) + ', Buffer: ' + fmt(getEffectiveBuffer()) + ', Categorieën: ' + JSON.stringify(m.catTotals);
+            document.getElementById('ai-vault-preview').textContent = includeTx ? 'Context incl. ' + digest.topMerchants.length + ' tegenpartijen, ' + digest.pots.length + ' spaarpotjes & ' + digest.contracts.length + ' contracten (zonder IBAN).' : 'Context: alleen totalen & categorieën.';
+            var ans = await callGemini('Je bent een scherpe, nuchtere Nederlandse financiële adviseur. Geef direct en inhoudelijk antwoord op basis van de echte gegevens.\n\n' + ctx + (includeTx ? '\nSpaarpotjes: ' + JSON.stringify(digest.pots) + '\nContracten: ' + JSON.stringify(digest.contracts) + '\nTop tegenpartijen: ' + JSON.stringify(digest.topMerchants) + '\nGrootste losse transacties: ' + JSON.stringify(digest.biggestSingle) : '') + '\n\nVraag: ' + q, false);
             btn2.textContent = 'Vraag aan Gemini Coach';
             var outEl = document.getElementById('ai-answer'); outEl.className = 'bento-card ai-prose'; outEl.innerHTML = formatAiMarkdown(ans);
           }
@@ -1320,9 +1414,15 @@
             if (!rm || !am) return toast('Vul bedrijf en bedrag in'); state.txs.unshift({ id: 'm_' + Date.now(), month: mo, date: mo + '-01', rawMerchant: rm, rawNote: 'Handmatig', amount: ro === 'inkomen' ? am : -am, customRole: ro });
             document.getElementById('f-name').value = ''; document.getElementById('f-amt').value = ''; save(); safeRender(); document.getElementById('sheet-add').classList.remove('open'); toast('Post opgeslagen');
           }
-          else if (a === 'save-goal') {
-            var gn = document.getElementById('g-name').value.trim(), gt = parseAmount(document.getElementById('g-tgt').value) || 0, gc = parseAmount(document.getElementById('g-cur').value) || 0;
-            if (!gn || !gt) return toast('Vul naam en doel in'); state.goals.push({ id: 'g_' + Date.now(), name: gn, current: gc, target: gt }); save(); renderOverview(); document.getElementById('sheet-goal').classList.remove('open'); toast('Spaardoel opgeslagen');
+          else if (a === 'save-pot') {
+            var pn = document.getElementById('p-name').value.trim(), pkind = document.getElementById('p-kind').value;
+            var pcur = parseAmount(document.getElementById('p-cur').value) || 0, ptgt = parseAmount(document.getElementById('p-tgt').value) || 0, pmon = parseAmount(document.getElementById('p-monthly').value) || 0;
+            var pnote = document.getElementById('p-note').value.trim(), pinc = document.getElementById('p-inc-buf').checked, pedit = document.getElementById('p-edit-id').value;
+            if (!pn) return toast('Vul een naam voor het spaarpotje in');
+            var pPayload = { id: pedit || ('p_' + Date.now()), name: pn, kind: pkind, current: pcur, target: ptgt, monthly: pmon, note: pnote, includeBuffer: pinc };
+            if (pedit) state.pots = (state.pots || []).map(function (x) { return x.id === pedit ? pPayload : x; });
+            else { state.pots = state.pots || []; state.pots.push(pPayload); }
+            save(); safeRender(); document.getElementById('sheet-pot').classList.remove('open'); toast(pedit ? 'Spaarpotje bijgewerkt' : 'Spaarpotje opgeslagen');
           }
           else if (a === 'save-contract') {
             var cn = document.getElementById('c-name').value.trim(), ctp = document.getElementById('c-type').value, cstart = document.getElementById('c-start').value;
@@ -1350,8 +1450,8 @@
             state.txs = a === 'import-replace' ? draftTxs.slice() : state.txs.concat(draftTxs); didInitMonth = false; activeCat = 'all'; save(); safeRender(); document.getElementById('sheet-csv').classList.remove('open'); toast(draftTxs.length + ' transacties gesorteerd');
           }
           else if (a === 'run-local-coach') {
-            var m2 = calcMetrics(), rate2 = m2.inc > 0 ? Math.round((m2.free / m2.inc) * 100) : 0, outLocal = document.getElementById('ai-answer');
-            outLocal.className = 'bento-card ai-prose'; outLocal.innerHTML = '<h3>Lokale check</h3><ul><li><b>Spaarquote:</b> ' + rate2 + '% (' + fmt(m2.free) + '/mnd)</li><li><b>Bufferdekking:</b> ' + (state.buffer / Math.max(1, m2.exp)).toFixed(1).replace('.', ',') + ' maanden</li></ul>';
+            var m2 = calcMetrics(), effB = getEffectiveBuffer(), rate2 = m2.inc > 0 ? Math.round((m2.free / m2.inc) * 100) : 0, outLocal = document.getElementById('ai-answer');
+            outLocal.className = 'bento-card ai-prose'; outLocal.innerHTML = '<h3>Lokale check</h3><ul><li><b>Spaarquote:</b> ' + rate2 + '% (' + fmt(m2.free) + '/mnd)</li><li><b>Bufferdekking (potjes):</b> ' + (effB / Math.max(1, m2.exp)).toFixed(1).replace('.', ',') + ' maanden (' + fmt(effB) + ')</li></ul>';
           }
           else if (a === 'encrypt-pack') { var pass = document.getElementById('sync-pass').value; if (pass.length < 6) return toast('Minimaal 6 tekens'); document.getElementById('sync-blob').value = await cryptoPack(true, pass, JSON.stringify(state)); toast('Versleuteld'); }
           else if (a === 'decrypt-pack') { var pass2 = document.getElementById('sync-pass').value, blob = document.getElementById('sync-blob').value; if (!pass2 || !blob) return toast('Vul wachtwoord en pakket in'); state = Object.assign({}, defaults, JSON.parse(await cryptoPack(false, pass2, blob))); didInitMonth = false; save(); safeRender(); renderCustomCategories(); renderRulesList(); toast('Pakket geladen'); }
@@ -1362,6 +1462,33 @@
           showErr(err.message || String(err));
         }
       });
+
+      function applySourceSelection(selectId, stateKey, targetInputId, touchSc) {
+        var el = document.getElementById(selectId);
+        if (!el) return;
+        el.addEventListener('change', function () {
+          var chosen = el.value;
+          state.scenarioSources[stateKey] = chosen;
+          if (chosen) {
+            var match = getIncomeSources().find(function (s) { return s.name === chosen; });
+            if (match) {
+              var rounded = Math.round(match.avgMonth * 100) / 100;
+              var inp = document.getElementById(targetInputId);
+              if (inp) {
+                inp.value = fmtInput(rounded);
+                if (touchSc) inp.dataset.touched = '1';
+              }
+              if (stateKey === 'baseP1') state.baseline.p1Salary = rounded;
+              if (stateKey === 'baseP2') state.baseline.p2Salary = rounded;
+            }
+          }
+          save(); renderScenario();
+        });
+      }
+      applySourceSelection('base-p1-src', 'baseP1', 'base-p1', false);
+      applySourceSelection('base-p2-src', 'baseP2', 'base-p2', false);
+      applySourceSelection('sc-p1-src',   'scP1',   'sc-p1',   true);
+      applySourceSelection('sc-p2-src',   'scP2',   'sc-p2',   true);
 
       document.getElementById('ai-gemini-key').value = state.geminiKey || '';
       document.getElementById('ai-gemini-model').value = state.geminiModel || 'gemini-3.5-flash-lite';
