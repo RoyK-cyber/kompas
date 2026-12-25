@@ -1,0 +1,1676 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Kompas" />
+  <meta name="theme-color" id="theme-color-meta" content="#0A0A0C" />
+  <title>Kompas 2.0 — Persoonlijk Financieel Inzicht</title>
+  <style>
+    /* ==================== APPLE.COM / iOS HIG TOKENS ==================== */
+    :root {
+      --bg: #FFFFFF;
+      --band-alt: #F5F5F7;
+      --surface: #F5F5F7;
+      --surface-elev: #FFFFFF;
+      --surface-2: #E8E8ED;
+      --hairline: rgba(0, 0, 0, 0.08);
+      --ink: #1D1D1F;
+      --ink-2: #6E6E73;
+      --ink-3: #86868B;
+      --accent: #0071E3;
+      --accent-soft: rgba(0, 113, 227, 0.11);
+      --pos: #1E8E3E;
+      --pos-bright: #30D158;
+      --pos-soft: rgba(30, 142, 62, 0.11);
+      --warn: #D97706;
+      --warn-bright: #FF9F0A;
+      --warn-soft: rgba(217, 119, 6, 0.12);
+      --neg: #D70015;
+      --neg-bright: #FF453A;
+      --neg-soft: rgba(215, 0, 21, 0.11);
+      --plus-bg: #1D1D1F;
+      --plus-fg: #FFFFFF;
+      --sheet-bg: #FFFFFF;
+      --glass-dock: rgba(245, 245, 247, 0.86);
+      --r-lg: 20px;
+      --r-md: 14px;
+      --pill: 980px;
+      --spring: cubic-bezier(0.22, 1, 0.36, 1);
+      --shadow-dock: 0 12px 36px rgba(0, 0, 0, 0.12), 0 0.5px 1px rgba(0, 0, 0, 0.08);
+    }
+
+    [data-theme="dark"] {
+      --bg: #000000;
+      --band-alt: #161617;
+      --surface: #1D1D1F;
+      --surface-elev: #1D1D1F;
+      --surface-2: #2C2C2E;
+      --hairline: rgba(255, 255, 255, 0.10);
+      --ink: #F5F5F7;
+      --ink-2: #86868B;
+      --ink-3: #86868B;
+      --accent: #2997FF;
+      --accent-soft: rgba(41, 151, 255, 0.16);
+      --pos: #30D158;
+      --pos-soft: rgba(48, 209, 88, 0.15);
+      --warn: #FF9F0A;
+      --warn-soft: rgba(255, 159, 10, 0.16);
+      --neg: #FF453A;
+      --neg-soft: rgba(255, 69, 58, 0.16);
+      --plus-bg: #F5F5F7;
+      --plus-fg: #1D1D1F;
+      --sheet-bg: #161618;
+      --glass-dock: rgba(28, 28, 30, 0.88);
+      --shadow-dock: 0 16px 40px rgba(0, 0, 0, 0.65), 0 0 0 0.5px rgba(255, 255, 255, 0.12);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", sans-serif;
+      font-size: 15px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+      transition: background-color 0.25s var(--spring), color 0.25s var(--spring);
+    }
+
+    .tnum { font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .hidden { display: none !important; }
+    .ic { width: 18px; height: 18px; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; fill: none; stroke: currentColor; flex-shrink: 0; }
+
+    #app { min-height: 100vh; padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+
+    /* ==================== DYNAMIC FROSTED HEADER ==================== */
+    .topbar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 50;
+      padding-top: env(safe-area-inset-top, 0px);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      transition: background-color 0.26s var(--spring), color 0.26s var(--spring), border-color 0.26s var(--spring);
+    }
+    .topbar.header-on-dark {
+      background: rgba(10, 10, 12, 0.72);
+      color: #F5F5F7;
+      border-bottom: 0.5px solid rgba(255, 255, 255, 0.12);
+    }
+    .topbar.header-on-light {
+      background: rgba(255, 255, 255, 0.88);
+      color: #1D1D1F;
+      border-bottom: 0.5px solid rgba(0, 0, 0, 0.08);
+    }
+    [data-theme="dark"] .topbar.header-on-light,
+    [data-theme="dark"] .topbar.header-on-dark {
+      background: rgba(16, 16, 18, 0.84);
+      color: #F5F5F7;
+      border-bottom: 0.5px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .topbar-inner {
+      max-width: 760px;
+      height: 54px;
+      margin: 0 auto;
+      padding: 0 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .brand-name { font-size: 18px; font-weight: 600; letter-spacing: -0.025em; }
+    .local-badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 11px; font-weight: 600;
+      padding: 3px 9px; border-radius: var(--pill);
+      background: rgba(128, 128, 134, 0.16);
+      color: inherit;
+    }
+    .local-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--pos-bright); }
+
+    .top-actions { display: flex; align-items: center; gap: 8px; }
+    .top-pill-btn {
+      min-height: 36px; padding: 0 13px; border-radius: var(--pill); border: 0;
+      background: var(--accent); color: #FFFFFF;
+      font-family: inherit; font-size: 12.5px; font-weight: 600;
+      display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
+    }
+    .top-pill-btn:active { opacity: 0.85; transform: scale(0.96); }
+    .top-icon-btn {
+      width: 38px; height: 38px; border-radius: 50%; border: 0;
+      background: rgba(128, 128, 134, 0.18); color: inherit;
+      display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+    }
+    .top-icon-btn:active { opacity: 0.8; transform: scale(0.94); }
+
+    .desktop-nav { display: none; align-items: center; gap: 20px; }
+    .desktop-nav button {
+      border: 0; background: transparent; color: inherit; opacity: 0.65;
+      font-family: inherit; font-size: 13px; font-weight: 500; padding: 6px 2px; cursor: pointer;
+    }
+    .desktop-nav button.active, .desktop-nav button:hover { opacity: 1; font-weight: 600; }
+
+    /* ==================== SEAMLESS BANDS ==================== */
+    .band { width: 100%; padding: 32px 0; position: relative; }
+    .band-light { background: var(--bg); }
+    .band-alt { background: var(--band-alt); }
+    .band-dark { background: #0A0A0C; color: #F5F5F7; }
+    .band-top { padding-top: calc(76px + env(safe-area-inset-top, 0px)); }
+    .band-tight { padding: 20px 0; }
+    .wrap { max-width: 760px; margin: 0 auto; padding: 0 18px; }
+
+    .eyebrow {
+      font-size: 11px; font-weight: 600; letter-spacing: 0.08em;
+      text-transform: uppercase; color: var(--ink-3); margin: 0 0 4px;
+    }
+    .sec-head {
+      display: flex; align-items: flex-end; justify-content: space-between;
+      gap: 12px; margin-bottom: 16px;
+    }
+    .sec-title {
+      font-size: clamp(22px, 6vw, 30px); font-weight: 600;
+      letter-spacing: -0.025em; line-height: 1.14; margin: 0;
+    }
+    .sub-title { font-size: 16px; font-weight: 600; letter-spacing: -0.015em; margin: 0; }
+    .sec-link {
+      border: 0; background: transparent; color: var(--accent);
+      font-family: inherit; font-size: 14.5px; font-weight: 500;
+      min-height: 44px; padding: 4px 0; cursor: pointer; white-space: nowrap;
+    }
+
+    /* ==================== APPLE PRO HERO ==================== */
+    .dark-hero {
+      position: relative;
+      background: #0A0A0C;
+      color: #F5F5F7;
+      padding-top: calc(74px + env(safe-area-inset-top, 0px));
+      padding-bottom: 48px;
+      overflow: hidden;
+    }
+    .hero-glow {
+      position: absolute; top: -110px; right: -90px; width: 340px; height: 340px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(0, 113, 227, 0.36) 0%, rgba(94, 92, 230, 0.14) 48%, transparent 72%);
+      pointer-events: none;
+    }
+    .hero-dissolve {
+      position: absolute; left: 0; right: 0; bottom: 0; height: 38px;
+      background: linear-gradient(to bottom, rgba(10, 10, 12, 0) 0%, var(--bg) 100%);
+      pointer-events: none;
+    }
+    .hero-top { position: relative; z-index: 1; display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; }
+    .hero-num {
+      font-size: clamp(40px, 11vw, 56px); font-weight: 700;
+      letter-spacing: -0.04em; line-height: 1.04; margin: 4px 0 10px;
+      background: linear-gradient(135deg, #FFFFFF 0%, #DFDFE6 56%, #8AC0FF 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+    .hero-num.neg {
+      background: linear-gradient(135deg, #FFFFFF 0%, #FF8A80 100%);
+      -webkit-background-clip: text; background-clip: text;
+    }
+    .hero-meta { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13.5px; color: #A1A1A6; }
+    .hero-meta strong { color: #F5F5F7; font-weight: 600; }
+
+    .score-btn {
+      border: 0.5px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.07);
+      border-radius: 20px; padding: 9px 11px 7px; min-width: 78px; min-height: 78px;
+      cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px; flex-shrink: 0;
+    }
+    .score-btn:active { transform: scale(0.95); }
+    .score-ring { position: relative; width: 54px; height: 54px; }
+    .score-val { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 600; color: #FFF; }
+
+    .dist-bar { height: 6px; border-radius: var(--pill); background: rgba(255, 255, 255, 0.14); overflow: hidden; display: flex; gap: 3px; margin-top: 24px; position: relative; z-index: 1; }
+    .dist-seg { height: 100%; border-radius: var(--pill); transition: width 0.45s var(--spring); }
+    .dist-leg { display: flex; justify-content: space-between; gap: 8px; margin-top: 8px; font-size: 12px; color: #A1A1A6; position: relative; z-index: 1; }
+    .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 5px; vertical-align: middle; }
+
+    /* ==================== KPI STRIP ==================== */
+    .kpi-strip { display: grid; grid-template-columns: repeat(3, 1fr); border-bottom: 0.5px solid var(--hairline); padding-bottom: 20px; }
+    .kpi-cell { padding: 4px 10px 4px 0; cursor: pointer; min-height: 44px; }
+    .kpi-cell:not(:first-child) { padding-left: 12px; border-left: 0.5px solid var(--hairline); }
+    .kpi-num { font-size: clamp(17px, 4.6vw, 22px); font-weight: 600; letter-spacing: -0.025em; margin: 3px 0 2px; }
+    .kpi-sub { font-size: 12px; color: var(--ink-2); }
+
+    /* ==================== HORIZONTAL EDGE-PEEK RAILS ==================== */
+    .rail {
+      display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory;
+      -webkit-overflow-scrolling: touch; padding: 4px 18px 10px; margin: 0 -18px; scrollbar-width: none;
+    }
+    .rail::-webkit-scrollbar { display: none; }
+    .coach-card {
+      flex: 0 0 min(82vw, 300px); scroll-snap-align: start;
+      background: var(--surface-elev); border-radius: var(--r-lg); padding: 18px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    }
+    .pot-card {
+      flex: 0 0 192px; scroll-snap-align: start;
+      background: var(--surface-elev); border-radius: var(--r-lg); padding: 16px; cursor: pointer;
+    }
+    .pot-card:active { transform: scale(0.97); }
+    .pot-ring { position: relative; width: 48px; height: 48px; }
+    .pot-pct { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 11.5px; font-weight: 600; }
+    .pot-add {
+      flex: 0 0 136px; scroll-snap-align: start; background: transparent;
+      border: 1px dashed var(--hairline); border-radius: var(--r-lg);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+      color: var(--ink-2); font-family: inherit; font-size: 13.5px; font-weight: 500; cursor: pointer;
+    }
+
+    /* ==================== DONUT ==================== */
+    .donut-wrap { display: grid; grid-template-columns: 148px 1fr; gap: 18px; align-items: center; margin: 6px 0 22px; }
+    @media (max-width: 390px) { .donut-wrap { grid-template-columns: 1fr; justify-items: center; } }
+    .donut-box { position: relative; width: 148px; height: 148px; }
+    .donut-mid { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; pointer-events: none; }
+    .donut-seg { cursor: pointer; transition: stroke-width 0.25s var(--spring), opacity 0.25s var(--spring); }
+    .donut-leg { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; padding: 7px 10px; border-radius: 12px; cursor: pointer; }
+    .donut-leg.active, .donut-leg:hover { background: var(--surface); }
+
+    /* ==================== HAIRLINE LISTS & CONTROLS ==================== */
+    .hlist { border-top: 0.5px solid var(--hairline); border-bottom: 0.5px solid var(--hairline); }
+    .row {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 13px 0; min-height: 56px; position: relative; cursor: pointer;
+    }
+    .row.static { cursor: default; }
+    .row::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 0.5px; background: var(--hairline); }
+    .row:last-child::after { display: none; }
+    .row-main { min-width: 0; flex: 1; }
+    .row-t { font-size: 15px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .row-s { font-size: 12.5px; color: var(--ink-2); margin-top: 2px; }
+    .row-r { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .row-v { font-size: 15px; font-weight: 600; text-align: right; }
+
+    .cat-ic { width: 36px; height: 36px; border-radius: 11px; background: var(--surface); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .plus-btn {
+      width: 40px; height: 40px; border-radius: 50%; border: 0;
+      background: var(--plus-bg); color: var(--plus-fg);
+      display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0;
+    }
+    .plus-btn:active { transform: scale(0.92); }
+
+    .seg { display: flex; background: var(--surface-2); padding: 3px; border-radius: var(--pill); margin-bottom: 14px; }
+    .seg button {
+      flex: 1; border: 0; background: transparent; color: var(--ink-2);
+      font-family: inherit; font-size: 13px; font-weight: 500; min-height: 36px;
+      border-radius: var(--pill); cursor: pointer; transition: background-color 0.2s, color 0.2s;
+    }
+    .seg button.active { background: var(--surface-elev); color: var(--ink); font-weight: 600; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08); }
+
+    .pill { display: inline-flex; align-items: center; font-size: 11.5px; font-weight: 600; padding: 3px 9px; border-radius: var(--pill); white-space: nowrap; }
+    .p-blue { background: var(--accent-soft); color: var(--accent); }
+    .p-pos { background: var(--pos-soft); color: var(--pos); }
+    .p-warn { background: var(--warn-soft); color: var(--warn); }
+    .p-neg { background: var(--neg-soft); color: var(--neg); }
+    .p-gray { background: var(--surface-2); color: var(--ink-2); }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      min-height: 44px; border: 0; background: var(--surface-2); color: var(--ink);
+      font-family: inherit; font-size: 14px; font-weight: 500; padding: 9px 16px;
+      border-radius: var(--pill); cursor: pointer;
+    }
+    .btn:active { transform: scale(0.97); opacity: 0.85; }
+    .btn-sm { min-height: 36px; font-size: 13px; padding: 6px 13px; }
+    .btn-blue { background: var(--accent); color: #FFF; font-weight: 600; }
+    .btn-dark { background: var(--ink); color: var(--bg); font-weight: 600; }
+    .btn-soft { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+    .btn-pos { background: var(--pos-soft); color: var(--pos); font-weight: 600; }
+    .btn-neg { background: var(--neg-soft); color: var(--neg); font-weight: 600; }
+    .btn-full { width: 100%; }
+
+    .chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+    .chips::-webkit-scrollbar { display: none; }
+    .chip {
+      border: 0.5px solid var(--hairline); background: var(--surface-elev); color: var(--ink);
+      font-family: inherit; font-size: 13px; font-weight: 500; min-height: 36px;
+      padding: 6px 12px; border-radius: var(--pill); white-space: nowrap; cursor: pointer;
+    }
+
+    .sw { position: relative; display: inline-block; width: 48px; height: 28px; flex-shrink: 0; }
+    .sw input { opacity: 0; width: 0; height: 0; }
+    .sw-sl { position: absolute; inset: 0; background: rgba(120, 120, 128, 0.28); border-radius: var(--pill); transition: 0.22s; cursor: pointer; }
+    .sw-sl::before { content: ""; position: absolute; width: 24px; height: 24px; left: 2px; top: 2px; background: #FFF; border-radius: 50%; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2); transition: 0.22s; }
+    .sw input:checked + .sw-sl { background: var(--pos-bright); }
+    .sw input:checked + .sw-sl::before { transform: translateX(20px); }
+
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 12px; font-weight: 600; color: var(--ink-2); margin-bottom: 5px; }
+    .inp, .sel, .ta {
+      width: 100%; min-height: 44px; padding: 9px 13px;
+      border: 0.5px solid var(--hairline); border-radius: 13px;
+      background: var(--surface-elev); color: var(--ink); font-family: inherit; font-size: 16px; outline: none;
+    }
+    .band-light .inp, .band-light .sel, .band-light .ta { background: var(--surface); }
+    .inp:focus, .sel:focus, .ta:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+
+    .g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .g3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .s2 { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    @media (min-width: 600px) { .s2 { grid-template-columns: 1fr 1fr; } }
+
+    .box { background: var(--surface-elev); border-radius: var(--r-lg); padding: 16px; }
+    .band-light .box { background: var(--surface); }
+    .split-track { height: 8px; border-radius: var(--pill); background: var(--surface-2); overflow: hidden; display: flex; gap: 3px; margin: 10px 0 14px; }
+    .split-seg { height: 100%; border-radius: var(--pill); transition: width 0.4s var(--spring); }
+
+    .pct-row { display: flex; gap: 6px; margin-top: 8px; }
+    .pct-b { flex: 1; min-height: 34px; border: 0.5px solid var(--hairline); background: var(--surface-elev); color: var(--ink-2); font-family: inherit; font-size: 12.5px; font-weight: 600; border-radius: var(--pill); cursor: pointer; }
+    .pct-b.active { background: var(--accent); color: #FFF; border-color: var(--accent); }
+
+    /* ==================== PROGNOSE CHART ==================== */
+    .chart-shell { position: relative; width: 100%; user-select: none; touch-action: none; }
+    .chart-card {
+      background: rgba(255, 255, 255, 0.08); border: 0.5px solid rgba(255, 255, 255, 0.14);
+      border-radius: 15px; padding: 11px 13px; margin-bottom: 14px;
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 12px;
+      font-size: 13px; color: #E5E5EA;
+    }
+
+    /* ==================== FLOATING BOTTOM DOCK ==================== */
+    .dock-wrap {
+      position: fixed; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); left: 12px; right: 12px;
+      z-index: 55; display: flex; justify-content: center; pointer-events: none;
+    }
+    .dock {
+      pointer-events: auto; width: 100%; max-width: 420px;
+      background: var(--glass-dock); backdrop-filter: blur(22px) saturate(180%); -webkit-backdrop-filter: blur(22px) saturate(180%);
+      border: 0.5px solid var(--hairline); border-radius: var(--pill); box-shadow: var(--shadow-dock);
+      display: grid; grid-template-columns: repeat(5, 1fr); padding: 4px;
+    }
+    .tab-btn {
+      border: 0; background: transparent; color: var(--ink-2);
+      font-family: inherit; font-size: 10.5px; font-weight: 500; min-height: 48px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+      border-radius: var(--pill); cursor: pointer;
+    }
+    .tab-btn.active { background: var(--surface-elev); color: var(--accent); font-weight: 600; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08); }
+
+    /* ==================== NON-BLOCKING BOTTOM SHEETS ==================== */
+    .sheet {
+      position: fixed; inset: 0; z-index: 70;
+      background: rgba(0, 0, 0, 0.44);
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+      display: flex; align-items: flex-end; justify-content: center;
+      visibility: hidden; opacity: 0; pointer-events: none;
+      transition: opacity 0.22s var(--spring), visibility 0.22s var(--spring);
+    }
+    .sheet.is-open { visibility: visible; opacity: 1; pointer-events: auto; }
+    .sheet-card {
+      background: var(--sheet-bg); border-top: 0.5px solid var(--hairline);
+      width: 100%; max-width: 540px; max-height: 88vh; overflow-y: auto; -webkit-overflow-scrolling: touch;
+      border-radius: 26px 26px 0 0; padding: 12px 20px calc(24px + env(safe-area-inset-bottom, 0px));
+      transform: translateY(24px); transition: transform 0.28s var(--spring);
+    }
+    .sheet.is-open .sheet-card { transform: translateY(0); }
+    .grabber { width: 38px; height: 4px; border-radius: var(--pill); background: var(--hairline); margin: 0 auto 12px; }
+    .sheet-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+    .sheet-close {
+      width: 36px; height: 36px; border-radius: 50%; border: 0;
+      background: var(--surface); color: var(--ink-2);
+      display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+    }
+
+    .toast {
+      position: fixed; top: calc(62px + env(safe-area-inset-top, 0px)); left: 50%;
+      transform: translateX(-50%) translateY(-8px); z-index: 90;
+      background: var(--ink); color: var(--bg); font-size: 13px; font-weight: 500;
+      padding: 9px 16px; border-radius: var(--pill); opacity: 0; pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s; max-width: 90vw; text-align: center;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .c-pos { color: var(--pos); }
+    .c-neg { color: var(--neg); }
+    .c-blue { color: var(--accent); }
+    .c-warn { color: var(--warn); }
+    .c-mut { color: var(--ink-2); }
+
+    @media (min-width: 768px) {
+      #app { padding-bottom: 48px; }
+      .dock-wrap { display: none; }
+      .desktop-nav { display: flex; }
+      .sheet { align-items: center; padding: 20px; }
+      .sheet-card { border-radius: 26px; border: 0.5px solid var(--hairline); padding: 22px 24px 26px; }
+      .grabber { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== STICKY DYNAMIC HEADER ==================== -->
+  <header class="topbar header-on-dark" id="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <svg class="ic" viewBox="0 0 24 24" style="width:20px; height:20px;">
+          <circle cx="12" cy="12" r="9.5"></circle>
+          <polygon points="16 8 13.8 13.8 8 16 10.2 10.2 16 8" fill="var(--accent)" stroke="none"></polygon>
+        </svg>
+        <span class="brand-name">Kompas</span>
+        <span class="local-badge"><span class="local-dot"></span>100% Lokaal</span>
+      </div>
+
+      <nav class="desktop-nav" aria-label="Hoofdnavigatie">
+        <button data-tab="overzicht" class="active">Overzicht</button>
+        <button data-tab="scenario">Scenario</button>
+        <button data-tab="prognose">Prognose</button>
+        <button data-tab="ai">EU-AI</button>
+        <button data-tab="samen">Samen</button>
+      </nav>
+
+      <div class="top-actions">
+        <button class="top-pill-btn" data-action="open-csv">
+          <svg class="ic" viewBox="0 0 24 24" style="width:14px; height:14px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          <span>Bank CSV</span>
+        </button>
+        <button class="top-icon-btn" data-action="toggle-theme" aria-label="Licht / Donker modus">
+          <svg id="theme-ic" class="ic" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="app">
+    <!-- ==================== TAB 1: OVERZICHT ==================== -->
+    <section id="tab-overzicht" class="tab-panel">
+      <div class="dark-hero" id="hero-overzicht">
+        <div class="hero-glow"></div>
+        <div class="wrap">
+          <div class="hero-top">
+            <div style="min-width:0;">
+              <div class="eyebrow" id="h-lbl" style="color:#86868B;">Vrij besteedbaar per maand</div>
+              <div class="hero-num tnum" id="h-free">&euro; 0</div>
+              <div class="hero-meta">
+                <span>In <strong class="tnum" id="h-inc">&euro; 0</strong></span>
+                <span>Uit <strong class="tnum" id="h-exp">&euro; 0</strong></span>
+                <span>Spaarquote <strong class="tnum" id="h-q">0%</strong></span>
+              </div>
+            </div>
+            <button class="score-btn" data-action="open-score" aria-label="Gezondheidsscore">
+              <div class="score-ring">
+                <svg width="54" height="54" viewBox="0 0 64 64">
+                  <circle cx="32" cy="32" r="25" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="5"/>
+                  <circle id="s-arc" cx="32" cy="32" r="25" fill="none" stroke="#30D158" stroke-width="5"
+                    stroke-linecap="round" stroke-dasharray="157.08" stroke-dashoffset="157.08"
+                    transform="rotate(-90 32 32)" style="transition:stroke-dashoffset 0.5s;"/>
+                </svg>
+                <div class="score-val tnum" id="s-num">0</div>
+              </div>
+              <span style="font-size:11px; color:#A1A1A6;">Score</span>
+            </button>
+          </div>
+          <div class="dist-bar" id="h-bar"></div>
+          <div class="dist-leg tnum" id="h-leg"></div>
+        </div>
+        <div class="hero-dissolve"></div>
+      </div>
+
+      <!-- KPI STRIP -->
+      <div class="band band-light band-tight">
+        <div class="wrap">
+          <div class="kpi-strip">
+            <div class="kpi-cell" data-action="open-inc">
+              <div class="eyebrow">Inkomsten</div>
+              <div class="kpi-num tnum" id="k-inc">&euro; 0</div>
+              <div class="kpi-sub">per maand</div>
+            </div>
+            <div class="kpi-cell" data-action="add-exp">
+              <div class="eyebrow">Uitgaven</div>
+              <div class="kpi-num tnum" id="k-exp">&euro; 0</div>
+              <div class="kpi-sub">vast &amp; vrij</div>
+            </div>
+            <div class="kpi-cell" data-action="open-inc">
+              <div class="eyebrow">Spaarbuffer</div>
+              <div class="kpi-num tnum" id="k-buf">&euro; 0</div>
+              <div class="kpi-sub tnum" id="k-buf-s">0 mnd</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- DIRECTE VERBETERCOACH -->
+      <div class="band band-alt">
+        <div class="wrap">
+          <div class="sec-head">
+            <div>
+              <div class="eyebrow">Directe verbetercoach</div>
+              <h2 class="sec-title">Bespaarpotentieel <span id="coach-pill" class="pill p-pos tnum" style="vertical-align:middle; margin-left:4px;">+&euro; 0</span></h2>
+            </div>
+            <button class="sec-link" data-action="open-coach">Alles</button>
+          </div>
+          <div id="audit-bar" class="hidden" style="margin-bottom:10px;">
+            <button class="btn btn-sm btn-soft" data-action="open-coach">Bekijk Echte Uitgaven-scan &amp; Top 8</button>
+          </div>
+          <div class="rail" id="coach-rail"></div>
+        </div>
+      </div>
+
+      <!-- INTERACTIEVE DONUT & UITGAVEN -->
+      <div class="band band-light">
+        <div class="wrap">
+          <div class="sec-head">
+            <div>
+              <div class="eyebrow">Uitgavenverdeling</div>
+              <h2 class="sec-title">Waar je geld blijft</h2>
+            </div>
+            <button class="plus-btn" data-action="add-exp" aria-label="Uitgave toevoegen">
+              <svg class="ic" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            </button>
+          </div>
+
+          <div class="donut-wrap">
+            <div class="donut-box">
+              <svg id="donut-svg" width="148" height="148" viewBox="0 0 148 148"></svg>
+              <div class="donut-mid">
+                <div style="font-size:11px; font-weight:600; color:var(--ink-2);" id="d-lbl">Uitgaven</div>
+                <div class="tnum" style="font-size:18px; font-weight:600;" id="d-val">&euro; 0</div>
+                <div class="tnum" style="font-size:11px; color:var(--ink-3);" id="d-pct">100%</div>
+              </div>
+            </div>
+            <div id="donut-leg"></div>
+          </div>
+
+          <div class="seg" id="exp-seg">
+            <button class="active" data-action="filter-exp" data-val="all">Alles</button>
+            <button data-action="filter-exp" data-val="vast">Vast</button>
+            <button data-action="filter-exp" data-val="maandelijks">Maandelijks</button>
+            <button data-action="filter-exp" data-val="vrij">Vrij</button>
+          </div>
+          <div class="hlist" id="exp-list"></div>
+        </div>
+      </div>
+
+      <!-- SPAARDOELEN & POTJES -->
+      <div class="band band-alt">
+        <div class="wrap">
+          <div class="sec-head">
+            <div>
+              <div class="eyebrow">Spaardoelen</div>
+              <h2 class="sec-title">Potjes op koers</h2>
+            </div>
+            <button class="plus-btn" data-action="add-pot" aria-label="Nieuw spaarpotje">
+              <svg class="ic" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            </button>
+          </div>
+          <div class="rail" id="pots-rail"></div>
+        </div>
+      </div>
+
+      <!-- INKOMSTEN & BUFFER -->
+      <div class="band band-light">
+        <div class="wrap">
+          <div class="sec-head">
+            <div>
+              <div class="eyebrow">Maandelijkse instroom</div>
+              <h2 class="sec-title">Inkomsten &amp; Buffer</h2>
+            </div>
+            <button class="sec-link" data-action="open-inc">Wijzig</button>
+          </div>
+          <div class="hlist" id="inc-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: SCENARIO ==================== -->
+    <section id="tab-scenario" class="tab-panel hidden">
+      <div class="band band-light band-top">
+        <div class="wrap">
+          <div class="sec-head">
+            <div>
+              <div class="eyebrow">Toekomst doorrekenen</div>
+              <h2 class="sec-title">Nieuw salaris &amp; impact</h2>
+            </div>
+            <button class="sec-link" data-action="reset-scenario">Reset</button>
+          </div>
+
+          <div class="s2" style="margin-bottom:14px;">
+            <div class="box">
+              <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+                <strong id="sc-n1" class="sub-title">Partner 1</strong>
+                <span id="sc-c1" class="row-s tnum">Huidig: &euro; 0</span>
+              </div>
+              <div class="g2" style="align-items:center; margin-bottom:10px;">
+                <div><label style="font-size:12px; color:var(--ink-2);">Nieuw netto (&euro;/mnd)</label><input id="sc-p1" type="number" step="25" class="inp tnum" /></div>
+                <div style="text-align:right;"><div class="row-s">Verschil</div><div id="sc-d1" class="tnum" style="font-size:20px; font-weight:600;">&euro; 0</div></div>
+              </div>
+              <div class="chips">
+                <button class="chip" data-action="sal-chip" data-who="p1" data-pct="5">+5%</button>
+                <button class="chip" data-action="sal-chip" data-who="p1" data-pct="10">+10%</button>
+                <button class="chip" data-action="sal-chip" data-who="p1" data-pct="15">+15%</button>
+                <button class="chip" data-action="sal-chip" data-who="p1" data-pct="-20">-20%</button>
+              </div>
+            </div>
+
+            <div class="box">
+              <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+                <strong id="sc-n2" class="sub-title">Partner 2</strong>
+                <span id="sc-c2" class="row-s tnum">Huidig: &euro; 0</span>
+              </div>
+              <div class="g2" style="align-items:center; margin-bottom:10px;">
+                <div><label style="font-size:12px; color:var(--ink-2);">Nieuw netto (&euro;/mnd)</label><input id="sc-p2" type="number" step="25" class="inp tnum" /></div>
+                <div style="text-align:right;"><div class="row-s">Verschil</div><div id="sc-d2" class="tnum" style="font-size:20px; font-weight:600;">&euro; 0</div></div>
+              </div>
+              <div class="chips">
+                <button class="chip" data-action="sal-chip" data-who="p2" data-pct="5">+5%</button>
+                <button class="chip" data-action="sal-chip" data-who="p2" data-pct="10">+10%</button>
+                <button class="chip" data-action="sal-chip" data-who="p2" data-pct="15">+15%</button>
+                <button class="chip" data-action="sal-chip" data-who="p2" data-pct="-20">-20%</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- DIRECTE IMPACT -->
+      <div class="band band-alt">
+        <div class="wrap">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+            <div class="eyebrow" style="margin:0;">Directe impact</div>
+            <span id="sc-score" class="pill p-blue tnum">Score 0 &rarr; 0</span>
+          </div>
+          <div class="g3" style="margin-bottom:14px;">
+            <div><div class="row-s">Maandverschil</div><div id="imp-m" class="kpi-num tnum">&euro; 0</div></div>
+            <div><div class="row-s">Jaar (+8% vak.)</div><div id="imp-y" class="kpi-num tnum">&euro; 0</div></div>
+            <div><div class="row-s">Nieuwe ruimte</div><div id="imp-f" class="kpi-num tnum c-blue">&euro; 0</div></div>
+          </div>
+          <div class="g2" style="padding-top:14px; border-top:0.5px solid var(--hairline);">
+            <div><div class="row-s">Spaarquote</div><div id="imp-q" class="kpi-num tnum" style="font-size:17px;">0% &rarr; 0%</div></div>
+            <div><div class="row-s">5-Jaars verschil</div><div id="imp-5" class="kpi-num tnum c-pos" style="font-size:17px;">&euro; 0</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SLIM MANAGEMENTPLAN -->
+      <div class="band band-light">
+        <div class="wrap">
+          <div class="sec-head">
+            <div><div class="eyebrow">Eerlijk verdelen</div><h2 class="sec-title">Slim managementplan</h2></div>
+            <span id="mgmt-tot" class="row-s tnum" style="font-weight:600;">&euro; 0/mnd</span>
+          </div>
+          <div class="seg">
+            <button id="btn-ratio" class="active" data-action="split-mode" data-val="ratio">Naar rato (Aanrader)</button>
+            <button id="btn-equal" data-action="split-mode" data-val="equal">50 / 50</button>
+          </div>
+          <div class="split-track" id="mgmt-bar"></div>
+          <div class="g2" id="mgmt-cards" style="margin-bottom:18px;"></div>
+          <div id="mgmt-plan" style="padding-top:16px; border-top:0.5px solid var(--hairline);"></div>
+        </div>
+      </div>
+
+      <!-- BESPAARPLAN & HYPOTHEEK -->
+      <div class="band band-alt">
+        <div class="wrap">
+          <div class="box" style="margin-bottom:24px;">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
+              <div><div class="eyebrow">Wonen</div><div class="sub-title">Annuïteiten-hypotheek simulator</div></div>
+              <label class="sw"><input id="sc-mort-on" type="checkbox" /><span class="sw-sl"></span></label>
+            </div>
+            <div id="mort-fields" class="hidden" style="margin-top:14px; padding-top:14px; border-top:0.5px solid var(--hairline);">
+              <div class="g3">
+                <div class="field"><label>Leensom</label><input id="sc-mort-amt" type="number" step="5000" class="inp tnum" /></div>
+                <div class="field"><label>Rente (%)</label><input id="sc-mort-rate" type="number" step="0.1" class="inp tnum" /></div>
+                <div class="field"><label>Looptijd</label><input id="sc-mort-yrs" type="number" min="5" max="40" class="inp tnum" /></div>
+              </div>
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span class="row-s">Incl. ~37% renteaftrek</span>
+                <span id="mort-out" class="pill p-blue tnum">Netto &euro; 0/mnd</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="sec-head">
+            <div><div class="eyebrow">Flexibele lasten</div><h2 class="sec-title">Bespaarplan <span id="sc-saved" class="pill p-pos tnum" style="vertical-align:middle;">+&euro; 0</span></h2></div>
+            <button class="sec-link" data-action="auto-plan">Auto-voorstel</button>
+          </div>
+          <div class="hlist" id="cut-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: PROGNOSE ==================== -->
+    <section id="tab-prognose" class="tab-panel hidden">
+      <div class="dark-hero" id="hero-prognose" style="padding-bottom:44px;">
+        <div class="hero-glow"></div>
+        <div class="wrap">
+          <div class="sec-head" style="position:relative; z-index:1;">
+            <div>
+              <div class="eyebrow" style="color:#86868B;">60-Maanden vermogensgroei</div>
+              <h2 class="sec-title" style="color:#F5F5F7;">5-Jaars prognose</h2>
+            </div>
+            <span style="font-size:12.5px; color:#86868B;">Sleep over grafiek</span>
+          </div>
+
+          <div class="chart-card tnum" id="chart-readout" style="position:relative; z-index:1;">
+            <strong>Over 5 jaar</strong>
+            <span>Huidig: <strong id="rd-now">&euro; 0</strong></span>
+            <span style="color:#FF9F0A;">Scenario: <strong id="rd-raw">&euro; 0</strong></span>
+            <span style="color:#30D158;">Plan: <strong id="rd-plan">&euro; 0</strong></span>
+          </div>
+
+          <div class="chart-shell" id="chart-shell" style="position:relative; z-index:1;">
+            <svg id="chart-svg" style="width:100%; height:250px; display:block; overflow:visible;"></svg>
+          </div>
+        </div>
+        <div class="hero-dissolve"></div>
+      </div>
+
+      <div class="band band-light">
+        <div class="wrap">
+          <div class="eyebrow">Mijlpalen</div>
+          <h2 class="sec-title" style="margin-bottom:14px;">Vermogensverschil</h2>
+          <div class="hlist" id="prog-miles"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: EU-AI ==================== -->
+    <section id="tab-ai" class="tab-panel hidden">
+      <div class="band band-light band-top">
+        <div class="wrap">
+          <div class="sec-head">
+            <div><div class="eyebrow">Mistral AI &bull; Parijs, EU</div><h2 class="sec-title">Europese Privacy-AI</h2></div>
+            <span class="pill p-pos">100% Opt-in</span>
+          </div>
+
+          <div class="box" style="margin-bottom:16px;">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:12px;">
+              <div>
+                <div class="sub-title">Lokale Privacy-Kluis</div>
+                <div class="row-s">Vervangt namen door codes (INK_1, UIT_1) en schaalt bedragen lokaal met geheime factor.</div>
+              </div>
+              <label class="sw"><input id="ai-vault" type="checkbox" checked /><span class="sw-sl"></span></label>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="ai-key">Mistral API-sleutel (alleen lokaal — leeg voor offline analyse)</label>
+            <input id="ai-key" type="password" class="inp" placeholder="Plak je Mistral API-sleutel..." />
+          </div>
+
+          <div class="chips" style="margin-bottom:12px;">
+            <button class="chip" data-action="ai-chip" data-q="Analyseer mijn bespaarkansen in Nederland.">Bespaarkansen</button>
+            <button class="chip" data-action="ai-chip" data-q="Hoe verdelen we ons nieuwe salaris het slimst?">Nieuw salaris</button>
+            <button class="chip" data-action="ai-chip" data-q="Check mijn buffer en grootste risico's.">Buffer &amp; risico's</button>
+          </div>
+
+          <div class="field"><textarea id="ai-q" rows="2" class="ta" placeholder="Stel je eigen vraag..."></textarea></div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button class="btn btn-blue" style="flex:1;" data-action="ask-ai">Vraag EU-advies</button>
+            <button class="btn" data-action="preview-ai">Bekijk payload</button>
+          </div>
+          <div id="ai-prev" class="hidden" style="margin-top:14px; padding:12px; background:var(--surface); border-radius:14px; font-size:12px; font-family:ui-monospace, monospace; white-space:pre-wrap;"></div>
+          <div id="ai-ans" class="hidden" style="margin-top:14px; padding:16px; background:var(--accent-soft); border-radius:16px; font-size:14.5px; white-space:pre-wrap;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: SAMEN ==================== -->
+    <section id="tab-samen" class="tab-panel hidden">
+      <div class="band band-light band-top">
+        <div class="wrap">
+          <div class="sec-head">
+            <div><div class="eyebrow">End-to-End Versleuteld</div><h2 class="sec-title">Samenwerken</h2></div>
+            <span class="pill p-pos">AES-256-GCM</span>
+          </div>
+
+          <div class="field"><label for="sh-pass">Gezamenlijk wachtwoord (min. 6 tekens)</label><input id="sh-pass" type="password" class="inp" placeholder="Wachtwoordzin" /></div>
+          <button class="btn btn-blue btn-full" style="margin-bottom:14px;" data-action="make-share">Maak versleutelde code</button>
+          <div id="sh-out-box" class="hidden" style="margin-bottom:18px;">
+            <textarea id="sh-out" rows="3" readonly class="ta" style="font-size:12px; font-family:ui-monospace, monospace;"></textarea>
+            <button class="btn btn-sm btn-soft" style="margin-top:8px;" data-action="copy-share">Kopieer code</button>
+          </div>
+
+          <div style="border-top:0.5px solid var(--hairline); padding-top:18px;">
+            <div class="field"><label for="sh-in">Ontvangen code (KMP1:...)</label><textarea id="sh-in" rows="2" class="ta" placeholder="Plak code hier..." style="font-size:12px; font-family:ui-monospace, monospace;"></textarea></div>
+            <div class="g2">
+              <button class="btn btn-dark" data-action="merge-share" data-mode="merge">Slim samenvoegen</button>
+              <button class="btn" data-action="merge-share" data-mode="replace">Vervangen</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="band band-alt">
+        <div class="wrap">
+          <div class="eyebrow">Lokaal Gegevensbeheer</div>
+          <h2 class="sec-title" style="margin-bottom:14px;">Backup &amp; Herstel</h2>
+          <div class="hlist">
+            <div class="row" data-action="export-json">
+              <div class="row-main"><div class="row-t">JSON-backup exporteren</div><div class="row-s">Download al je lokale gegevens</div></div>
+              <svg class="ic c-mut" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+            </div>
+            <label class="row" style="margin:0;">
+              <div class="row-main"><div class="row-t">JSON-backup importeren</div><div class="row-s">Herstel eerder bestand</div></div>
+              <svg class="ic c-mut" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+              <input id="inp-json" type="file" accept=".json,application/json" class="hidden" />
+            </label>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== FLOATING BOTTOM DOCK ==================== -->
+  <div class="dock-wrap">
+    <nav class="dock" aria-label="Mobiele navigatie">
+      <button class="tab-btn active" data-tab="overzicht">
+        <svg class="ic" viewBox="0 0 24 24"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg>
+        <span>Overzicht</span>
+      </button>
+      <button class="tab-btn" data-tab="scenario">
+        <svg class="ic" viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><circle cx="4" cy="12" r="2"/><circle cx="12" cy="10" r="2"/><circle cx="20" cy="14" r="2"/></svg>
+        <span>Scenario</span>
+      </button>
+      <button class="tab-btn" data-tab="prognose">
+        <svg class="ic" viewBox="0 0 24 24"><path d="M3 17l5-5 4 4 9-9"/><polyline points="16 7 21 7 21 12"/></svg>
+        <span>Prognose</span>
+      </button>
+      <button class="tab-btn" data-tab="ai">
+        <svg class="ic" viewBox="0 0 24 24"><path d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2L12 3z"/></svg>
+        <span>EU-AI</span>
+      </button>
+      <button class="tab-btn" data-tab="samen">
+        <svg class="ic" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        <span>Samen</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ==================== BOTTOM SHEETS (NON-BLOCKING WHEN CLOSED) ==================== -->
+  <div id="sh-exp" class="sheet" data-action="close-backdrop">
+    <div class="sheet-card">
+      <div class="grabber"></div>
+      <div class="sheet-head">
+        <h3 id="se-title" class="sub-title" style="font-size:19px;">Uitgave</h3>
+        <button class="sheet-close" data-action="close-sheet"><svg class="ic" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+      </div>
+      <input type="hidden" id="se-id" />
+      <div class="field"><label>Naam</label><input id="se-name" type="text" class="inp" placeholder="Bijv. Energie, Boodschappen" /></div>
+      <div class="g2">
+        <div class="field"><label>Bedrag (&euro;/mnd)</label><input id="se-amt" type="number" min="0" step="5" class="inp tnum" /></div>
+        <div class="field"><label>Categorie</label><select id="se-layer" class="sel"><option value="vast">Vast</option><option value="maandelijks">Maandelijks</option><option value="vrij">Vrij</option></select></div>
+      </div>
+      <div class="field"><label>Contract-einddatum (optioneel voor .ics)</label><input id="se-end" type="date" class="inp" /></div>
+      <label style="display:flex; align-items:center; gap:8px; margin-bottom:16px; font-size:14px;"><input id="se-house" type="checkbox" /><span>Hoofdwoninglast (hypotheek / huur)</span></label>
+      <div style="display:flex; gap:10px;">
+        <button class="btn btn-blue" style="flex:1;" data-action="save-exp">Opslaan</button>
+        <button id="se-del" class="btn btn-neg" data-action="del-exp">Verwijder</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="sh-inc" class="sheet" data-action="close-backdrop">
+    <div class="sheet-card">
+      <div class="grabber"></div>
+      <div class="sheet-head">
+        <h3 class="sub-title" style="font-size:19px;">Inkomsten &amp; Buffer</h3>
+        <button class="sheet-close" data-action="close-sheet"><svg class="ic" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+      </div>
+      <div class="g2">
+        <div class="field"><label>Naam 1</label><input id="si-n1" type="text" class="inp" /></div>
+        <div class="field"><label>Naam 2</label><input id="si-n2" type="text" class="inp" /></div>
+      </div>
+      <div class="g2">
+        <div class="field"><label>Salaris 1 (&euro;/mnd)</label><input id="si-p1" type="number" step="25" class="inp tnum" /></div>
+        <div class="field"><label>Salaris 2 (&euro;/mnd)</label><input id="si-p2" type="number" step="25" class="inp tnum" /></div>
+      </div>
+      <div class="g2">
+        <div class="field"><label>Toeslagen (&euro;/mnd)</label><input id="si-toe" type="number" step="10" class="inp tnum" /></div>
+        <div class="field"><label>Vakantiegeld (&euro;/jr)</label><input id="si-ext" type="number" step="100" class="inp tnum" /></div>
+      </div>
+      <div class="g2">
+        <div class="field"><label>Spaarbuffer (&euro;)</label><input id="si-buf" type="number" step="250" class="inp tnum" /></div>
+        <div class="field"><label>Spaarrente (%)</label><input id="si-rate" type="number" step="0.1" class="inp tnum" /></div>
+      </div>
+      <button class="btn btn-blue btn-full" data-action="save-inc">Opslaan</button>
+    </div>
+  </div>
+
+  <div id="sh-pot" class="sheet" data-action="close-backdrop">
+    <div class="sheet-card">
+      <div class="grabber"></div>
+      <div class="sheet-head">
+        <h3 id="sp-title" class="sub-title" style="font-size:19px;">Spaarpotje</h3>
+        <button class="sheet-close" data-action="close-sheet"><svg class="ic" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+      </div>
+      <input type="hidden" id="sp-id" />
+      <div class="field"><label>Naam potje</label><input id="sp-name" type="text" class="inp" /></div>
+      <div class="g2">
+        <div class="field"><label>Nu in potje (&euro;)</label><input id="sp-cur" type="number" step="100" class="inp tnum" /></div>
+        <div class="field"><label>Doelbedrag (&euro;)</label><input id="sp-tgt" type="number" step="100" class="inp tnum" /></div>
+      </div>
+      <div class="field"><label>Inleg per maand (&euro;)</label><input id="sp-mnd" type="number" step="25" class="inp tnum" /></div>
+      <div style="display:flex; gap:10px;">
+        <button class="btn btn-blue" style="flex:1;" data-action="save-pot">Opslaan</button>
+        <button id="sp-del" class="btn btn-neg" data-action="del-pot">Verwijder</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="sh-score" class="sheet" data-action="close-backdrop">
+    <div class="sheet-card">
+      <div class="grabber"></div>
+      <div class="sheet-head">
+        <h3 class="sub-title" style="font-size:19px;">Gezondheidsscore (4 pijlers)</h3>
+        <button class="sheet-close" data-action="close-sheet"><svg class="ic" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+      </div>
+      <div id="score-body" class="hlist"></div>
+    </div>
+  </div>
+
+  <div id="sh-coach" class="sheet" data-action="close-backdrop">
+    <div class="sheet-card">
+      <div class="grabber"></div>
+      <div class="sheet-head">
+        <h3 class="sub-title" style="font-size:19px;">Verbetercoach &amp; Bankscan</h3>
+        <button class="sheet-close" data-action="close-sheet"><svg class="ic" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+      </div>
+      <div id="coach-body"></div>
+    </div>
+  </div>
+
+  <div id="sh-csv" class="sheet" data-action="close-backdrop">
+    <div class="sheet-card">
+      <div class="grabber"></div>
+      <div class="sheet-head">
+        <h3 class="sub-title" style="font-size:19px;">Multi-bank CSV-import</h3>
+        <button class="sheet-close" data-action="close-sheet"><svg class="ic" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+      </div>
+      <p class="row-s" style="margin:0 0 14px;">100% lokaal. Herkent Knab, ING, Rabobank, ABN AMRO, ASN/SNS/RegioBank, Bunq, Triodos &amp; overige NL-banken.</p>
+      <div style="display:flex; flex-direction:column; gap:10px; margin-bottom:14px;">
+        <label class="btn btn-blue btn-full">Kies CSV-bestand(en)<input id="inp-csv" type="file" accept=".csv,.tsv,.txt" multiple class="hidden" /></label>
+        <button class="btn btn-soft btn-full" data-action="csv-demo">Test met Knab + ING voorbeeld (3 mnd)</button>
+      </div>
+      <div id="csv-out"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ==================== SAFE STORAGE & HELPERS ==================== */
+      var SKEY = 'kompas_v2_clean_state', AKEY = 'kompas_v2_ai_key', TKEY = 'kompas_v2_theme';
+      var mem = {};
+      var store = {
+        get: function (k) { try { return localStorage.getItem(k); } catch (e) { return mem[k] || null; } },
+        set: function (k, v) { mem[k] = v; try { localStorage.setItem(k, v); } catch (e) {} }
+      };
+      var $ = function (id) { return document.getElementById(id); };
+      var uid = function () { return 'i' + Math.random().toString(36).slice(2, 8); };
+      var esc = function (s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
+      var eur = function (n, sign) {
+        var v = Math.round(Number(n) || 0), a = Math.abs(v).toLocaleString('nl-NL');
+        return v < 0 ? '-\u20AC ' + a : (sign && v > 0 ? '+\u20AC ' + a : '\u20AC ' + a);
+      };
+      var toastTimer = null;
+      function toast(msg) {
+        var t = $('toast'); if (!t) return;
+        t.textContent = msg; t.classList.add('show');
+        clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2400);
+      }
+
+      /* ==================== STATE ==================== */
+      function defState() {
+        return {
+          tab: 'overzicht', filter: 'all', donut: null,
+          names: { p1: 'Partner 1', p2: 'Partner 2' },
+          buffer: 16500, rate: 2.0,
+          inc: { p1: 2950, p2: 1700, toe: 0, ext: 3600 },
+          exp: [
+            { id: 'e1', name: 'Hypotheek (netto)', amt: 1280, layer: 'vast', end: '2034-06-01', house: true },
+            { id: 'e2', name: 'Energie & Water', amt: 195, layer: 'vast', end: '2027-03-01', house: false },
+            { id: 'e3', name: 'Zorgverzekering', amt: 310, layer: 'vast', end: '2027-12-31', house: false },
+            { id: 'e4', name: 'Internet & Mobiel', amt: 95, layer: 'maandelijks', end: '', house: false },
+            { id: 'e5', name: 'Streaming & Sport', amt: 85, layer: 'maandelijks', end: '', house: false },
+            { id: 'e6', name: 'Boodschappen', amt: 680, layer: 'vrij', end: '', house: false },
+            { id: 'e7', name: 'Horeca & Uit eten', amt: 260, layer: 'vrij', end: '', house: false },
+            { id: 'e8', name: 'Vervoer & Overig', amt: 190, layer: 'vrij', end: '', house: false }
+          ],
+          pots: [
+            { id: 'p1', name: 'Noodbuffer', cur: 12000, tgt: 15000, mnd: 200 },
+            { id: 'p2', name: 'Vakantie', cur: 2500, tgt: 3500, mnd: 150 },
+            { id: 'p3', name: 'Auto & Onderhoud', cur: 2000, tgt: 4000, mnd: 100 }
+          ],
+          sc: { p1: 3250, p2: 1850, split: 'ratio', mortOn: false, mortAmt: 420000, mortRate: 3.8, mortYrs: 30, cuts: {} },
+          audit: null
+        };
+      }
+      function loadState() {
+        try {
+          var r = store.get(SKEY); if (!r) return defState();
+          var p = JSON.parse(r), d = defState();
+          return Object.assign(d, p, { inc: Object.assign(d.inc, p.inc || {}), sc: Object.assign(d.sc, p.sc || {}, { cuts: (p.sc && p.sc.cuts) || {} }) });
+        } catch (e) { return defState(); }
+      }
+      var state = loadState(), chartCache = null, csvDraft = null;
+      var save = function () { store.set(SKEY, JSON.stringify(state)); };
+
+      /* ==================== DYNAMIC HEADER & THEME ==================== */
+      function updateHeader() {
+        var tb = $('topbar'); if (!tb) return;
+        var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        var hero = state.tab === 'overzicht' ? $('hero-overzicht') : (state.tab === 'prognose' ? $('hero-prognose') : null);
+        var overDark = !!(hero && hero.getBoundingClientRect().bottom > 60);
+
+        tb.classList.toggle('header-on-dark', overDark || isDark);
+        tb.classList.toggle('header-on-light', !overDark && !isDark);
+
+        var meta = $('theme-color-meta');
+        if (meta) meta.setAttribute('content', overDark ? '#0A0A0C' : (isDark ? '#000000' : '#FFFFFF'));
+      }
+
+      function applyTheme(t) {
+        document.documentElement.setAttribute('data-theme', t);
+        store.set(TKEY, t);
+        var ic = $('theme-ic');
+        if (ic) ic.innerHTML = t === 'dark'
+          ? '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>'
+          : '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+        updateHeader();
+      }
+      applyTheme(store.get(TKEY) || 'light');
+
+      if (typeof IntersectionObserver !== 'undefined') {
+        var obs = new IntersectionObserver(updateHeader, { rootMargin: '-60px 0px 0px 0px', threshold: [0, 0.05] });
+        if ($('hero-overzicht')) obs.observe($('hero-overzicht'));
+        if ($('hero-prognose')) obs.observe($('hero-prognose'));
+      }
+      window.addEventListener('scroll', updateHeader, { passive: true });
+      document.addEventListener('scroll', updateHeader, { passive: true, capture: true });
+
+      /* ==================== CORE CALCULATIONS ==================== */
+      function calcMort(amt, rate, yrs) {
+        var P = Math.max(0, Number(amt) || 0), r = Math.max(0, Number(rate) || 0) / 100 / 12, n = Math.max(12, Math.round((Number(yrs) || 30) * 12));
+        if (!P) return 0;
+        var gross = r === 0 ? P / n : P * (r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1);
+        return Math.max(0, gross - P * r * 0.37);
+      }
+      function scoreCalc(inc, exp, free, house, bufM, flex) {
+        var sr = inc > 0 ? free / inc : 0;
+        var s1 = sr >= 0.2 ? 35 : (sr <= 0 ? 0 : Math.round((sr / 0.2) * 35));
+        var s2 = bufM >= 6 ? 30 : Math.round((Math.min(bufM, 6) / 6) * 30);
+        var hr = inc > 0 ? house / inc : 0;
+        var s3 = hr <= 0.3 ? 20 : (hr >= 0.45 ? 0 : Math.round(((0.45 - hr) / 0.15) * 20));
+        var fl = exp > 0 ? flex / exp : 0;
+        var s4 = fl >= 0.35 ? 15 : Math.round((fl / 0.35) * 15);
+        return { tot: Math.max(0, Math.min(100, s1 + s2 + s3 + s4)), s1: s1, s2: s2, s3: s3, s4: s4, sr: sr, hr: hr, fl: fl };
+      }
+      function compute() {
+        var p1 = Number(state.inc.p1) || 0, p2 = Number(state.inc.p2) || 0, toe = Number(state.inc.toe) || 0, ext = (Number(state.inc.ext) || 0) / 12;
+        var incNow = p1 + p2 + toe + ext;
+        var byL = { vast: 0, maandelijks: 0, vrij: 0 }, expNow = 0, house = 0;
+        state.exp.forEach(function (e) {
+          var a = Number(e.amt) || 0; expNow += a;
+          if (byL[e.layer] !== undefined) byL[e.layer] += a;
+          if (e.house) house += a;
+        });
+        var freeNow = incNow - expNow;
+        var np1 = Math.max(0, Number(state.sc.p1) || 0), np2 = Math.max(0, Number(state.sc.p2) || 0);
+        var d1 = np1 - p1, d2 = np2 - p2, salDiff = d1 + d2;
+        var incNew = np1 + np2 + toe + Math.max(0, ext + salDiff * 0.08);
+        var mortNet = calcMort(state.sc.mortAmt, state.sc.mortRate, state.sc.mortYrs);
+        var expNew = Math.max(0, expNow + (state.sc.mortOn ? mortNet - house : 0));
+        var freeNew = incNew - expNew;
+
+        var saved = 0;
+        state.exp.forEach(function (e) {
+          if (e.house) return;
+          var pct = Number(state.sc.cuts[e.id]) || 0;
+          if (pct > 0) saved += (Number(e.amt) || 0) * (pct / 100);
+        });
+        var freePlan = freeNew + saved;
+        var bufM = expNow > 0 ? state.buffer / expNow : 0;
+        var scNow = scoreCalc(incNow, expNow, freeNow, house, bufM, byL.maandelijks + byL.vrij);
+        var scNew = scoreCalc(incNew, expNew, freeNew, state.sc.mortOn ? mortNet : house, expNew > 0 ? state.buffer / expNew : 0, byL.maandelijks + byL.vrij);
+
+        var rM = (Number(state.rate) || 0) / 100 / 12, b1 = state.buffer, b2 = state.buffer;
+        for (var i = 0; i < 60; i++) { b1 += (b1 > 0 ? b1 * rM : 0) + freeNow; b2 += (b2 > 0 ? b2 * rM : 0) + freeNew; }
+        return {
+          p1: p1, p2: p2, np1: np1, np2: np2, d1: d1, d2: d2, salDiff: salDiff,
+          incNow: incNow, expNow: expNow, freeNow: freeNow, byL: byL, house: house,
+          incNew: incNew, expNew: expNew, freeNew: freeNew, saved: saved, freePlan: freePlan,
+          mortNet: mortNet, bufM: bufM, scNow: scNow, scNew: scNew, w5Diff: b2 - b1
+        };
+      }
+
+      function buildTips(m) {
+        var tips = [], gain = 0;
+        if (state.audit) {
+          var a = state.audit;
+          if (a.del >= 25) { var g = Math.round(a.del * 0.5); gain += g; tips.push({ t: 'Maaltijdbezorging', g: g, tag: 'Bankscan', p: 'p-neg', txt: eur(a.del) + '/mnd aan bezorging. Halveren levert ' + eur(g) + '/mnd op.' }); }
+          if (a.subs.length >= 2) { var g2 = Math.round(a.subsMo * 0.35); gain += g2; tips.push({ t: a.subs.length + ' abonnementen', g: g2, tag: 'Bankscan', p: 'p-warn', txt: 'Herkend: ' + a.subs.slice(0, 3).join(', ') + '. Zeg 1 dienst op.' }); }
+          if (a.small >= 25) { var g3 = Math.round(a.small * 0.5); gain += g3; tips.push({ t: 'Kleine pin-lekkages', g: g3, tag: 'Pin-lek', p: 'p-warn', txt: eur(a.small) + '/mnd aan bedragen onder \u20AC15.' }); }
+        }
+        state.exp.forEach(function (e) {
+          var a = Number(e.amt) || 0, nm = e.name.toLowerCase();
+          if (e.house || a < 20) return;
+          if (/boodschap/.test(nm) && a > 540) { var g = Math.round((a - 500) * 0.7); gain += g; tips.push({ t: e.name + ' weekbudget', g: g, tag: 'Boodschappen', p: 'p-blue', id: e.id, pct: 15, txt: 'Weekbudget bespaart circa ' + eur(g) + '/mnd.' }); }
+          else if (/internet|mobiel|ziggo|kpn/.test(nm) && a > 65) { var g2 = Math.round(a - 55); gain += g2; tips.push({ t: e.name + ' sim-only', g: g2, tag: 'Telecom', p: 'p-pos', id: e.id, pct: 25, txt: 'Overstappen naar sim-only/glasvezel scheelt ' + eur(g2) + '/mnd.' }); }
+          else if (/energie|vattenfall|eneco/.test(nm) && a > 150) { var g3 = Math.round(a * 0.14); gain += g3; tips.push({ t: e.name + ' vergelijken', g: g3, tag: 'Energie', p: 'p-pos', id: e.id, pct: 15, txt: 'Vergelijken scheelt circa ' + eur(g3) + '/mnd.' }); }
+          else if (/horeca|uit eten|stream|sport/.test(nm) && a > 60) { var g4 = Math.round(a * 0.25); gain += g4; tips.push({ t: e.name + ' matigen', g: g4, tag: 'Vrij', p: 'p-warn', id: e.id, pct: 25, txt: '25% minder levert direct ' + eur(g4) + '/mnd op.' }); }
+        });
+        if (state.buffer >= 5000 && state.rate < 2.2) {
+          var rg = Math.round((state.buffer * (2.5 - state.rate) / 100) / 12);
+          if (rg >= 5) { gain += rg; tips.push({ t: 'Gemiste spaarrente', g: rg, tag: 'Rente', p: 'p-pos', txt: 'Bij 2,5% spaarrente levert je buffer +' + eur(rg) + '/mnd extra op.' }); }
+        }
+        tips.sort(function (a, b) { return b.g - a.g; });
+        return { tips: tips, gain: gain };
+      }
+
+      /* ==================== RENDERERS ==================== */
+      function renderDonut(m) {
+        var tot = Math.max(1, m.expNow), dark = document.documentElement.getAttribute('data-theme') === 'dark';
+        var ls = [
+          { k: 'vast', l: 'Vast', v: m.byL.vast, c: dark ? '#8E8E93' : '#1D1D1F' },
+          { k: 'maandelijks', l: 'Maandelijks', v: m.byL.maandelijks, c: dark ? '#2997FF' : '#0071E3' },
+          { k: 'vrij', l: 'Vrij', v: m.byL.vrij, c: dark ? '#30D158' : '#1E8E3E' }
+        ];
+        var r = 55, cx = 74, cy = 74, C = 2 * Math.PI * r, off = 0;
+        var svg = '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="var(--hairline)" stroke-width="14"/>';
+        ls.forEach(function (x) {
+          var f = x.v / tot; if (f <= 0) return;
+          var act = state.donut === x.k, dim = state.donut && !act;
+          svg += '<circle class="donut-seg" data-action="donut" data-val="' + x.k + '" cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="' + x.c + '" stroke-width="' + (act ? 17 : 13.5) + '" stroke-linecap="round" stroke-dasharray="' + Math.max(0, f * C - 5).toFixed(1) + ' ' + C.toFixed(1) + '" stroke-dashoffset="' + (-off).toFixed(1) + '" opacity="' + (dim ? '0.28' : '1') + '" transform="rotate(-90 ' + cx + ' ' + cy + ')"/>';
+          off += f * C;
+        });
+        $('donut-svg').innerHTML = svg;
+        var sel = ls.find(function (x) { return x.k === state.donut; });
+        $('d-lbl').textContent = sel ? sel.l : 'Uitgaven';
+        $('d-val').textContent = eur(sel ? sel.v : m.expNow);
+        $('d-pct').textContent = (sel ? Math.round((sel.v / tot) * 100) : 100) + '%';
+        $('donut-leg').innerHTML = ls.map(function (x) {
+          return '<div class="donut-leg ' + (state.donut === x.k ? 'active' : '') + '" data-action="donut" data-val="' + x.k + '">' +
+            '<div style="display:flex; align-items:center; gap:8px;"><span class="dot" style="background:' + x.c + '; margin:0;"></span><span style="font-size:14px; font-weight:500;">' + x.l + '</span></div>' +
+            '<strong class="tnum" style="font-size:14px;">' + eur(x.v) + '</strong></div>';
+        }).join('');
+      }
+
+      function renderOverzicht(m) {
+        $('h-lbl').textContent = m.freeNow < 0 ? 'Maandtekort' : 'Vrij besteedbaar per maand';
+        $('h-free').textContent = eur(m.freeNow);
+        $('h-free').className = 'hero-num tnum' + (m.freeNow < 0 ? ' neg' : '');
+        $('h-inc').textContent = eur(m.incNow);
+        $('h-exp').textContent = eur(m.expNow);
+        $('h-q').textContent = (m.incNow > 0 ? Math.round((m.freeNow / m.incNow) * 100) : 0) + '%';
+        $('s-num').textContent = m.scNow.tot;
+        $('s-arc').setAttribute('stroke-dashoffset', (157.08 * (1 - m.scNow.tot / 100)).toFixed(1));
+        $('s-arc').setAttribute('stroke', m.scNow.tot >= 75 ? '#30D158' : (m.scNow.tot >= 50 ? '#FF9F0A' : '#FF453A'));
+
+        var tot = Math.max(1, m.expNow), pV = Math.round((m.byL.vast / tot) * 100), pM = Math.round((m.byL.maandelijks / tot) * 100), pF = Math.max(0, 100 - pV - pM);
+        $('h-bar').innerHTML = '<div class="dist-seg" style="width:' + pV + '%; background:#8E8E93;"></div><div class="dist-seg" style="width:' + pM + '%; background:#2997FF;"></div><div class="dist-seg" style="width:' + pF + '%; background:#30D158;"></div>';
+        $('h-leg').innerHTML = '<span><span class="dot" style="background:#8E8E93;"></span>Vast ' + pV + '%</span><span><span class="dot" style="background:#2997FF;"></span>Maand. ' + pM + '%</span><span><span class="dot" style="background:#30D158;"></span>Vrij ' + pF + '%</span>';
+
+        $('k-inc').textContent = eur(m.incNow);
+        $('k-exp').textContent = eur(m.expNow);
+        $('k-buf').textContent = eur(state.buffer);
+        $('k-buf-s').textContent = m.bufM.toFixed(1) + ' mnd \u2022 ' + state.rate + '%';
+
+        var coach = buildTips(m);
+        $('coach-pill').textContent = coach.gain > 0 ? '+' + eur(coach.gain) + '/mnd' : 'Op koers';
+        $('audit-bar').classList.toggle('hidden', !state.audit);
+        $('coach-rail').innerHTML = coach.tips.length ? coach.tips.slice(0, 6).map(function (t) {
+          var act = t.id && (Number(state.sc.cuts[t.id]) || 0) >= t.pct;
+          return '<div class="coach-card"><div><div style="display:flex; justify-content:space-between; margin-bottom:8px;"><span class="pill ' + t.p + '">' + esc(t.tag) + '</span><strong class="tnum c-pos" style="font-size:13px;">+' + eur(t.g) + '</strong></div>' +
+            '<div class="sub-title" style="margin-bottom:4px;">' + esc(t.t) + '</div><div class="row-s">' + esc(t.txt) + '</div></div>' +
+            (t.id ? '<button class="btn btn-sm ' + (act ? 'btn-soft' : 'btn-blue') + ' btn-full" data-action="apply-tip" data-id="' + t.id + '" data-pct="' + t.pct + '">' + (act ? 'In bespaarplan' : 'Zet in bespaarplan (-' + t.pct + '%)') + '</button>' : '<button class="btn btn-sm btn-soft btn-full" data-action="open-coach">Details</button>') +
+          '</div>';
+        }).join('') : '<div class="coach-card"><div class="sub-title">Op koers</div><div class="row-s">Importeer een bank-CSV voor diepere inzichten.</div></div>';
+
+        renderDonut(m);
+
+        document.querySelectorAll('#exp-seg button').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-val') === state.filter); });
+        var exps = state.exp.filter(function (e) { return state.filter === 'all' || e.layer === state.filter; });
+        var chev = '<svg class="ic c-mut" viewBox="0 0 24 24" style="width:15px; height:15px;"><polyline points="9 18 15 12 9 6"/></svg>';
+        $('exp-list').innerHTML = exps.map(function (e) {
+          var cut = Number(state.sc.cuts[e.id]) || 0;
+          var ics = e.end ? '<button class="top-icon-btn" style="width:32px; height:32px;" data-action="dl-ics" data-id="' + e.id + '" title="iPhone Agenda (.ics)"><svg class="ic" viewBox="0 0 24 24" style="width:14px; height:14px;"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></button>' : '';
+          return '<div class="row" data-action="edit-exp" data-id="' + e.id + '">' +
+            '<div class="cat-ic"><svg class="ic" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg></div>' +
+            '<div class="row-main"><div class="row-t">' + esc(e.name) + '</div><div class="row-s">' + e.layer + (e.end ? ' &bull; t/m ' + esc(e.end) : '') + (cut ? ' &bull; <span class="c-pos">-' + cut + '%</span>' : '') + '</div></div>' +
+            '<div class="row-r">' + ics + '<span class="row-v tnum">' + eur(e.amt) + '</span>' + chev + '</div></div>';
+        }).join('') || '<div class="row static"><div class="row-s">Geen uitgaven in deze categorie.</div></div>';
+
+        $('pots-rail').innerHTML = state.pots.map(function (p) {
+          var pct = p.tgt > 0 ? Math.min(100, Math.round((p.cur / p.tgt) * 100)) : 100;
+          var rem = Math.max(0, p.tgt - p.cur), eta = rem === 0 ? 'Bereikt' : (p.mnd > 0 ? 'Nog ' + Math.ceil(rem / p.mnd) + ' mnd' : 'Nog ' + eur(rem));
+          return '<div class="pot-card" data-action="edit-pot" data-id="' + p.id + '">' +
+            '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">' +
+              '<div class="pot-ring"><svg width="48" height="48" viewBox="0 0 52 52"><circle cx="26" cy="26" r="20" fill="none" stroke="var(--hairline)" stroke-width="4.5"/><circle cx="26" cy="26" r="20" fill="none" stroke="' + (pct >= 100 ? 'var(--pos-bright)' : 'var(--accent)') + '" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="125.66" stroke-dashoffset="' + (125.66 * (1 - pct / 100)).toFixed(1) + '" transform="rotate(-90 26 26)"/></svg><div class="pot-pct tnum">' + pct + '%</div></div>' +
+              '<span class="pill p-gray tnum">+' + eur(p.mnd) + '</span></div>' +
+            '<div class="row-t">' + esc(p.name) + '</div><div class="tnum" style="font-size:19px; font-weight:600; margin:3px 0;">' + eur(p.cur) + '</div>' +
+            '<div class="row-s tnum" style="display:flex; justify-content:space-between;"><span>' + eta + '</span><span>' + eur(p.tgt) + '</span></div></div>';
+        }).join('') + '<button class="pot-add" data-action="add-pot"><svg class="ic" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg><span>Nieuw potje</span></button>';
+
+        $('inc-list').innerHTML = [
+          [state.names.p1, eur(state.inc.p1) + '/mnd'],
+          [state.names.p2, eur(state.inc.p2) + '/mnd'],
+          ['Toeslagen', eur(state.inc.toe) + '/mnd'],
+          ['Vakantiegeld / Bonus', eur(state.inc.ext / 12) + '/mnd'],
+          ['Spaarbuffer (' + state.rate + '%)', eur(state.buffer)]
+        ].map(function (r) {
+          return '<div class="row" data-action="open-inc"><div class="row-main"><div class="row-t">' + esc(r[0]) + '</div></div><div class="row-r"><span class="row-v tnum">' + r[1] + '</span>' + chev + '</div></div>';
+        }).join('');
+      }
+
+      function renderScenario(m) {
+        $('sc-n1').textContent = state.names.p1; $('sc-n2').textContent = state.names.p2;
+        $('sc-c1').textContent = 'Huidig: ' + eur(m.p1); $('sc-c2').textContent = 'Huidig: ' + eur(m.p2);
+        if (document.activeElement !== $('sc-p1')) $('sc-p1').value = state.sc.p1;
+        if (document.activeElement !== $('sc-p2')) $('sc-p2').value = state.sc.p2;
+        $('sc-d1').textContent = eur(m.d1, true); $('sc-d1').className = 'tnum ' + (m.d1 >= 0 ? 'c-pos' : 'c-neg');
+        $('sc-d2').textContent = eur(m.d2, true); $('sc-d2').className = 'tnum ' + (m.d2 >= 0 ? 'c-pos' : 'c-neg');
+
+        $('sc-score').textContent = 'Score ' + m.scNow.tot + ' \u2192 ' + m.scNew.tot;
+        $('imp-m').textContent = eur(m.salDiff, true); $('imp-m').className = 'kpi-num tnum ' + (m.salDiff >= 0 ? 'c-pos' : 'c-neg');
+        $('imp-y').textContent = eur(m.salDiff * 12 * 1.08, true);
+        $('imp-f').textContent = eur(m.freeNew);
+        $('imp-q').textContent = (m.incNow > 0 ? Math.round((m.freeNow / m.incNow) * 100) : 0) + '% \u2192 ' + (m.incNew > 0 ? Math.round((m.freeNew / m.incNew) * 100) : 0) + '%';
+        $('imp-5').textContent = eur(m.w5Diff, true);
+
+        $('mgmt-tot').textContent = eur(m.expNew) + '/mnd';
+        $('btn-ratio').classList.toggle('active', state.sc.split !== 'equal');
+        $('btn-equal').classList.toggle('active', state.sc.split === 'equal');
+        var totS = m.np1 + m.np2, r1 = state.sc.split === 'equal' ? 0.5 : (totS > 0 ? m.np1 / totS : 0.5), r2 = 1 - r1;
+        var pay1 = Math.round(m.expNew * r1), pay2 = Math.round(m.expNew * r2);
+        $('mgmt-bar').innerHTML = '<div class="split-seg" style="width:' + (r1 * 100).toFixed(1) + '%; background:var(--ink);"></div><div class="split-seg" style="width:' + (r2 * 100).toFixed(1) + '%; background:var(--accent);"></div>';
+        $('mgmt-cards').innerHTML =
+          '<div class="box"><div class="row-s">' + esc(state.names.p1) + ' (' + Math.round(r1 * 100) + '%)</div><div class="tnum" style="font-size:18px; font-weight:600; margin:4px 0;">Stort ' + eur(pay1) + '</div><div class="row-s tnum">Privé over: <strong class="c-pos">' + eur(m.np1 - pay1) + '</strong></div></div>' +
+          '<div class="box"><div class="row-s">' + esc(state.names.p2) + ' (' + Math.round(r2 * 100) + '%)</div><div class="tnum" style="font-size:18px; font-weight:600; margin:4px 0;">Stort ' + eur(pay2) + '</div><div class="row-s tnum">Privé over: <strong class="c-pos">' + eur(m.np2 - pay2) + '</strong></div></div>';
+
+        if (m.salDiff > 0) {
+          var a50 = Math.round(m.salDiff * 0.5), a30 = Math.round(m.salDiff * 0.3), a20 = m.salDiff - a50 - a30;
+          $('mgmt-plan').innerHTML = '<div class="eyebrow">50 / 30 / 20 Allocatie (+' + eur(m.salDiff) + '/mnd)</div>' +
+            '<div class="split-track"><div class="split-seg" style="width:50%; background:var(--pos-bright);"></div><div class="split-seg" style="width:30%; background:var(--accent);"></div><div class="split-seg" style="width:20%; background:var(--warn-bright);"></div></div>' +
+            '<div class="g3" style="margin-bottom:12px;"><div class="box" style="padding:10px;"><div class="row-s">50% Potjes</div><strong class="tnum c-pos">+' + eur(a50) + '</strong></div><div class="box" style="padding:10px;"><div class="row-s">30% Beleggen</div><strong class="tnum c-blue">+' + eur(a30) + '</strong></div><div class="box" style="padding:10px;"><div class="row-s">20% Genieten</div><strong class="tnum c-warn">+' + eur(a20) + '</strong></div></div>' +
+            '<div class="g2"><button class="btn btn-sm btn-pos" data-action="boost-pots">Verhoog potjes</button><button class="btn btn-sm btn-blue" data-action="apply-sal">Definitief overnemen</button></div>';
+        } else if (m.salDiff < 0) {
+          var tek = m.freeNew < 0 ? Math.abs(m.freeNew) : 0;
+          $('mgmt-plan').innerHTML = '<div class="eyebrow">Opvangplan bij daling</div><div class="box"><div class="row-s" style="color:var(--ink);">' +
+            (tek > 0 ? 'Tekort van <strong class="c-neg">' + eur(tek) + '/mnd</strong>. Je buffer overbrugt <strong>' + Math.floor(state.buffer / tek) + ' maanden</strong>.' : 'Je houdt nog <strong class="c-pos">' + eur(m.freeNew) + '/mnd</strong> over.') +
+            '</div></div>';
+        } else {
+          $('mgmt-plan').innerHTML = '<div class="row-s">Pas een salaris aan om het managementplan te zien.</div>';
+        }
+
+        $('sc-mort-on').checked = !!state.sc.mortOn;
+        $('mort-fields').classList.toggle('hidden', !state.sc.mortOn);
+        if (document.activeElement !== $('sc-mort-amt')) $('sc-mort-amt').value = state.sc.mortAmt;
+        if (document.activeElement !== $('sc-mort-rate')) $('sc-mort-rate').value = state.sc.mortRate;
+        if (document.activeElement !== $('sc-mort-yrs')) $('sc-mort-yrs').value = state.sc.mortYrs;
+        $('mort-out').textContent = 'Netto ' + eur(m.mortNet) + '/mnd';
+        $('sc-saved').textContent = '+' + eur(m.saved) + '/mnd';
+
+        $('cut-list').innerHTML = state.exp.filter(function (e) { return !e.house; }).map(function (e) {
+          var pct = Number(state.sc.cuts[e.id]) || 0;
+          return '<div class="row static" style="flex-direction:column; align-items:stretch; gap:6px;"><div style="display:flex; justify-content:space-between; align-items:center;">' +
+            '<div><div class="row-t">' + esc(e.name) + '</div><div class="row-s tnum">' + eur(e.amt) + '/mnd' + (pct ? ' &bull; <span class="c-pos">-' + eur(e.amt * pct / 100) + '</span>' : '') + '</div></div>' +
+            '<label class="sw"><input type="checkbox" data-cut-id="' + e.id + '" ' + (pct > 0 ? 'checked' : '') + ' /><span class="sw-sl"></span></label></div>' +
+            (pct > 0 ? '<div class="pct-row">' + [15, 30, 50, 100].map(function (v) { return '<button class="pct-b ' + (pct === v ? 'active' : '') + '" data-action="set-cut" data-id="' + e.id + '" data-val="' + v + '">' + (v === 100 ? 'Schrap' : '-' + v + '%') + '</button>'; }).join('') + '</div>' : '') + '</div>';
+        }).join('');
+      }
+
+      function bezier(pts) {
+        var d = 'M ' + pts[0].x.toFixed(1) + ' ' + pts[0].y.toFixed(1);
+        for (var i = 0; i < pts.length - 1; i++) {
+          var p0 = pts[Math.max(0, i - 1)], p1 = pts[i], p2 = pts[i + 1], p3 = pts[Math.min(pts.length - 1, i + 2)];
+          d += ' C ' + (p1.x + (p2.x - p0.x) / 6).toFixed(1) + ' ' + (p1.y + (p2.y - p0.y) / 6).toFixed(1) + ', ' + (p2.x - (p3.x - p1.x) / 6).toFixed(1) + ' ' + (p2.y - (p3.y - p1.y) / 6).toFixed(1) + ', ' + p2.x.toFixed(1) + ' ' + p2.y.toFixed(1);
+        }
+        return d;
+      }
+      function renderPrognose(m) {
+        var svg = $('chart-svg'); if (!svg) return;
+        var w = Math.max(300, svg.clientWidth || 320), h = 250, pad = { t: 16, r: 10, b: 26, l: 44 };
+        var rM = (Number(state.rate) || 0) / 100 / 12, sN = [state.buffer], sR = [state.buffer], sP = [state.buffer];
+        for (var i = 1; i <= 60; i++) {
+          sN.push(sN[i - 1] + (sN[i - 1] > 0 ? sN[i - 1] * rM : 0) + m.freeNow);
+          sR.push(sR[i - 1] + (sR[i - 1] > 0 ? sR[i - 1] * rM : 0) + m.freeNew);
+          sP.push(sP[i - 1] + (sP[i - 1] > 0 ? sP[i - 1] * rM : 0) + m.freePlan);
+        }
+        var all = sN.concat(sR, sP, [0]), minV = Math.min.apply(null, all), maxV = Math.max.apply(null, all);
+        if (maxV - minV < 1000) maxV = minV + 1000;
+        var x = function (mo) { return pad.l + (mo / 60) * (w - pad.l - pad.r); };
+        var y = function (v) { return pad.t + (1 - (v - minV) / (maxV - minV)) * (h - pad.t - pad.b); };
+        var idx = [0, 6, 12, 18, 24, 30, 36, 42, 48, 54, 60];
+        var pN = bezier(idx.map(function (mo) { return { x: x(mo), y: y(sN[mo]) }; }));
+        var pR = bezier(idx.map(function (mo) { return { x: x(mo), y: y(sR[mo]) }; }));
+        var pP = bezier(idx.map(function (mo) { return { x: x(mo), y: y(sP[mo]) }; }));
+        var grid = '';
+        for (var g = 0; g <= 4; g++) {
+          var gv = minV + (g / 4) * (maxV - minV), gy = y(gv);
+          grid += '<line x1="' + pad.l + '" y1="' + gy + '" x2="' + (w - pad.r) + '" y2="' + gy + '" stroke="rgba(255,255,255,0.1)" stroke-dasharray="3,4"/>';
+          grid += '<text x="' + (pad.l - 6) + '" y="' + (gy + 4) + '" text-anchor="end" font-size="11" fill="#86868B">' + Math.round(gv / 1000) + 'k</text>';
+        }
+        svg.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
+        svg.innerHTML = grid +
+          [0, 12, 24, 36, 48, 60].map(function (mo) { return '<text x="' + x(mo) + '" y="' + (h - 5) + '" text-anchor="middle" font-size="11" fill="#86868B">' + (mo === 0 ? 'Nu' : '+' + (mo / 12) + 'j') + '</text>'; }).join('') +
+          '<path d="' + pN + '" fill="none" stroke="#86868B" stroke-width="1.8" stroke-dasharray="4,4"/>' +
+          '<path d="' + pR + '" fill="none" stroke="#FF9F0A" stroke-width="2.2"/>' +
+          '<path d="' + pP + '" fill="none" stroke="#30D158" stroke-width="2.8"/>' +
+          '<g id="scrub-g" style="display:none;"><line id="sc-ln" x1="0" y1="' + pad.t + '" x2="0" y2="' + (h - pad.b) + '" stroke="rgba(255,255,255,0.45)"/><circle id="sc-c1" r="4" fill="#86868B"/><circle id="sc-c2" r="4.5" fill="#FF9F0A"/><circle id="sc-c3" r="5" fill="#30D158"/></g>';
+        chartCache = { w: w, pad: pad, sN: sN, sR: sR, sP: sP, x: x, y: y };
+        $('rd-now').textContent = eur(sN[60]); $('rd-raw').textContent = eur(sR[60]); $('rd-plan').textContent = eur(sP[60]);
+        $('prog-miles').innerHTML = [12, 36, 60].map(function (mo) {
+          var df = sP[mo] - sN[mo];
+          return '<div class="row static"><div class="row-main"><div class="row-t">Na ' + (mo / 12) + ' jaar</div><div class="row-s tnum">Huidig: ' + eur(sN[mo]) + '</div></div><div class="tnum" style="text-align:right;"><div class="row-v">' + eur(sP[mo]) + '</div><div class="row-s ' + (df >= 0 ? 'c-pos' : 'c-neg') + '">' + eur(df, true) + '</div></div></div>';
+        }).join('');
+      }
+      function scrub(cx) {
+        if (!chartCache) return;
+        var rect = $('chart-svg').getBoundingClientRect();
+        var rel = ((cx - rect.left) / rect.width) * chartCache.w;
+        var mo = Math.max(0, Math.min(60, Math.round(((rel - chartCache.pad.l) / (chartCache.w - chartCache.pad.l - chartCache.pad.r)) * 60)));
+        var px = chartCache.x(mo);
+        $('scrub-g').style.display = 'block';
+        $('sc-ln').setAttribute('x1', px); $('sc-ln').setAttribute('x2', px);
+        $('sc-c1').setAttribute('cx', px); $('sc-c1').setAttribute('cy', chartCache.y(chartCache.sN[mo]));
+        $('sc-c2').setAttribute('cx', px); $('sc-c2').setAttribute('cy', chartCache.y(chartCache.sR[mo]));
+        $('sc-c3').setAttribute('cx', px); $('sc-c3').setAttribute('cy', chartCache.y(chartCache.sP[mo]));
+        $('chart-readout').innerHTML = '<strong>Mnd ' + mo + '</strong><span>Huidig: <strong>' + eur(chartCache.sN[mo]) + '</strong></span><span style="color:#FF9F0A;">Scenario: <strong>' + eur(chartCache.sR[mo]) + '</strong></span><span style="color:#30D158;">Plan: <strong>' + eur(chartCache.sP[mo]) + '</strong></span>';
+      }
+
+      /* ==================== CSV, AI & AES-256 ==================== */
+      function parseNL(s) {
+        s = String(s || '').replace(/["'\s\u20AC+]/g, '');
+        if (s.indexOf(',') >= 0 && s.indexOf('.') >= 0) s = s.lastIndexOf(',') > s.lastIndexOf('.') ? s.replace(/\./g, '').replace(',', '.') : s.replace(/,/g, '');
+        else if (s.indexOf(',') >= 0) s = s.replace(',', '.');
+        return parseFloat(s);
+      }
+      function parseCSV(texts) {
+        var txs = [], banks = {};
+        texts.forEach(function (txt) {
+          var ls = String(txt || '').replace(/^\uFEFF/, '').split(/\r?\n/).filter(Boolean); if (ls.length < 2) return;
+          var hi = ls.findIndex(function (l) { return /bedrag|amount|af bij|creditdebet|datum/i.test(l); }); if (hi < 0) hi = 0;
+          var sep = (ls[hi].match(/;/g) || []).length >= (ls[hi].match(/,/g) || []).length ? ';' : ',';
+          var hdr = ls[hi].split(sep).map(function (h) { return h.toLowerCase().replace(/"/g, '').trim(); });
+          var hs = hdr.join('|'), b = hs.indexOf('creditdebet') >= 0 ? 'Knab' : (hs.indexOf('af bij') >= 0 ? 'ING' : (hs.indexOf('iban/bban') >= 0 ? 'Rabobank' : 'NL-bank'));
+          banks[b] = true;
+          var iA = hdr.findIndex(function (h) { return /^bedrag|^amount/.test(h); }), iC = hdr.findIndex(function (h) { return /creditdebet|af bij|bij\/af/.test(h); });
+          var iN = hdr.findIndex(function (h) { return /tegenrekeninghouder|naam \/ omschrijving|naam tegenpartij|^name$/.test(h); }), iD = hdr.findIndex(function (h) { return /omschrijving|mededelingen/.test(h); });
+          if (iA < 0) return;
+          for (var i = hi + 1; i < ls.length; i++) {
+            var c = ls[i].split(sep).map(function (x) { return x.replace(/^"|"$/g, '').trim(); }), v = parseNL(c[iA]);
+            if (isNaN(v) || !v) continue;
+            var cd = iC >= 0 ? c[iC].toUpperCase() : '', cr = cd ? (cd === 'C' || cd === 'BIJ' || cd === 'CREDIT') : v > 0;
+            txs.push({ amt: Math.abs(v), cr: cr, nm: (iN >= 0 && c[iN]) || (iD >= 0 && c[iD]) || 'Post', desc: iD >= 0 ? c[iD] : '' });
+          }
+        });
+        if (!txs.length) return null;
+        var out = {}, sal = {}, toe = 0, del = 0, sm = 0, subs = {}, subsMo = 0, months = Math.max(1, Math.round(txs.length / 10));
+        txs.forEach(function (t) {
+          var f = (t.nm + ' ' + t.desc).toLowerCase();
+          if (/flexibel sparen|spaarrekening|eigen rekening/.test(f)) return;
+          if (t.cr) {
+            if (/toeslag|svb/.test(f)) toe += t.amt;
+            else if (t.amt >= 450 || /salaris|loon|bv/.test(f)) sal[t.nm] = (sal[t.nm] || 0) + t.amt;
+          } else {
+            var g = /albert|jumbo|lidl|aldi|picnic/.test(f) ? 'Boodschappen' : t.nm.slice(0, 30);
+            if (/thuisbezorgd|uber eats|domino/.test(f)) del += t.amt;
+            if (t.amt < 15) sm += t.amt;
+            if (/netflix|spotify|videoland|disney|basic-fit/.test(f)) { subs[t.nm] = true; subsMo += t.amt; }
+            out[g] = (out[g] || 0) + t.amt;
+          }
+        });
+        var sals = Object.keys(sal).map(function (k) { return Math.round(sal[k] / months); }).sort(function (a, b) { return b - a; });
+        var rows = Object.keys(out).map(function (k) {
+          var l = /hypotheek|huur|energie|vattenfall|zorg|zilveren/.test(k.toLowerCase()) ? 'vast' : (/ziggo|kpn|netflix|spotify/.test(k.toLowerCase()) ? 'maandelijks' : 'vrij');
+          return { id: uid(), name: k, amt: Math.max(1, Math.round(out[k] / months)), layer: l, end: '', house: /hypotheek|huur/i.test(k) };
+        }).sort(function (a, b) { return b.amt - a.amt; });
+        return {
+          banks: Object.keys(banks), p1: sals[0] || 0, p2: sals[1] || 0, toe: Math.round(toe / months), rows: rows,
+          audit: { del: Math.round(del / months), small: Math.round(sm / months), subs: Object.keys(subs), subsMo: Math.round(subsMo / months), top: rows.slice(0, 8) }
+        };
+      }
+
+      async function aesKey(pass, salt) {
+        var b = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey']);
+        return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: salt, iterations: 100000, hash: 'SHA-256' }, b, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+      }
+      async function encState(pass) {
+        var s = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12)), k = await aesKey(pass, s);
+        var ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, k, new TextEncoder().encode(JSON.stringify(state))));
+        var all = new Uint8Array(28 + ct.length); all.set(s, 0); all.set(iv, 16); all.set(ct, 28);
+        var bin = ''; for (var i = 0; i < all.length; i++) bin += String.fromCharCode(all[i]);
+        return 'KMP1:' + btoa(bin);
+      }
+      async function decState(code, pass) {
+        var bin = atob(code.trim().replace(/^KMP1:/, '')), all = new Uint8Array(bin.length);
+        for (var i = 0; i < bin.length; i++) all[i] = bin.charCodeAt(i);
+        var k = await aesKey(pass, all.slice(0, 16));
+        return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: all.slice(16, 28) }, k, all.slice(28))));
+      }
+
+      /* ==================== SHEETS & ROUTING ==================== */
+      function openSheet(id) { var s = $(id); if (s) s.classList.add('is-open'); }
+      function closeSheets() { document.querySelectorAll('.sheet.is-open').forEach(function (s) { s.classList.remove('is-open'); }); }
+      function switchTab(t) {
+        state.tab = t;
+        document.querySelectorAll('.tab-panel').forEach(function (p) { p.classList.add('hidden'); });
+        if ($('tab-' + t)) $('tab-' + t).classList.remove('hidden');
+        document.querySelectorAll('[data-tab]').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-tab') === t); });
+        window.scrollTo(0, 0);
+        updateHeader(); save(); renderAll();
+      }
+      function renderAll() {
+        var m = compute();
+        renderOverzicht(m);
+        renderScenario(m);
+        if (state.tab === 'prognose') requestAnimationFrame(function () { renderPrognose(m); });
+      }
+
+      /* ==================== GLOBAL EVENT DELEGATION ==================== */
+      document.addEventListener('click', function (e) {
+        var tabBtn = e.target.closest('[data-tab]');
+        if (tabBtn) { switchTab(tabBtn.getAttribute('data-tab')); return; }
+
+        var actEl = e.target.closest('[data-action]');
+        if (!actEl) return;
+        var act = actEl.getAttribute('data-action');
+        if (act === 'close-backdrop') { if (e.target === actEl) closeSheets(); return; }
+        if (act === 'close-sheet') { closeSheets(); return; }
+
+        if (act === 'toggle-theme') { applyTheme((document.documentElement.getAttribute('data-theme') || 'light') === 'dark' ? 'light' : 'dark'); renderAll(); }
+        else if (act === 'open-csv') { openSheet('sh-csv'); }
+        else if (act === 'open-score') {
+          var m = compute(), s = m.scNow;
+          $('score-body').innerHTML = [
+            ['Spaarquote (' + Math.round(s.sr * 100) + '%)', s.s1 + ' / 35'],
+            ['Spaarbuffer (' + m.bufM.toFixed(1) + ' mnd)', s.s2 + ' / 30'],
+            ['Woonquote (' + Math.round(s.hr * 100) + '%)', s.s3 + ' / 20'],
+            ['Flexibiliteit (' + Math.round(s.fl * 100) + '%)', s.s4 + ' / 15']
+          ].map(function (r) { return '<div class="row static"><div class="row-t">' + r[0] + '</div><strong class="tnum c-blue">' + r[1] + '</strong></div>'; }).join('');
+          openSheet('sh-score');
+        }
+        else if (act === 'open-coach') {
+          var c = buildTips(compute()), h = '<div class="hlist">' + c.tips.map(function (t) {
+            return '<div class="row static" style="flex-direction:column; align-items:stretch; gap:6px;"><div style="display:flex; justify-content:space-between;"><strong>' + esc(t.t) + '</strong><span class="pill p-pos tnum">+' + eur(t.g) + '</span></div><div class="row-s">' + esc(t.txt) + '</div></div>';
+          }).join('') + '</div>';
+          if (state.audit && state.audit.top) {
+            h += '<div class="eyebrow" style="margin:16px 0 6px;">Top 8 uit bankscan</div><div class="hlist">' + state.audit.top.map(function (x) {
+              return '<div class="row static"><div class="row-t">' + esc(x.name) + '</div><strong class="tnum">' + eur(x.amt) + '/mnd</strong></div>';
+            }).join('') + '</div>';
+          }
+          $('coach-body').innerHTML = h; openSheet('sh-coach');
+        }
+        else if (act === 'donut') { var k = actEl.getAttribute('data-val'); state.donut = state.donut === k ? null : k; renderDonut(compute()); }
+        else if (act === 'filter-exp') { state.filter = actEl.getAttribute('data-val'); save(); renderOverzicht(compute()); }
+        else if (act === 'add-exp' || act === 'edit-exp') {
+          var ex = act === 'edit-exp' ? state.exp.find(function (x) { return x.id === actEl.getAttribute('data-id'); }) : null;
+          $('se-title').textContent = ex ? 'Uitgave bewerken' : 'Nieuwe uitgave';
+          $('se-id').value = ex ? ex.id : ''; $('se-name').value = ex ? ex.name : ''; $('se-amt').value = ex ? ex.amt : '';
+          $('se-layer').value = ex ? ex.layer : 'vrij'; $('se-end').value = ex ? (ex.end || '') : ''; $('se-house').checked = !!(ex && ex.house);
+          $('se-del').classList.toggle('hidden', !ex); openSheet('sh-exp');
+        }
+        else if (act === 'save-exp') {
+          var id = $('se-id').value || uid(), obj = { id: id, name: $('se-name').value.trim() || 'Uitgave', amt: Math.max(0, Number($('se-amt').value) || 0), layer: $('se-layer').value, end: $('se-end').value, house: $('se-house').checked };
+          var i = state.exp.findIndex(function (x) { return x.id === id; }); if (i >= 0) state.exp[i] = obj; else state.exp.push(obj);
+          save(); closeSheets(); renderAll(); toast('Uitgave opgeslagen');
+        }
+        else if (act === 'del-exp') { state.exp = state.exp.filter(function (x) { return x.id !== $('se-id').value; }); save(); closeSheets(); renderAll(); toast('Verwijderd'); }
+        else if (act === 'dl-ics') {
+          e.stopPropagation();
+          var ex2 = state.exp.find(function (x) { return x.id === actEl.getAttribute('data-id'); });
+          if (ex2 && ex2.end) {
+            var dt = new Date(ex2.end + 'T09:00:00'); dt.setDate(dt.getDate() - 60);
+            var ds = dt.getFullYear() + String(dt.getMonth() + 1).padStart(2, '0') + String(dt.getDate()).padStart(2, '0');
+            var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\nDTSTART;VALUE=DATE:' + ds + '\r\nSUMMARY:Kompas: ' + ex2.name + ' vergelijken\r\nEND:VEVENT\r\nEND:VCALENDAR'], { type: 'text/calendar' }));
+            a.download = 'kompas-contract.ics'; a.click(); toast('Agenda-herinnering (.ics) gedownload');
+          }
+        }
+        else if (act === 'open-inc') {
+          $('si-n1').value = state.names.p1; $('si-n2').value = state.names.p2; $('si-p1').value = state.inc.p1; $('si-p2').value = state.inc.p2;
+          $('si-toe').value = state.inc.toe; $('si-ext').value = state.inc.ext; $('si-buf').value = state.buffer; $('si-rate').value = state.rate;
+          openSheet('sh-inc');
+        }
+        else if (act === 'save-inc') {
+          state.names.p1 = $('si-n1').value.trim() || 'Partner 1'; state.names.p2 = $('si-n2').value.trim() || 'Partner 2';
+          state.inc.p1 = Math.max(0, Number($('si-p1').value) || 0); state.inc.p2 = Math.max(0, Number($('si-p2').value) || 0);
+          state.inc.toe = Math.max(0, Number($('si-toe').value) || 0); state.inc.ext = Math.max(0, Number($('si-ext').value) || 0);
+          state.buffer = Math.max(0, Number($('si-buf').value) || 0); state.rate = Math.max(0, Number($('si-rate').value) || 0);
+          save(); closeSheets(); renderAll(); toast('Inkomsten & buffer opgeslagen');
+        }
+        else if (act === 'add-pot' || act === 'edit-pot') {
+          var pt = act === 'edit-pot' ? state.pots.find(function (x) { return x.id === actEl.getAttribute('data-id'); }) : null;
+          $('sp-title').textContent = pt ? 'Spaarpotje bewerken' : 'Nieuw spaarpotje';
+          $('sp-id').value = pt ? pt.id : ''; $('sp-name').value = pt ? pt.name : ''; $('sp-cur').value = pt ? pt.cur : '';
+          $('sp-tgt').value = pt ? pt.tgt : ''; $('sp-mnd').value = pt ? pt.mnd : ''; $('sp-del').classList.toggle('hidden', !pt); openSheet('sh-pot');
+        }
+        else if (act === 'save-pot') {
+          var pid = $('sp-id').value || uid(), po = { id: pid, name: $('sp-name').value.trim() || 'Potje', cur: Math.max(0, Number($('sp-cur').value) || 0), tgt: Math.max(0, Number($('sp-tgt').value) || 0), mnd: Math.max(0, Number($('sp-mnd').value) || 0) };
+          var pi = state.pots.findIndex(function (x) { return x.id === pid; }); if (pi >= 0) state.pots[pi] = po; else state.pots.push(po);
+          save(); closeSheets(); renderAll(); toast('Spaarpotje opgeslagen');
+        }
+        else if (act === 'del-pot') { state.pots = state.pots.filter(function (x) { return x.id !== $('sp-id').value; }); save(); closeSheets(); renderAll(); toast('Potje verwijderd'); }
+        else if (act === 'apply-tip') { state.sc.cuts[actEl.getAttribute('data-id')] = Number(actEl.getAttribute('data-pct')) || 15; save(); renderAll(); toast('In bespaarplan gezet'); }
+        else if (act === 'sal-chip') {
+          var w = actEl.getAttribute('data-who'), pc = Number(actEl.getAttribute('data-pct')) || 0;
+          state.sc[w] = Math.round(((Number(state.inc[w]) || 0) * (1 + pc / 100)) / 5) * 5; save(); renderAll();
+        }
+        else if (act === 'reset-scenario') { state.sc.p1 = state.inc.p1; state.sc.p2 = state.inc.p2; state.sc.mortOn = false; state.sc.cuts = {}; save(); renderAll(); toast('Scenario gereset'); }
+        else if (act === 'split-mode') { state.sc.split = actEl.getAttribute('data-val'); save(); renderAll(); }
+        else if (act === 'boost-pots') {
+          var add = Math.round(Math.max(0, compute().salDiff) * 0.5);
+          if (add > 0 && state.pots.length) { state.pots.forEach(function (p) { p.mnd += Math.round(add / state.pots.length); }); save(); renderAll(); toast('Potjes verhoogd met +' + eur(add)); }
+        }
+        else if (act === 'apply-sal') { state.inc.p1 = state.sc.p1; state.inc.p2 = state.sc.p2; save(); renderAll(); toast('Nieuwe salarissen overgenomen'); }
+        else if (act === 'auto-plan') { state.exp.forEach(function (x) { if (!x.house && x.layer !== 'vast') state.sc.cuts[x.id] = 20; }); save(); renderAll(); toast('Bespaarplan geactiveerd'); }
+        else if (act === 'set-cut') { state.sc.cuts[actEl.getAttribute('data-id')] = Number(actEl.getAttribute('data-val')) || 0; save(); renderAll(); }
+        else if (act === 'csv-demo') {
+          var knab = 'Rekening;Datum;Valuta;CreditDebet;Bedrag;Tegenrek;Tegenrekeninghouder;Omschrijving\nNL01;01-10-2026;EUR;C;3100,00;NL11;Werkgever Noord BV;Salaris\nNL01;02-10-2026;EUR;D;1280,00;NL20;ABN Hypotheken;Hypotheek\nNL01;04-10-2026;EUR;D;205,00;NL21;Vattenfall Energie;Energie\nNL01;05-10-2026;EUR;D;310,00;NL22;Zilveren Kruis;Zorg';
+          var ing = '"Datum","Naam / Omschrijving","Rekening","Tegenrek","Code","Af Bij","Bedrag (EUR)","Mededelingen"\n"20261001","Zorgcentrum Oost","NL99","NL12","OV","Bij","1650,00","Salaris"\n"20261006","Ziggo BV","NL99","NL23","IC","Af","88,00","Internet"\n"20261007","Albert Heijn","NL99","","BA","Af","590,00","Boodschappen"\n"20261018","Thuisbezorgd.nl","NL99","","ID","Af","68,00","Bezorgen"\n"20261020","Netflix","NL99","","IC","Af","15,99","Sub"\n"20261021","Spotify","NL99","","IC","Af","11,99","Sub"\n"20261025","AH to go","NL99","","BA","Af","32,50","Koffie"';
+          csvDraft = parseCSV([knab, ing]);
+          $('csv-out').innerHTML = '<div class="box" style="margin-bottom:10px;"><div class="row-t">' + csvDraft.banks.join(' + ') + ' herkend</div><div class="row-s">Salaris 1: ' + eur(csvDraft.p1) + ' &bull; Salaris 2: ' + eur(csvDraft.p2) + ' &bull; ' + csvDraft.rows.length + ' posten</div></div><button class="btn btn-blue btn-full" data-action="apply-csv">Importeer gegevens</button>';
+        }
+        else if (act === 'apply-csv' && csvDraft) {
+          state.exp = csvDraft.rows;
+          if (csvDraft.p1) { state.inc.p1 = csvDraft.p1; state.sc.p1 = csvDraft.p1; }
+          if (csvDraft.p2) { state.inc.p2 = csvDraft.p2; state.sc.p2 = csvDraft.p2; }
+          if (csvDraft.toe) state.inc.toe = csvDraft.toe;
+          state.audit = csvDraft.audit;
+          save(); closeSheets(); renderAll(); toast('Multi-bank gegevens ingeladen');
+        }
+        else if (act === 'ai-chip') { $('ai-q').value = actEl.getAttribute('data-q'); }
+        else if (act === 'preview-ai' || act === 'ask-ai') {
+          var m2 = compute(), vOn = $('ai-vault').checked, scF = vOn ? 0.83 : 1;
+          var prompt = (vOn ? 'Geanonimiseerd (lokaal geschaald):\n' : 'Overzicht:\n') +
+            (vOn ? 'INK_1' : state.names.p1) + ': ' + Math.round(m2.p1 * scF) + '\n' + (vOn ? 'INK_2' : state.names.p2) + ': ' + Math.round(m2.p2 * scF) + '\n' +
+            state.exp.map(function (x, i) { return (vOn ? 'UIT_' + (i + 1) : x.name) + ': ' + Math.round(x.amt * scF); }).join('\n') +
+            '\nVraag: ' + ($('ai-q').value.trim() || 'Geef 3 concrete Nederlandse bespaartips.');
+          if (act === 'preview-ai') { $('ai-prev').textContent = prompt; $('ai-prev').classList.toggle('hidden'); return; }
+          var key = $('ai-key').value.trim(); $('ai-ans').classList.remove('hidden');
+          if (!key) { $('ai-ans').textContent = 'Offline analyse:\n1. Maandruimte: ' + eur(m2.freeNow) + '/mnd.\n2. Bespaarpotentieel: +' + eur(buildTips(m2).gain) + '/mnd.\n3. Vul een Mistral API-sleutel in voor live EU-AI advies.'; return; }
+          $('ai-ans').textContent = 'Advies ophalen via Mistral AI (Parijs)...';
+          fetch('https://api.mistral.ai/v1/chat/completions', {
+            method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key },
+            body: JSON.stringify({ model: 'mistral-small-latest', messages: [{ role: 'user', content: prompt }] })
+          }).then(function (r) { return r.json(); }).then(function (j) {
+            var txt = (j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || JSON.stringify(j);
+            if (vOn) { txt = txt.replace(/INK_1/g, state.names.p1).replace(/INK_2/g, state.names.p2); state.exp.forEach(function (x, i) { txt = txt.replace(new RegExp('UIT_' + (i + 1), 'g'), x.name); }); }
+            $('ai-ans').textContent = txt;
+          }).catch(function (err) { $('ai-ans').textContent = 'Fout: ' + err.message; });
+        }
+        else if (act === 'make-share') {
+          var pw = $('sh-pass').value; if (pw.length < 6) { toast('Minimaal 6 tekens'); return; }
+          encState(pw).then(function (c) { $('sh-out').value = c; $('sh-out-box').classList.remove('hidden'); toast('Code gemaakt'); }).catch(function () { toast('Vereist HTTPS'); });
+        }
+        else if (act === 'copy-share') { $('sh-out').select(); try { document.execCommand('copy'); toast('Gekopieerd'); } catch (err) {} }
+        else if (act === 'merge-share') {
+          var pw2 = $('sh-pass').value, cd = $('sh-in').value.trim(), mode = actEl.getAttribute('data-mode');
+          if (!pw2 || !cd) { toast('Vul wachtwoord en code in'); return; }
+          decState(cd, pw2).then(function (inc) {
+            if (mode === 'replace') state = Object.assign(defState(), inc);
+            else {
+              if (inc.inc) state.inc = Object.assign(state.inc, inc.inc);
+              if (Array.isArray(inc.exp)) inc.exp.forEach(function (ne) { var idx = state.exp.findIndex(function (x) { return x.name.toLowerCase() === ne.name.toLowerCase(); }); if (idx >= 0) state.exp[idx] = ne; else state.exp.push(ne); });
+              if (Array.isArray(inc.pots)) state.pots = inc.pots;
+            }
+            save(); renderAll(); toast(mode === 'replace' ? 'Overzicht vervangen' : 'Slim samengevoegd');
+          }).catch(function () { toast('Ontsleutelen mislukt'); });
+        }
+        else if (act === 'export-json') {
+          var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }));
+          a.download = 'kompas-backup.json'; a.click(); toast('Backup gedownload');
+        }
+      });
+
+      document.addEventListener('input', function (e) {
+        var id = e.target.id;
+        if (id === 'ai-key') { store.set(AKEY, e.target.value); return; }
+        if (['sc-p1', 'sc-p2', 'sc-mort-amt', 'sc-mort-rate', 'sc-mort-yrs'].indexOf(id) >= 0) {
+          state.sc.p1 = Math.max(0, Number($('sc-p1').value) || 0);
+          state.sc.p2 = Math.max(0, Number($('sc-p2').value) || 0);
+          state.sc.mortAmt = Math.max(0, Number($('sc-mort-amt').value) || 0);
+          state.sc.mortRate = Math.max(0, Number($('sc-mort-rate').value) || 0);
+          state.sc.mortYrs = Math.max(5, Number($('sc-mort-yrs').value) || 30);
+          save(); renderAll();
+        }
+      });
+
+      document.addEventListener('change', function (e) {
+        if (e.target.id === 'sc-mort-on') { state.sc.mortOn = e.target.checked; save(); renderAll(); }
+        else if (e.target.hasAttribute('data-cut-id')) {
+          var cid = e.target.getAttribute('data-cut-id');
+          if (e.target.checked) state.sc.cuts[cid] = 15; else delete state.sc.cuts[cid];
+          save(); renderAll();
+        }
+        else if (e.target.id === 'inp-csv' && e.target.files.length) {
+          Promise.all(Array.prototype.slice.call(e.target.files).map(function (f) {
+            return new Promise(function (res) { var r = new FileReader(); r.onload = function () { res(String(r.result || '')); }; r.readAsText(f); });
+          })).then(function (txts) {
+            csvDraft = parseCSV(txts);
+            if (!csvDraft) { toast('Geen geldige CSV-transacties gevonden'); return; }
+            $('csv-out').innerHTML = '<div class="box" style="margin-bottom:10px;"><div class="row-t">' + csvDraft.banks.join(' + ') + ' herkend</div><div class="row-s">' + csvDraft.rows.length + ' posten gevonden</div></div><button class="btn btn-blue btn-full" data-action="apply-csv">Importeer gegevens</button>';
+          });
+          e.target.value = '';
+        }
+        else if (e.target.id === 'inp-json' && e.target.files[0]) {
+          var r = new FileReader(); r.onload = function () {
+            try { state = Object.assign(defState(), JSON.parse(r.result)); save(); renderAll(); toast('Backup hersteld'); } catch (err) { toast('Ongeldig bestand'); }
+          }; r.readAsText(e.target.files[0]); e.target.value = '';
+        }
+      });
+
+      var cs = $('chart-shell');
+      if (cs) {
+        cs.addEventListener('pointerdown', function (e) { scrub(e.clientX); });
+        cs.addEventListener('pointermove', function (e) { if (e.buttons > 0 || e.pointerType === 'mouse') scrub(e.clientX); });
+      }
+      if (store.get(AKEY) && $('ai-key')) $('ai-key').value = store.get(AKEY);
+      switchTab(state.tab || 'overzicht');
+    })();
+  </script>
+</body>
+</html>
