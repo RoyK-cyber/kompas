@@ -148,7 +148,6 @@
     .band .bento-card { background: var(--bg-alt); }
     .bento-label { font-size: 12px; color: var(--text-secondary); margin-bottom: 6px; font-weight: 500; }
     .bento-value { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
-    .bento-sub { font-size: 12px; color: var(--text-tertiary); margin-top: 4px; }
 
     /* Interactive Donut */
     .donut-layout { display: grid; grid-template-columns: 1fr; gap: 20px; align-items: center; }
@@ -210,12 +209,46 @@
     .alloc-bar { height: 10px; border-radius: 999px; overflow: hidden; display: flex; background: var(--border); margin: 10px 0 12px; }
     .notes-list { margin: 10px 0 0; padding-left: 18px; color: var(--text-secondary); font-size: 13px; line-height: 1.55; }
 
+    /* Forecast Scrubber */
+    .chart-card {
+      background: #141417;
+      border: 0.5px solid rgba(255,255,255,0.12);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      color: #F5F5F7;
+    }
+    .chart-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .chart-wrap { position: relative; touch-action: none; user-select: none; }
+
+    /* Multi-column description chips */
+    .col-chip-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+      gap: 8px;
+      margin: 8px 0 14px;
+    }
+    .col-chip {
+      display: flex; align-items: flex-start; gap: 8px; padding: 10px 12px;
+      border-radius: 12px; border: 0.5px solid var(--border); background: var(--bg-alt);
+      cursor: pointer; font-size: 12px; line-height: 1.35;
+    }
+    .col-chip.selected { border-color: var(--accent); background: rgba(0, 113, 227, 0.08); }
+    .col-chip input { margin-top: 2px; flex-shrink: 0; }
+    .col-sample { color: var(--text-secondary); font-size: 11px; margin-top: 2px; word-break: break-word; }
+
     /* Dock & Sheet */
     .dock-wrap { position: fixed; left: 0; right: 0; bottom: calc(12px + var(--safe-bottom)); z-index: 45; display: flex; justify-content: center; padding: 0 14px; pointer-events: none; }
     .dock {
       pointer-events: auto; display: flex; gap: 4px; padding: 6px; border-radius: 999px;
       background: var(--dock-bg); backdrop-filter: saturate(180%) blur(24px); -webkit-backdrop-filter: saturate(180%) blur(24px);
-      border: 0.5px solid var(--border); box-shadow: 0 10px 30px rgba(0,0,0,0.16); max-width: 480px; width: 100%;
+      border: 0.5px solid var(--border); box-shadow: 0 10px 30px rgba(0,0,0,0.16); max-width: 520px; width: 100%;
     }
     .tab-btn {
       flex: 1; border: 0; background: transparent; color: var(--text-secondary); border-radius: 999px;
@@ -226,7 +259,7 @@
 
     .sheet-backdrop { display: none; position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,0.45); backdrop-filter: blur(8px); align-items: flex-end; justify-content: center; }
     .sheet-backdrop.open { display: flex; }
-    .sheet { background: var(--surface); color: var(--text); width: 100%; max-width: 720px; max-height: 92vh; overflow-y: auto; border-radius: 24px 24px 0 0; padding: 12px 20px calc(24px + var(--safe-bottom)); }
+    .sheet { background: var(--surface); color: var(--text); width: 100%; max-width: 780px; max-height: 92vh; overflow-y: auto; border-radius: 24px 24px 0 0; padding: 12px 20px calc(24px + var(--safe-bottom)); }
     .sheet-handle { width: 36px; height: 4px; border-radius: 999px; background: rgba(120,120,128,0.35); margin: 0 auto 14px; }
     .sheet-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
     .sheet-title { font-size: 18px; font-weight: 700; margin: 0; }
@@ -239,8 +272,8 @@
     @media (max-width: 600px) { .row-3 { grid-template-columns: 1fr; } }
 
     .table-wrap { overflow-x: auto; border: 0.5px solid var(--border); border-radius: 12px; margin: 12px 0; }
-    table.csv-table { width: 100%; border-collapse: collapse; font-size: 12px; min-width: 540px; }
-    table.csv-table th, table.csv-table td { padding: 8px 10px; text-align: left; border-bottom: 0.5px solid var(--border); }
+    table.csv-table { width: 100%; border-collapse: collapse; font-size: 12px; min-width: 640px; }
+    table.csv-table th, table.csv-table td { padding: 8px 10px; text-align: left; border-bottom: 0.5px solid var(--border); vertical-align: top; }
     table.csv-table th { background: var(--bg-alt); font-weight: 600; color: var(--text-secondary); }
     table.csv-table tr:last-child td { border-bottom: 0; }
 
@@ -405,6 +438,44 @@
     </section>
   </main>
 
+  <!-- 5-JAARS PROGNOSE -->
+  <main class="view" id="view-forecast">
+    <section class="hero-band" id="forecast-hero">
+      <div class="hero-inner">
+        <p class="hero-eyebrow">5-Jaars Vermogensprognose</p>
+        <h1 class="hero-amount tabular" id="fc-end-val">€ 0</h1>
+        <p class="hero-subline" id="fc-sub">Verwachte buffer &amp; spaargroei over 60 maanden (3% rendement/jaar).</p>
+        <div class="chart-card">
+          <div class="chart-head">
+            <span style="font-size:12px;color:#A1A1A6;" id="fc-scrub-label">Sleep over de grafiek voor maanddetail</span>
+            <span class="tabular" style="font-size:15px;font-weight:700;color:#30D158;" id="fc-scrub-val"></span>
+          </div>
+          <div class="chart-wrap">
+            <svg id="fc-svg" viewBox="0 0 600 220" width="100%" height="220" preserveAspectRatio="none"></svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="band-alt">
+      <div class="band-inner">
+        <div class="section-head"><h2 class="section-title">Startbuffer &amp; kengetallen</h2></div>
+        <div class="bento-card" style="margin-bottom:14px;">
+          <div class="field" style="margin-bottom:0;">
+            <label for="input-buffer">Huidige buffer / spaargeld (€)</label>
+            <input type="number" id="input-buffer" step="250" />
+          </div>
+        </div>
+        <div class="bento-grid">
+          <div class="bento-card"><div class="bento-label">Maandelijkse inleg</div><div class="bento-value tabular" id="fc-monthly-free">€ 0</div></div>
+          <div class="bento-card"><div class="bento-label">Bufferdekking</div><div class="bento-value tabular" id="fc-coverage">0 mnd</div></div>
+          <div class="bento-card"><div class="bento-label">Na 1 jaar</div><div class="bento-value tabular" id="fc-1y">€ 0</div></div>
+          <div class="bento-card"><div class="bento-label">Na 3 jaar</div><div class="bento-value tabular" id="fc-3y">€ 0</div></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
   <!-- DOCK -->
   <nav class="dock-wrap">
     <div class="dock">
@@ -416,6 +487,10 @@
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="4" y1="21" x2="4" y2="14"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="20" y1="21" x2="20" y2="16"/></svg>
         <span>Scenario</span>
       </button>
+      <button class="tab-btn" type="button" data-tab="forecast">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        <span>Prognose</span>
+      </button>
     </div>
   </nav>
 
@@ -424,7 +499,7 @@
     <div class="sheet">
       <div class="sheet-handle"></div>
       <div class="sheet-head">
-        <h3 class="sheet-title">Bank CSV import (Kolom D)</h3>
+        <h3 class="sheet-title">Bank CSV import (Kolom D + Kolommen)</h3>
         <button class="del-btn" type="button" data-close-sheet>&times;</button>
       </div>
 
@@ -455,6 +530,11 @@
           </div>
         </div>
 
+        <div class="field" style="margin-bottom:4px;">
+          <label>Omschrijvingskolommen (vink 1 of meer aan; voorbeeld uit rij 1)</label>
+          <div class="col-chip-grid" id="csv-desc-chips"></div>
+        </div>
+
         <label style="display:flex;align-items:center;gap:8px;font-size:13px;margin-bottom:10px;cursor:pointer;">
           <input type="checkbox" id="csv-skip-own" checked />
           <span>Filter eigen spaar- / interne overboekingen</span>
@@ -468,6 +548,7 @@
               <tr>
                 <th>Datum</th>
                 <th>Omschrijving</th>
+                <th>Bronkolommen</th>
                 <th>Kolom D</th>
                 <th>Ruw bedrag</th>
                 <th>Geparst</th>
@@ -529,9 +610,9 @@
   <script>
     (function () {
       'use strict';
-      const KEY = 'kompas_v2_col_d';
+      const KEY = 'kompas_v2_forecast';
       let tab = 'overview', expFilter = 'all', splitMode = 'ratio', activeSlice = 'all';
-      let loadedFiles = [], parsedTxs = [], wipeArmed = false, wipeTimer = null;
+      let loadedFiles = [], parsedTxs = [], fcSeries = [], wipeArmed = false, wipeTimer = null;
 
       const defaults = {
         theme: 'light',
@@ -579,8 +660,10 @@
 
       function updateHeader() {
         const h = document.getElementById('app-header');
-        const hero = document.getElementById('overview-hero');
-        const onDark = tab === 'overview' && hero && hero.getBoundingClientRect().bottom > 70;
+        const hero = tab === 'overview'
+          ? document.getElementById('overview-hero')
+          : (tab === 'forecast' ? document.getElementById('forecast-hero') : null);
+        const onDark = Boolean(hero && hero.getBoundingClientRect().bottom > 70);
         h.classList.toggle('header-on-dark', onDark);
         h.classList.toggle('header-on-light', !onDark);
         document.getElementById('theme-color-meta').setAttribute('content', onDark ? '#0A0A0C' : (state.theme === 'dark' ? '#000000' : '#FFFFFF'));
@@ -720,7 +803,82 @@
         }
       }
 
-      // ================= CSV PARSER: KOLOM D HARD LEIDEND =================
+      // ================= 5-JAARS PROGNOSE + TOUCH-SCRUBBER =================
+      function renderForecast() {
+        const t = totals();
+        const bufEl = document.getElementById('input-buffer');
+        if (document.activeElement !== bufEl) bufEl.value = state.buffer;
+
+        const r = 0.03 / 12;
+        let val = Number(state.buffer) || 0;
+        fcSeries = [];
+        for (let m = 0; m <= 60; m++) {
+          fcSeries.push(val);
+          val = val * (1 + r) + t.free;
+        }
+
+        document.getElementById('fc-end-val').textContent = fmt(fcSeries[60]);
+        document.getElementById('fc-monthly-free').textContent = (t.free >= 0 ? '+' : '') + fmt(t.free);
+        document.getElementById('fc-coverage').textContent = t.exp > 0 ? (state.buffer / t.exp).toFixed(1).replace('.', ',') + ' mnd' : '∞';
+        document.getElementById('fc-1y').textContent = fmt(fcSeries[12]);
+        document.getElementById('fc-3y').textContent = fmt(fcSeries[36]);
+        document.getElementById('fc-scrub-val').textContent = fmt(fcSeries[60]);
+
+        const min = Math.min(...fcSeries, 0);
+        const max = Math.max(...fcSeries, 1000);
+        const W = 600, H = 220, pad = 18;
+        const pts = fcSeries.map((v, i) => {
+          const x = pad + (i / 60) * (W - pad * 2);
+          const y = H - pad - ((v - min) / Math.max(max - min, 1)) * (H - pad * 2);
+          return [x, y];
+        });
+
+        let linePath = `M${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)}`;
+        for (let i = 1; i < pts.length; i++) {
+          const [x0, y0] = pts[i - 1], [x1, y1] = pts[i];
+          const cx = (x0 + x1) / 2;
+          linePath += ` C${cx.toFixed(1)},${y0.toFixed(1)} ${cx.toFixed(1)},${y1.toFixed(1)} ${x1.toFixed(1)},${y1.toFixed(1)}`;
+        }
+        const areaPath = `${linePath} L${pts[60][0].toFixed(1)},${H - pad} L${pts[0][0].toFixed(1)},${H - pad} Z`;
+
+        document.getElementById('fc-svg').innerHTML = `
+          <defs>
+            <linearGradient id="fcArea" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#30D158" stop-opacity="0.36"/>
+              <stop offset="100%" stop-color="#30D158" stop-opacity="0.0"/>
+            </linearGradient>
+          </defs>
+          <line x1="${pad}" x2="${W - pad}" y1="${H - pad}" y2="${H - pad}" stroke="rgba(255,255,255,0.12)"/>
+          <path d="${areaPath}" fill="url(#fcArea)"></path>
+          <path d="${linePath}" fill="none" stroke="#30D158" stroke-width="3" stroke-linecap="round"></path>
+          <line id="fc-line" x1="${pts[60][0].toFixed(1)}" x2="${pts[60][0].toFixed(1)}" y1="${pad}" y2="${H - pad}" stroke="rgba(255,255,255,0.5)" stroke-dasharray="3 3"/>
+          <circle id="fc-dot" cx="${pts[60][0].toFixed(1)}" cy="${pts[60][1].toFixed(1)}" r="5.5" fill="#30D158" stroke="#FFFFFF" stroke-width="2"/>`;
+      }
+
+      const fcSvg = document.getElementById('fc-svg');
+      function scrubForecast(e) {
+        if (!fcSeries.length) return;
+        const rect = fcSvg.getBoundingClientRect();
+        const clientX = e.touches && e.touches.length ? e.touches[0].clientX : e.clientX;
+        if (typeof clientX !== 'number') return;
+        const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / Math.max(1, rect.width)));
+        const idx = Math.round(ratio * 60);
+        const min = Math.min(...fcSeries, 0), max = Math.max(...fcSeries, 1000);
+        const x = 18 + (idx / 60) * 564;
+        const y = 202 - ((fcSeries[idx] - min) / Math.max(max - min, 1)) * 184;
+        const line = document.getElementById('fc-line');
+        const dot = document.getElementById('fc-dot');
+        if (line) { line.setAttribute('x1', x); line.setAttribute('x2', x); }
+        if (dot) { dot.setAttribute('cx', x); dot.setAttribute('cy', y); }
+        document.getElementById('fc-scrub-label').textContent = `Maand ${idx} (${(idx / 12).toFixed(1).replace('.', ',')} jaar)`;
+        document.getElementById('fc-scrub-val').textContent = fmt(fcSeries[idx]);
+      }
+      fcSvg.addEventListener('pointerdown', scrubForecast);
+      fcSvg.addEventListener('pointermove', function (e) { if (e.buttons || e.pointerType === 'touch') scrubForecast(e); });
+      fcSvg.addEventListener('touchstart', scrubForecast, { passive: true });
+      fcSvg.addEventListener('touchmove', scrubForecast, { passive: true });
+
+      // ================= CSV PARSER: KOLOM-GESTUURDE OMSCHRIJVING + KOLOM D =================
       function splitCSVLine(line, delim) {
         const out = [];
         let cur = '', inQ = false;
@@ -771,6 +929,54 @@
         return 0;
       }
 
+      function detectDescColumns(headers, rows, exclude) {
+        const scored = headers.map((h, idx) => {
+          if (exclude.has(idx)) return { idx, score: -1 };
+          const name = String(h || '').toLowerCase();
+          let score = 0;
+          if (/omschrijving|mededeling|description|details|memo|toelichting/.test(name)) score += 5;
+          if (/naam|tegenpartij|begunstigde|relatie|merchant|counterparty/.test(name)) score += 4;
+          if (/tegenrekening|iban/.test(name)) score += 1;
+          const sample = rows.slice(0, 8).map(r => String(r[idx] ?? '').trim()).filter(Boolean);
+          const avgLen = sample.length ? sample.reduce((a, b) => a + b.length, 0) / sample.length : 0;
+          if (avgLen >= 8) score += 2;
+          return { idx, score };
+        });
+        const picked = scored.filter(x => x.score >= 4).sort((a, b) => b.score - a.score).map(x => x.idx);
+        if (picked.length) return picked;
+        const fallback = scored.find(x => x.score >= 0);
+        return fallback ? [fallback.idx] : [0];
+      }
+
+      function buildDescription(row, file) {
+        const colsToUse = Array.isArray(file.descCols) && file.descCols.length ? file.descCols : [];
+        const parts = [];
+        for (const idx of colsToUse) {
+          const raw = String(row[idx] ?? '').replace(/\s+/g, ' ').trim();
+          if (!raw) continue;
+          const isBareIban = /^[A-Z]{2}\d{2}[A-Z0-9]{10,30}$/i.test(raw.replace(/\s+/g, ''));
+          if (isBareIban && parts.length > 0) continue;
+          if (!parts.some(p => p.toLowerCase() === raw.toLowerCase())) parts.push(raw);
+        }
+        if (parts.length) return parts.join(' — ').slice(0, 120);
+        const fallback = row.find((val, idx) => {
+          const s = String(val ?? '').trim();
+          if (!s || idx === file.dateCol || idx === file.dcCol || idx === file.amtCol) return false;
+          return !/^[+-]?\d+([.,]\d+)?$/.test(s.replace(/[€\s]/g, ''));
+        });
+        return String(fallback || 'Transactie').replace(/\s+/g, ' ').trim().slice(0, 120);
+      }
+
+      function normalizeGroupKey(desc) {
+        return String(desc || '')
+          .toLowerCase()
+          .replace(/\b(sepa|incasso|betaalpas|ideal|iban|nl\d{2}[a-z0-9]{10,})\b/gi, ' ')
+          .replace(/\d{4,}/g, ' ')
+          .replace(/[^\p{L}\p{N}\s]+/gu, ' ')
+          .replace(/\s+/g, ' ')
+          .trim() || String(desc || 'Overig').trim();
+      }
+
       function parseCSVText(text, fileName) {
         const lines = text.replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n').filter(l => l.trim());
         if (lines.length < 2) return null;
@@ -787,22 +993,17 @@
         const rows = lines.slice(headerIdx + 1).map(l => splitCSVLine(l, delim)).filter(r => r.length >= 2);
         const lc = headers.map(h => h.toLowerCase());
         const dateCol = Math.max(0, lc.findIndex(h => h.includes('datum') || h.includes('date')));
-        const descCol = lc.findIndex(h => h.includes('naam') || h.includes('omschrijving') || h.includes('tegenrekening') || h.includes('description'));
         const dcCol = headers.length > 3 ? 3 : lc.findIndex(h => h.includes('bij') || h.includes('af') || h.includes('richting'));
         const amtCol = lc.findIndex(h => h.includes('bedrag') || h.includes('amount'));
+        const resolvedDc = dcCol !== -1 ? dcCol : 3;
+        const resolvedAmt = amtCol !== -1 ? amtCol : Math.min(4, headers.length - 1);
+        const exclude = new Set([dateCol, resolvedDc, resolvedAmt].filter(i => i >= 0));
+        const descCols = detectDescColumns(headers, rows, exclude);
 
-        return {
-          name: fileName,
-          headers,
-          rows,
-          dateCol,
-          descCol: descCol !== -1 ? descCol : 1,
-          dcCol: dcCol !== -1 ? dcCol : 3,
-          amtCol: amtCol !== -1 ? amtCol : Math.min(4, headers.length - 1)
-        };
+        return { name: fileName, headers, rows, dateCol, dcCol: resolvedDc, amtCol: resolvedAmt, descCols };
       }
 
-      function populateColumnSelects() {
+      function populateColumnControls() {
         const f = loadedFiles[0];
         if (!f) return;
         const opts = f.headers.map((h, i) => `<option value="${i}">Kolom ${colLetter(i)} (${esc(h || 'leeg')})</option>`).join('');
@@ -812,6 +1013,21 @@
         amtSel.innerHTML = opts;
         dcSel.value = String(f.dcCol);
         amtSel.value = String(f.amtCol);
+
+        const firstRow = f.rows[0] || [];
+        const selectedSet = new Set(f.descCols || []);
+        document.getElementById('csv-desc-chips').innerHTML = f.headers.map((h, i) => {
+          const sampleVal = String(firstRow[i] ?? '').trim();
+          const checked = selectedSet.has(i) ? 'checked' : '';
+          return `
+            <label class="col-chip ${checked ? 'selected' : ''}">
+              <input type="checkbox" data-desc-col="${i}" ${checked} />
+              <div>
+                <div><b>${colLetter(i)}</b> · ${esc(h || 'leeg')}</div>
+                <div class="col-sample">${esc(sampleVal.slice(0, 48) || '—')}</div>
+              </div>
+            </label>`;
+        }).join('');
       }
 
       function rebuildCSVPreview() {
@@ -824,6 +1040,7 @@
         let skippedOwn = 0;
 
         loadedFiles.forEach(f => {
+          const sourceLabels = (f.descCols || []).map(i => `${colLetter(i)} (${f.headers[i] || 'kolom'})`).join(' + ') || 'fallback';
           f.rows.forEach(r => {
             const rawAmt = r[f.amtCol];
             const euNum = parseEuAmount(rawAmt);
@@ -833,7 +1050,7 @@
             const dir = f.dcCol >= 0 ? parseDirectionColD(dcRaw) : 0;
             const signedAmount = dir === -1 ? -Math.abs(euNum) : dir === 1 ? Math.abs(euNum) : euNum;
 
-            const desc = (r[f.descCol] || 'Transactie').trim();
+            const desc = buildDescription(r, f);
             if (skipOwn && /spaarrekening|eigen rekening|internal transfer|overboeking eigen/i.test(desc)) {
               skippedOwn++; return;
             }
@@ -841,6 +1058,7 @@
             parsedTxs.push({
               date: (r[f.dateCol] || '').trim(),
               desc,
+              sources: sourceLabels,
               dc: dcRaw || (signedAmount < 0 ? 'Afschrijving' : 'Bijschrijving'),
               raw: rawAmt,
               amount: signedAmount
@@ -864,7 +1082,8 @@
         document.getElementById('csv-sample-body').innerHTML = parsedTxs.slice(0, 6).map(t => `
           <tr>
             <td class="tabular">${esc(t.date)}</td>
-            <td>${esc(t.desc.slice(0, 30))}</td>
+            <td>${esc(t.desc)}</td>
+            <td style="color:var(--text-secondary);">${esc(t.sources)}</td>
             <td>${esc(t.dc)}</td>
             <td class="tabular">${esc(t.raw)}</td>
             <td class="tabular" style="font-weight:600;color:${t.amount < 0 ? 'var(--red)' : 'var(--green)'};">${t.amount < 0 ? '-' : '+'}${fmt(Math.abs(t.amount))}</td>
@@ -876,29 +1095,32 @@
       function applyCSV(mode) {
         if (!parsedTxs.length) return toast('Geen transacties om in te lezen');
         const months = Math.max(0.2, Number(document.getElementById('csv-months').value) || 1);
-        const expGroups = {}, incGroups = {};
+        const expGroups = new Map(), incGroups = new Map();
 
         parsedTxs.forEach(t => {
-          const key = t.desc.split(/\s+/).slice(0, 3).join(' ').slice(0, 36) || 'Overig';
-          if (t.amount < 0) expGroups[key] = (expGroups[key] || 0) + Math.abs(t.amount);
-          else incGroups[key] = (incGroups[key] || 0) + t.amount;
+          const key = normalizeGroupKey(t.desc);
+          const target = t.amount < 0 ? expGroups : incGroups;
+          const prev = target.get(key) || { name: t.desc, sum: 0 };
+          prev.sum += Math.abs(t.amount);
+          if (t.desc.length > prev.name.length) prev.name = t.desc;
+          target.set(key, prev);
         });
 
-        const newExps = Object.entries(expGroups).sort((a, b) => b[1] - a[1]).slice(0, 20).map(([name, sum], i) => ({
+        const newExps = Array.from(expGroups.values()).sort((a, b) => b.sum - a.sum).slice(0, 20).map((g, i) => ({
           id: 'csv_e_' + Date.now() + '_' + i,
-          name,
-          amount: Math.round(sum / months),
-          type: /hypotheek|huur|energie|water|verzekering|zorg|abonnement|internet|telefoon/i.test(name) ? 'Vast' : 'Variabel'
+          name: g.name,
+          amount: Math.round(g.sum / months),
+          type: /hypotheek|huur|energie|water|verzekering|zorg|abonnement|internet|telefoon/i.test(g.name) ? 'Vast' : 'Variabel'
         }));
-        const newIncs = Object.entries(incGroups).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([name, sum], i) => ({
+        const newIncs = Array.from(incGroups.values()).sort((a, b) => b.sum - a.sum).slice(0, 8).map((g, i) => ({
           id: 'csv_i_' + Date.now() + '_' + i,
-          name,
-          amount: Math.round(sum / months)
+          name: g.name,
+          amount: Math.round(g.sum / months)
         }));
 
         state.expenses = mode === 'replace' ? newExps : state.expenses.concat(newExps);
         state.incomes = mode === 'replace' ? newIncs : state.incomes.concat(newIncs);
-        save(); renderOverview(); renderScenario();
+        save(); renderOverview(); renderScenario(); renderForecast();
         document.getElementById('sheet-csv').classList.remove('open');
         toast(`${newIncs.length} bijschrijvingen & ${newExps.length} afschrijvingen verwerkt`);
       }
@@ -918,7 +1140,7 @@
           s.textContent = 'Geen geldige CSV-regels gevonden.';
           return;
         }
-        populateColumnSelects();
+        populateColumnControls();
         rebuildCSVPreview();
       });
 
@@ -932,8 +1154,22 @@
         loadedFiles.forEach(f => { f.amtCol = col; });
         rebuildCSVPreview();
       });
+      document.getElementById('csv-desc-chips').addEventListener('change', function () {
+        const selected = Array.from(document.querySelectorAll('#csv-desc-chips input[type="checkbox"]:checked'))
+          .map(el => parseInt(el.dataset.descCol, 10));
+        loadedFiles.forEach(f => { f.descCols = selected; });
+        populateColumnControls();
+        rebuildCSVPreview();
+      });
       document.getElementById('csv-months').addEventListener('input', rebuildCSVPreview);
       document.getElementById('csv-skip-own').addEventListener('change', rebuildCSVPreview);
+
+      document.getElementById('input-buffer').addEventListener('input', function (e) {
+        state.buffer = Number(e.target.value) || 0;
+        save();
+        renderForecast();
+        renderScenario();
+      });
 
       function applyTheme() {
         document.documentElement.setAttribute('data-theme', state.theme);
@@ -950,7 +1186,9 @@
           document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b === tBtn));
           document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + tab));
           window.scrollTo(0, 0);
-          tab === 'overview' ? renderOverview() : renderScenario();
+          if (tab === 'overview') renderOverview();
+          else if (tab === 'scenario') renderScenario();
+          else renderForecast();
           updateHeader();
           return;
         }
@@ -979,9 +1217,9 @@
           return;
         }
         const delExp = e.target.closest('[data-del-exp]');
-        if (delExp) { state.expenses = state.expenses.filter(x => x.id !== delExp.dataset.delExp); save(); renderOverview(); return; }
+        if (delExp) { state.expenses = state.expenses.filter(x => x.id !== delExp.dataset.delExp); save(); renderOverview(); renderForecast(); return; }
         const delInc = e.target.closest('[data-del-inc]');
-        if (delInc) { state.incomes = state.incomes.filter(x => x.id !== delInc.dataset.delInc); save(); renderOverview(); renderScenario(); return; }
+        if (delInc) { state.incomes = state.incomes.filter(x => x.id !== delInc.dataset.delInc); save(); renderOverview(); renderScenario(); renderForecast(); return; }
 
         const act = e.target.closest('[data-action]');
         if (!act) return;
@@ -991,12 +1229,12 @@
           const name = document.getElementById('f-exp-name').value.trim(), amount = +document.getElementById('f-exp-amt').value;
           if (!name || !amount) return toast('Vul naam en bedrag in');
           state.expenses.push({ id: 'e_' + Date.now(), name, amount, type: document.getElementById('f-exp-type').value });
-          save(); renderOverview(); document.getElementById('sheet-expense').classList.remove('open'); toast('Uitgave opgeslagen');
+          save(); renderOverview(); renderForecast(); document.getElementById('sheet-expense').classList.remove('open'); toast('Uitgave opgeslagen');
         } else if (a === 'save-inc') {
           const name = document.getElementById('f-inc-name').value.trim(), amount = +document.getElementById('f-inc-amt').value;
           if (!name || !amount) return toast('Vul naam en bedrag in');
           state.incomes.push({ id: 'i_' + Date.now(), name, amount });
-          save(); renderOverview(); renderScenario(); document.getElementById('sheet-income').classList.remove('open'); toast('Inkomen opgeslagen');
+          save(); renderOverview(); renderScenario(); renderForecast(); document.getElementById('sheet-income').classList.remove('open'); toast('Inkomen opgeslagen');
         } else if (a === 'save-goal') {
           const name = document.getElementById('f-goal-name').value.trim(), target = +document.getElementById('f-goal-tgt').value;
           const current = +document.getElementById('f-goal-cur').value || 0;
@@ -1006,18 +1244,18 @@
         } else if (a === 'apply-salaries') {
           const p1 = +document.getElementById('scen-p1').value || 0, p2 = +document.getElementById('scen-p2').value || 0;
           state.incomes = [{ id: 'i1', name: 'Salaris Partner 1', amount: p1 }, ...(p2 > 0 ? [{ id: 'i2', name: 'Salaris Partner 2', amount: p2 }] : [])];
-          save(); renderOverview(); renderScenario(); toast('Salarissen overgenomen');
+          save(); renderOverview(); renderScenario(); renderForecast(); toast('Salarissen overgenomen');
         } else if (a === 'load-demo-csv') {
           const demo = [
-            'Datum;Omschrijving;Tegenrekening;Af Bij;Bedrag',
-            '2026-11-01;Salaris Partner 1;NL01DEMO01;Bijschrijving;3.100,00',
-            '2026-11-02;Hypotheek Bank;NL02DEMO02;Afschrijving;1.380,00',
-            '2026-11-05;Albert Heijn;NL03DEMO03;Afschrijving;142,50',
-            '2026-11-12;Energiebedrijf;NL04DEMO04;Afschrijving;210,00',
-            '2026-11-20;Salaris Partner 2;NL05DEMO05;Bijschrijving;2.250,00'
+            'Datum;Tegenpartij;Tegenrekening;Af Bij;Bedrag;Mededelingen',
+            '2026-11-01;Werkgever BV;NL01DEMO01;Bijschrijving;3.100,00;Salaris november',
+            '2026-11-02;Hypotheekbank;NL02DEMO02;Afschrijving;1.380,00;Rente en aflossing',
+            '2026-11-05;Albert Heijn;NL03DEMO03;Afschrijving;142,50;Boodschappen week 45',
+            '2026-11-12;Vattenfall;NL04DEMO04;Afschrijving;210,00;Voorschot stroom en gas',
+            '2026-11-20;Werkgever 2;NL05DEMO05;Bijschrijving;2.250,00;Salaris partner'
           ].join('\n');
           loadedFiles = [parseCSVText(demo, 'demo-kolom-d.csv')];
-          populateColumnSelects();
+          populateColumnControls();
           rebuildCSVPreview();
         } else if (a === 'apply-csv-replace') applyCSV('replace');
         else if (a === 'apply-csv-merge') applyCSV('merge');
@@ -1034,7 +1272,7 @@
             loadedFiles = []; parsedTxs = [];
             document.getElementById('csv-preview-area').style.display = 'none';
             document.getElementById('csv-status').textContent = 'Alle gegevens zijn gewist.';
-            save(); renderOverview(); renderScenario(); toast('Alles gewist');
+            save(); renderOverview(); renderScenario(); renderForecast(); toast('Alles gewist');
           }
         }
       });
@@ -1042,6 +1280,7 @@
       applyTheme();
       renderOverview();
       renderScenario();
+      renderForecast();
     })();
   </script>
 </body>
