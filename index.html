@@ -277,7 +277,7 @@
   <header class="app-header header-on-dark" id="app-header">
     <div class="brand">
       <span>Kompas</span>
-      <span class="brand-badge"><span class="sync-dot" id="hdr-sync-dot"></span>Knab v3.17</span>
+      <span class="brand-badge"><span class="sync-dot" id="hdr-sync-dot"></span>Knab v3.18</span>
     </div>
     <div class="header-actions">
       <button class="icon-btn" type="button" data-open-sheet="triage">Overig</button>
@@ -615,7 +615,7 @@
 
   <div class="sheet-backdrop" id="sheet-triage"><div class="sheet"><div class="sheet-handle"></div><div class="sheet-head"><h3 class="sheet-title">Overig opruimen (per bedrijf)</h3><button class="del-btn" type="button" data-close-sheet>&times;</button></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:center;"><button class="pill-btn pill-primary" type="button" data-action="gemini-categorize" id="gemini-btn">Auto-sorteer met Google Gemini API</button></div><div class="status-box" id="triage-status">Klik per bedrijf op de juiste categorie of auto-sorteer met Gemini (in batches van 40).</div><div class="list-group" id="triage-list"></div></div></div>
 
-  <div class="sheet-backdrop" id="sheet-csv"><div class="sheet"><div class="sheet-handle"></div><div class="sheet-head"><h3 class="sheet-title">Knab / Bank CSV Import</h3><button class="del-btn" type="button" data-close-sheet>&times;</button></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;"><label class="pill-btn pill-primary" style="cursor:pointer;"><span>Kies CSV</span><input type="file" id="csv-file" accept=".csv,.txt,text/csv,application/vnd.ms-excel,application/csv" multiple style="display:none;" /></label><button class="pill-btn pill-ghost" type="button" data-action="demo-csv">Knab Testvoorbeeld</button><button class="pill-btn pill-ghost" type="button" data-action="reset-rules">Reset regels</button><button class="pill-btn pill-danger" type="button" data-action="wipe-confirm" id="wipe-btn">Alles wissen</button></div><div class="status-box" id="csv-status">Knab-kolommen worden automatisch herkend. Opgeslagen regels blijven behouden bij vervangen.</div><div id="csv-area" style="display:none;"><div class="row-3"><div class="field"><label for="csv-date-col">1. Transactiedatum</label><select id="csv-date-col"></select></div><div class="field"><label for="csv-merch-col">2. Tegenrekeninghouder</label><select id="csv-merch-col"></select></div><div class="field"><label for="csv-dc-col">3. CreditDebet</label><select id="csv-dc-col"></select></div></div><div class="row-2"><div class="field"><label for="csv-amt-col">4. Bedrag</label><select id="csv-amt-col"></select></div><div class="field"><label for="csv-note-col">5. Omschrijving</label><select id="csv-note-col"></select></div></div><div class="table-wrap"><table class="csv-table"><thead><tr><th>Maand</th><th>Bedrijf</th><th>Categorie</th><th>Type</th><th>Bedrag</th></tr></thead><tbody id="csv-preview-body"></tbody></table></div><div style="display:flex;gap:10px;"><button class="pill-btn pill-primary" style="flex:1;justify-content:center;" type="button" data-action="import-replace">Vervang transacties</button><button class="pill-btn pill-ghost" style="flex:1;justify-content:center;" type="button" data-action="import-merge">Voeg toe</button></div></div></div></div>
+  <div class="sheet-backdrop" id="sheet-csv"><div class="sheet"><div class="sheet-handle"></div><div class="sheet-head"><h3 class="sheet-title">Knab / Bank CSV Import</h3><button class="del-btn" type="button" data-close-sheet>&times;</button></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;"><label class="pill-btn pill-primary" style="cursor:pointer;"><span>Kies CSV</span><input type="file" id="csv-file" accept=".csv,.txt,text/csv,application/vnd.ms-excel,application/csv" multiple style="display:none;" /></label><button class="pill-btn pill-ghost" type="button" data-action="demo-csv">Knab Testvoorbeeld</button><button class="pill-btn pill-ghost" type="button" data-action="reset-rules">Reset regels</button><button class="pill-btn pill-danger" type="button" data-action="wipe-confirm" id="wipe-btn">Alles wissen</button></div><div class="status-box" id="csv-status">Knab-kolommen (A=Eigen IBAN, B=Datum, D=CreditDebet, E=Bedrag, F=Tegenrekening, G=Tegenpartij, J=Omschrijving) worden automatisch herkend[cite: 4].</div><div id="csv-area" style="display:none;"><div class="row-3"><div class="field"><label for="csv-own-col">Eigen IBAN (A)</label><select id="csv-own-col"></select></div><div class="field"><label for="csv-date-col">Datum (B)</label><select id="csv-date-col"></select></div><div class="field"><label for="csv-dc-col">CreditDebet (D)</label><select id="csv-dc-col"></select></div></div><div class="row-3"><div class="field"><label for="csv-amt-col">Bedrag (E)</label><select id="csv-amt-col"></select></div><div class="field"><label for="csv-counter-col">Tegenrekening (F)</label><select id="csv-counter-col"></select></div><div class="field"><label for="csv-merch-col">Tegenpartij (G)</label><select id="csv-merch-col"></select></div></div><div class="field"><label for="csv-note-col">Omschrijving (J)</label><select id="csv-note-col"></select></div><div class="table-wrap"><table class="csv-table"><thead><tr><th>Maand</th><th>Bedrijf</th><th>Categorie</th><th>Type</th><th>Bedrag</th></tr></thead><tbody id="csv-preview-body"></tbody></table></div><div style="display:flex;gap:10px;"><button class="pill-btn pill-primary" style="flex:1;justify-content:center;" type="button" data-action="import-replace">Vervang transacties</button><button class="pill-btn pill-ghost" style="flex:1;justify-content:center;" type="button" data-action="import-merge">Voeg toe</button></div></div></div></div>
 
   <div class="sheet-backdrop" id="sheet-detail"><div class="sheet"><div class="sheet-handle"></div><div class="sheet-head"><h3 class="sheet-title" id="det-title">Transactie</h3><button class="del-btn" type="button" data-close-sheet>&times;</button></div><div class="field"><label for="det-merchant">Schone naam</label><input id="det-merchant" type="text" /></div><div class="row-2"><div class="field"><label for="det-cat">Categorie</label><select id="det-cat"></select></div><div class="field"><label for="det-role">Type</label><select id="det-role"><option value="vast">Vast</option><option value="variabel">Variabel</option><option value="inkomen">Inkomen</option><option value="negeer">Negeer / Intern</option></select></div></div><label style="display:flex;align-items:center;gap:8px;font-size:13px;margin:6px 0 14px;cursor:pointer;"><input type="checkbox" id="det-apply-all" /><span>Onthoud voor alle transacties met exact deze tegenpartij</span></label><div class="field"><label>Ruwe bankmededeling</label><div class="raw-box" id="det-raw">—</div></div><div style="display:flex;gap:10px;"><button class="pill-btn pill-primary" style="flex:1;justify-content:center;" type="button" data-action="save-detail">Opslaan</button><button class="pill-btn pill-danger" type="button" data-action="delete-detail">Verwijder</button></div></div></div>
 
@@ -679,7 +679,7 @@
         ownAccounts: [],
         baseline: { p1Salary: 3100, p2Salary: 2250, fixedCosts: 1652.5, variableCosts: 307.3, prevFixedCosts: null },
         scenario: { p1New: 3100, p2New: 2250, extraDelta: 0, fixedDelta: 0, baseP1Src: '', baseP2Src: '', scP1Src: '', scP2Src: '', selectedIds: null, basis: 'year12', overrides: {} },
-        profile: { dateCol: 1, merchCol: 6, dcCol: 3, amtCol: 4, noteCol: 9 },
+        profile: { ownCol: 0, dateCol: 1, dcCol: 3, amtCol: 4, counterCol: 5, merchCol: 6, noteCol: 9 },
         merchantRules: {}, customCategories: {},
         pots: [
           { id: 'p1', name: 'Noodbuffer', kind: 'Buffer', current: 9000, target: 15000, monthly: 250, includeBuffer: true, note: 'Knab spaarrekening' },
@@ -726,22 +726,12 @@
       function parseAmount(raw) { var s = String(raw == null ? '' : raw).trim().replace(/[€\s\u00A0]/g, ''); if (!s) return NaN; var lc = s.lastIndexOf(','), ld = s.lastIndexOf('.'); if (lc > -1 && ld > -1) s = lc > ld ? s.replace(/\./g, '').replace(',', '.') : s.replace(/,/g, ''); else if (lc > -1) s = s.replace(/\./g, '').replace(',', '.'); else if (ld > -1 && /^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, ''); var n = parseFloat(s); return Number.isFinite(n) ? n : NaN; }
       function median(vals) { if (!vals.length) return 0; var s = vals.slice().sort(function (a, b) { return a - b; }); var mid = Math.floor(s.length / 2); return s.length % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2; }
 
-      function normalizeOwnAccounts() {
-        return (state.ownAccounts || []).map(function (a) { return String(a || '').replace(/\s+/g, '').toUpperCase(); }).filter(Boolean);
-      }
-      function isOwnIban(iban) {
-        if (!iban) return false;
-        return normalizeOwnAccounts().indexOf(String(iban).replace(/\s+/g, '').toUpperCase()) > -1;
-      }
+      function normalizeOwnAccounts() { return (state.ownAccounts || []).map(function (a) { return String(a || '').replace(/\s+/g, '').toUpperCase(); }).filter(Boolean); }
+      function isOwnIban(iban) { if (!iban) return false; return normalizeOwnAccounts().indexOf(String(iban).replace(/\s+/g, '').toUpperCase()) > -1; }
       function extractCounterIban(tx) {
         var direct = String((tx && tx.rawCounterAccount) || '').replace(/\s+/g, '').toUpperCase();
         var mDirect = direct.match(/[A-Z]{2}\d{2}[A-Z0-9]{8,30}/);
         if (mDirect && !isOwnIban(mDirect[0])) return mDirect[0];
-        var combined = (String((tx && tx.rawMerchant) || '') + ' ' + String((tx && tx.rawNote) || '')).toUpperCase().replace(/\s+/g, '');
-        var matches = combined.match(/[A-Z]{2}\d{2}[A-Z0-9]{8,30}/g) || [];
-        for (var i = 0; i < matches.length; i++) {
-          if (!isOwnIban(matches[i])) return matches[i];
-        }
         return '';
       }
 
@@ -764,17 +754,8 @@
         return 'rn:' + (rn || rm || 'onbekend') + (iban ? '|acc:' + iban : '');
       }
 
-      function merchantKey(txOrRaw) {
-        if (txOrRaw && typeof txOrRaw === 'object') return rawMerchantKey(txOrRaw);
-        return 'rm:' + String(txOrRaw || '').toLowerCase().replace(/\s+/g, ' ').trim();
-      }
-
-      function computeRecurring() {
-        var map = {};
-        state.txs.forEach(function (t) { if (t.amount >= 0) return; var k = rawMerchantKey(t); if (!map[k]) map[k] = {}; map[k][t.month] = true; });
-        recurringKeys = {};
-        Object.keys(map).forEach(function (k) { if (Object.keys(map[k]).length >= 2) recurringKeys[k] = true; });
-      }
+      function merchantKey(txOrRaw) { if (txOrRaw && typeof txOrRaw === 'object') return rawMerchantKey(txOrRaw); return 'rm:' + String(txOrRaw || '').toLowerCase().replace(/\s+/g, ' ').trim(); }
+      function computeRecurring() { var map = {}; state.txs.forEach(function (t) { if (t.amount >= 0) return; var k = rawMerchantKey(t); if (!map[k]) map[k] = {}; map[k][t.month] = true; }); recurringKeys = {}; Object.keys(map).forEach(function (k) { if (Object.keys(map[k]).length >= 2) recurringKeys[k] = true; }); }
 
       function findRule(tx, cleanedKey) {
         var rules = state.merchantRules || {};
@@ -788,15 +769,7 @@
         return null;
       }
 
-      function classifyTx(tx) {
-        var allCats = getAllCategories(), base = resolveBaseName(tx), cleanedKey = base.name.toLowerCase(), rk = rawMerchantKey(tx), iban = extractCounterIban(tx);
-        var userRule = findRule(tx, cleanedKey);
-        var name = base.name, cat = base.cat, role = (tx.amount > 0 && base.role !== 'negeer') ? 'inkomen' : base.role;
-        if (!base.matched && cat !== 'Overig' && role === 'variabel' && recurringKeys[rk]) role = 'vast';
-        if (userRule) { if (userRule.name) name = userRule.name; if (userRule.cat) cat = userRule.cat; if (userRule.role) role = userRule.role; }
-        if (tx.customName) name = tx.customName; if (tx.customCat) cat = tx.customCat; if (tx.customRole) role = tx.customRole;
-        return { key: rk, cleanedKey: cleanedKey, iban: iban, name: name, cat: cat, role: role, color: (allCats[cat] || CATEGORIES['Overig']).color };
-      }
+      function classifyTx(tx) { var allCats = getAllCategories(), base = resolveBaseName(tx), cleanedKey = base.name.toLowerCase(), rk = rawMerchantKey(tx), iban = extractCounterIban(tx); var userRule = findRule(tx, cleanedKey); var name = base.name, cat = base.cat, role = (tx.amount > 0 && base.role !== 'negeer') ? 'inkomen' : base.role; if (!base.matched && cat !== 'Overig' && role === 'variabel' && recurringKeys[rk]) role = 'vast'; if (userRule) { if (userRule.name) name = userRule.name; if (userRule.cat) cat = userRule.cat; if (userRule.role) role = userRule.role; } if (tx.customName) name = tx.customName; if (tx.customCat) cat = tx.customCat; if (tx.customRole) role = tx.customRole; return { key: rk, cleanedKey: cleanedKey, iban: iban, name: name, cat: cat, role: role, color: (allCats[cat] || CATEGORIES['Overig']).color }; }
 
       function getMonths() { return Array.from(new Set(state.txs.map(function (t) { return t.month; }).filter(Boolean))).sort(); }
       function filteredTxs() { return selectedMonth === 'all' ? state.txs : state.txs.filter(function (t) { return t.month === selectedMonth; }); }
@@ -842,23 +815,56 @@
       function parseDir(raw) { var v = String(raw == null ? '' : raw).trim().toLowerCase(); if (!v) return 0; if (v === 'd' || v.indexOf('debet') > -1 || v === '-') return -1; if (v === 'c' || v.indexOf('credit') > -1 || v === '+') return 1; return 0; }
       function toMonth(raw) { var s = String(raw || '').trim(), m; if ((m = s.match(/^(\d{2})[-/](\d{2})[-/](\d{4})/))) return m[3] + '-' + m[2]; if ((m = s.match(/^(\d{4})[-/](\d{2})[-/](\d{2})/))) return m[1] + '-' + m[2]; return currentMonthKey(); }
       function parseFile(text, name) { var clean = String(text || '').replace(/^\uFEFF/, ''), lines = clean.replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n').filter(function (l) { return l.trim(); }); var sample = lines.slice(0, 6).join('\n'), delim = (sample.match(/;/g) || []).length >= (sample.match(/,/g) || []).length ? ';' : ','; var headers = splitCSV(lines[0] || '', delim), rows = lines.slice(1).map(function (l) { return splitCSV(l, delim); }).filter(function (r) { return r.length >= 4; }); return { name: name, headers: headers, rows: rows }; }
-      function populateCSVControls() { var f = loadedFiles[0]; if (!f) return; var opts = f.headers.map(function (h, i) { return '<option value="' + i + '">Kolom ' + colLetter(i) + ' (' + esc(h || 'leeg') + ')</option>'; }).join(''); ['date', 'merch', 'dc', 'amt', 'note'].forEach(function (k, idx) { var el = document.getElementById('csv-' + k + '-col'); el.innerHTML = (k === 'dc' || k === 'note' ? '<option value="-1">Geen</option>' : '') + opts; el.value = String(idx < f.headers.length ? idx : -1); }); }
+
+      function populateCSVControls() {
+        var f = loadedFiles[0]; if (!f) return;
+        var p = state.profile || defaults.profile;
+        var opts = f.headers.map(function (h, i) { return '<option value="' + i + '">Kolom ' + colLetter(i) + ' (' + esc(h || 'leeg') + ')</option>'; }).join('');
+        var map = {
+          'csv-own-col': p.ownCol,
+          'csv-date-col': p.dateCol,
+          'csv-dc-col': p.dcCol,
+          'csv-amt-col': p.amtCol,
+          'csv-counter-col': p.counterCol,
+          'csv-merch-col': p.merchCol,
+          'csv-note-col': p.noteCol
+        };
+        Object.keys(map).forEach(function (id) {
+          var el = document.getElementById(id); if (!el) return;
+          el.innerHTML = '<option value="-1">Geen</option>' + opts;
+          var val = map[id];
+          el.value = String(val < f.headers.length ? val : -1);
+        });
+      }
+
       function rebuildDraft() {
-        var f = loadedFiles[0]; if (!f) return; var p = state.profile; draftTxs = [];
-        var ownAccIdx = f.headers.findIndex(function (h) { return /rekeningnummer|eigen\s*iban|iban\s*rekening/i.test(String(h || '')); });
-        var counterIdx = f.headers.findIndex(function (h) { return /tegenrekening|counter\s*iban|iban\s*tegen/i.test(String(h || '')); });
+        var f = loadedFiles[0]; if (!f) return;
+        var p = {
+          ownCol: +document.getElementById('csv-own-col').value,
+          dateCol: +document.getElementById('csv-date-col').value,
+          dcCol: +document.getElementById('csv-dc-col').value,
+          amtCol: +document.getElementById('csv-amt-col').value,
+          counterCol: +document.getElementById('csv-counter-col').value,
+          merchCol: +document.getElementById('csv-merch-col').value,
+          noteCol: +document.getElementById('csv-note-col').value
+        };
+        state.profile = p;
+        var ownSet = new Set(normalizeOwnAccounts());
+        draftTxs = [];
         f.rows.forEach(function (r, idx) {
           var num = parseAmount(r[p.amtCol]); if (!Number.isFinite(num) || num === 0) return;
           var dir = p.dcCol >= 0 ? parseDir(r[p.dcCol] || '') : 0, amt = dir === -1 ? -Math.abs(num) : (dir === 1 ? Math.abs(num) : num);
-          var merch = String(r[p.merchCol] || 'Onbekend').trim();
+          var ownIban = p.ownCol >= 0 ? String(r[p.ownCol] || '').replace(/\s+/g, '').toUpperCase() : '';
+          if (ownIban) ownSet.add(ownIban);
+          var counterIban = p.counterCol >= 0 ? String(r[p.counterCol] || '').replace(/\s+/g, '').toUpperCase() : '';
+          if (ownSet.has(counterIban)) counterIban = '';
+          var merch = p.merchCol >= 0 ? String(r[p.merchCol] || '').trim() : '';
           var note = p.noteCol >= 0 ? String(r[p.noteCol] || '').trim() : '';
-          var ownIban = ownAccIdx >= 0 ? String(r[ownAccIdx] || '').replace(/\s+/g, '').toUpperCase() : '';
-          if (ownIban && !isOwnIban(ownIban)) { state.ownAccounts = Array.from(new Set((state.ownAccounts || []).concat([ownIban]))); }
-          var counterIban = counterIdx >= 0 ? String(r[counterIdx] || '').replace(/\s+/g, '').toUpperCase() : '';
-          draftTxs.push({ id: 'csv_' + Date.now() + '_' + idx, month: toMonth(r[p.dateCol]), date: String(r[p.dateCol] || '').trim(), rawMerchant: merch, rawCounterAccount: counterIban, rawNote: note, amount: amt });
+          draftTxs.push({ id: 'csv_' + Date.now() + '_' + idx, month: toMonth(r[p.dateCol]), date: String(r[p.dateCol] || '').trim(), rawMerchant: merch || 'Onbekend', rawCounterAccount: counterIban, rawNote: note, amount: amt });
         });
+        state.ownAccounts = Array.from(ownSet);
         syncOwnAccountsInput();
-        document.getElementById('csv-status').className = 'status-box ok'; document.getElementById('csv-status').textContent = 'Gelezen: ' + draftTxs.length + ' regels.';
+        document.getElementById('csv-status').className = 'status-box ok'; document.getElementById('csv-status').textContent = 'Gelezen: ' + draftTxs.length + ' regels (' + state.ownAccounts.length + ' eigen IBAN uitgesloten).';
         document.getElementById('csv-preview-body').innerHTML = draftTxs.slice(0, 6).map(function (t) { var c = classifyTx(t); return '<tr><td>' + esc(t.month) + '</td><td>' + esc(c.name) + '</td><td>' + esc(c.cat) + '</td><td>' + esc(c.role) + '</td><td class="tabular">' + fmt(Math.abs(t.amount)) + '</td></tr>'; }).join('');
         document.getElementById('csv-area').style.display = 'block';
       }
@@ -867,14 +873,10 @@
       document.getElementById('toast-undo').addEventListener('click', function () { if (typeof undoAction === 'function') { var fn = undoAction; undoAction = null; document.getElementById('toast').classList.remove('show'); fn(); } });
 
       var ownBox = document.getElementById('own-ibans');
-      if (ownBox) {
-        ownBox.addEventListener('input', function () {
-          state.ownAccounts = ownBox.value.split(/[\n,;]+/).map(function (s) { return s.replace(/\s+/g, '').toUpperCase(); }).filter(Boolean);
-          save(); safeRender();
-        });
-      }
+      if (ownBox) { ownBox.addEventListener('input', function () { state.ownAccounts = ownBox.value.split(/[\n,;]+/).map(function (s) { return s.replace(/\s+/g, '').toUpperCase(); }).filter(Boolean); save(); safeRender(); }); }
 
       document.addEventListener('change', function (e) {
+        if (e.target.closest('#csv-own-col,#csv-date-col,#csv-dc-col,#csv-amt-col,#csv-counter-col,#csv-merch-col,#csv-note-col')) { rebuildDraft(); return; }
         var costBox = e.target.closest('[data-sc-cost]');
         if (costBox) { var id = costBox.dataset.scCost, list = Array.isArray(state.scenario.selectedIds) ? state.scenario.selectedIds.slice() : [], idx = list.indexOf(id); if (costBox.checked && idx === -1) list.push(id); if (!costBox.checked && idx > -1) list.splice(idx, 1); state.scenario.selectedIds = list; save(); renderScenarioTotalsOnly(renderScenarioCostPicker()); return; }
         var ovInp = e.target.closest('[data-cost-override]');
@@ -910,15 +912,7 @@
           else if (a === 'run-local-coach') { var m2 = calcMetrics(), effB = getEffectiveBuffer(), rate2 = m2.inc > 0 ? Math.round((m2.free / m2.inc) * 100) : 0; document.getElementById('ai-answer').innerHTML = '<b>Lokale check</b> — Spaarquote: ' + rate2 + '% (' + fmt(m2.free) + '/mnd) · Buffer: ' + (effB / Math.max(1, m2.exp)).toFixed(1).replace('.', ',') + ' mnd (' + fmt(effB) + ').'; }
           else if (a === 'save-pot') { var pn = document.getElementById('p-name').value.trim(); if (!pn) return toast('Vul een naam in'); var pedit = document.getElementById('p-edit-id').value; var pPayload = { id: pedit || ('p_' + Date.now()), name: pn, kind: document.getElementById('p-kind').value, current: parseAmount(document.getElementById('p-cur').value) || 0, target: parseAmount(document.getElementById('p-tgt').value) || 0, monthly: parseAmount(document.getElementById('p-monthly').value) || 0, note: document.getElementById('p-note').value.trim(), includeBuffer: document.getElementById('p-inc-buf').checked }; if (pedit) state.pots = (state.pots || []).map(function (x) { return x.id === pedit ? pPayload : x; }); else { state.pots = state.pots || []; state.pots.push(pPayload); } save(); safeRender(); document.getElementById('sheet-pot').classList.remove('open'); toast('Spaarpotje opgeslagen'); }
           else if (a === 'save-contract') { var cn = document.getElementById('c-name').value.trim(); if (!cn) return toast('Vul een naam in'); var editId = document.getElementById('c-edit-id').value; var payload = { id: editId || ('c_' + Date.now()), name: cn, type: document.getElementById('c-type').value, startDate: document.getElementById('c-start').value, termMonths: Math.max(0, parseInt(document.getElementById('c-months').value, 10) || 0), noticeDays: Math.max(0, parseInt(document.getElementById('c-notice').value, 10) || 0), amount: Math.abs(parseAmount(document.getElementById('c-amt').value) || 0), ratePct: parseAmount(document.getElementById('c-rate').value) || 0, includeFixed: document.getElementById('c-include').checked, note: document.getElementById('c-note').value.trim() }; if (editId) state.contracts = state.contracts.map(function (x) { return x.id === editId ? payload : x; }); else state.contracts.push(payload); save(); safeRender(); document.getElementById('sheet-contract').classList.remove('open'); toast('Contract opgeslagen'); }
-          else if (a === 'save-detail') {
-            var tx = state.txs.find(function (x) { return x.id === activeDetailId; }); if (!tx) return;
-            var nm = document.getElementById('det-merchant').value.trim(), ct = document.getElementById('det-cat').value, rl = document.getElementById('det-role').value;
-            var iban = extractCounterIban(tx), rkExact = rawMerchantKey(tx);
-            if (document.getElementById('det-apply-all').checked) { state.merchantRules[rkExact] = { name: nm, cat: ct, role: rl, rawMerchant: tx.rawMerchant || '', iban: iban }; delete tx.customName; delete tx.customCat; delete tx.customRole; }
-            else { tx.customName = nm; tx.customCat = ct; tx.customRole = rl; }
-            save(); safeRender(); renderRulesList(); document.getElementById('sheet-detail').classList.remove('open');
-            toast(document.getElementById('det-apply-all').checked ? 'Regel opgeslagen voor deze tegenpartij' : 'Alleen deze transactie aangepast');
-          }
+          else if (a === 'save-detail') { var tx = state.txs.find(function (x) { return x.id === activeDetailId; }); if (!tx) return; var nm = document.getElementById('det-merchant').value.trim(), ct = document.getElementById('det-cat').value, rl = document.getElementById('det-role').value; var iban = extractCounterIban(tx), rkExact = rawMerchantKey(tx); if (document.getElementById('det-apply-all').checked) { state.merchantRules[rkExact] = { name: nm, cat: ct, role: rl, rawMerchant: tx.rawMerchant || '', iban: iban }; delete tx.customName; delete tx.customCat; delete tx.customRole; } else { tx.customName = nm; tx.customCat = ct; tx.customRole = rl; } save(); safeRender(); renderRulesList(); document.getElementById('sheet-detail').classList.remove('open'); toast(document.getElementById('det-apply-all').checked ? 'Regel opgeslagen voor deze tegenpartij' : 'Alleen deze transactie aangepast'); }
           else if (a === 'delete-detail') { var idxT = state.txs.findIndex(function (x) { return x.id === activeDetailId; }); if (idxT > -1) { var removedT = state.txs.splice(idxT, 1)[0]; save(); safeRender(); document.getElementById('sheet-detail').classList.remove('open'); toast('Transactie verwijderd', function () { state.txs.splice(idxT, 0, removedT); save(); safeRender(); toast('Transactie hersteld'); }); } }
           else if (a === 'save-add') { var rm = document.getElementById('f-name').value.trim(), am = Math.abs(parseAmount(document.getElementById('f-amt').value) || 0), ro = document.getElementById('f-role').value, mo = document.getElementById('f-month').value || currentMonthKey(); if (!rm || !am) return toast('Vul bedrijf en bedrag in'); state.txs.unshift({ id: 'm_' + Date.now(), month: mo, date: mo + '-01', rawMerchant: rm, rawCounterAccount: '', rawNote: 'Handmatig', amount: ro === 'inkomen' ? am : -am, customRole: ro }); document.getElementById('f-name').value = ''; document.getElementById('f-amt').value = ''; save(); safeRender(); document.getElementById('sheet-add').classList.remove('open'); toast('Post opgeslagen'); }
           else if (a === 'reset-rules') { var oldRules = Object.assign({}, state.merchantRules); state.merchantRules = {}; save(); safeRender(); renderRulesList(); toast('Regels gewist', function () { state.merchantRules = oldRules; save(); safeRender(); renderRulesList(); }); }
