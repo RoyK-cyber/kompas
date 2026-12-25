@@ -142,6 +142,13 @@
     .coach-list { margin: 8px 0 0; padding-left: 18px; font-size: 13px; line-height: 1.55; color: var(--text); }
     .coach-list li { margin-bottom: 4px; }
 
+    .ai-prose { font-size: 14px; line-height: 1.55; color: var(--text); }
+    .ai-prose h3 { margin: 14px 0 6px; font-size: 15px; font-weight: 700; letter-spacing: -0.01em; }
+    .ai-prose h3:first-child { margin-top: 0; }
+    .ai-prose p { margin: 0 0 10px; }
+    .ai-prose ul { margin: 4px 0 12px; padding-left: 18px; }
+    .ai-prose li { margin-bottom: 5px; }
+
     .donut-layout { display: grid; grid-template-columns: 1fr; gap: 20px; align-items: center; }
     @media (min-width: 680px) { .donut-layout { grid-template-columns: 210px 1fr; } }
     .donut-wrap { position: relative; width: 196px; height: 196px; margin: 0 auto; }
@@ -244,7 +251,7 @@
   <header class="app-header header-on-dark" id="app-header">
     <div class="brand">
       <span>Kompas</span>
-      <span class="brand-badge">Knab v2.5</span>
+      <span class="brand-badge">Knab v2.6</span>
     </div>
     <div class="header-actions">
       <button class="icon-btn" type="button" data-open-sheet="triage">Overig</button>
@@ -431,7 +438,7 @@
           </div>
         </div>
         <div class="status-box" id="ai-vault-preview">Geanonimiseerde context: alleen totalen &amp; categorieën, geen IBAN's of namen.</div>
-        <div class="bento-card" id="ai-answer" style="margin-bottom:20px;">Stel een vraag of sorteer Overig om Gemini te gebruiken.</div>
+        <div class="bento-card ai-prose" id="ai-answer" style="margin-bottom:20px;">Stel een vraag of sorteer Overig om Gemini te gebruiken.</div>
 
         <div class="section-head">
           <h2 class="section-title">Opgeslagen regels</h2>
@@ -775,6 +782,21 @@
         document.getElementById('theme-color-meta').setAttribute('content', onDark ? '#0A0A0C' : (state.theme === 'dark' ? '#050608' : '#FFFFFF'));
       }
 
+      function formatAiMarkdown(raw) {
+        var lines = String(raw || '').replace(/\r\n/g, '\n').split('\n');
+        var html = '', inList = false;
+        function inlineFmt(str) { return esc(str).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>'); }
+        for (var i = 0; i < lines.length; i++) {
+          var line = lines[i].trim();
+          if (!line) { if (inList) { html += '</ul>'; inList = false; } continue; }
+          if (/^#{1,3}\s+/.test(line)) { if (inList) { html += '</ul>'; inList = false; } html += '<h3>' + inlineFmt(line.replace(/^#{1,3}\s+/, '')) + '</h3>'; }
+          else if (/^[-*•]\s+/.test(line)) { if (!inList) { html += '<ul>'; inList = true; } html += '<li>' + inlineFmt(line.replace(/^[-*•]\s+/, '')) + '</li>'; }
+          else { if (inList) { html += '</ul>'; inList = false; } html += '<p>' + inlineFmt(line) + '</p>'; }
+        }
+        if (inList) html += '</ul>';
+        return html || '<p>Geen antwoord ontvangen.</p>';
+      }
+
       function getOverigGroups() {
         var map = {};
         state.txs.forEach(function (t) {
@@ -1109,9 +1131,23 @@
             var btn2 = document.getElementById('gemini-coach-btn'); btn2.textContent = 'Gemini denkt na...';
             var ctx = 'Selectie: ' + selectedMonth + ', Inkomen: ' + fmt(m.inc) + ', Vast: ' + fmt(m.fixed) + ', Variabel: ' + fmt(m.variable) + ', Vrij: ' + fmt(m.free) + ', Buffer: ' + fmt(state.buffer) + ', Categorieën: ' + JSON.stringify(m.catTotals);
             document.getElementById('ai-vault-preview').textContent = 'Geanonimiseerd verstuurd: ' + ctx;
-            var ans = await callGemini('Je bent een nuchtere Nederlandse financiële coach. ' + ctx + '\nVraag: ' + q, false);
+            var coachSystem = [
+              'Je bent een nuchtere, scherpe Nederlandse financiële coach.',
+              'Gebruik GEEN muur van tekst. Schrijf altijd exact in deze structuur met Markdown:',
+              '### Kernbeeld',
+              '1-2 korte zinnen over ruimte, spaarquote en buffer.',
+              '### Top 3 verbeterpunten',
+              '- **Punt**: concreet advies + indicatief effect in euro per maand.',
+              '### Aandachtspunten (hypotheek, leningen, lease & buffer)',
+              '- Korte bullets over risico\'s en buffers.',
+              '### Actie deze maand',
+              'Eén concrete stap.'
+            ].join('\n');
+            var ans = await callGemini(coachSystem + '\n\nContext: ' + ctx + '\nVraag: ' + q, false);
             btn2.textContent = 'Vraag aan Gemini Coach';
-            document.getElementById('ai-answer').textContent = ans || 'Geen antwoord ontvangen.';
+            var outEl = document.getElementById('ai-answer');
+            outEl.className = 'bento-card ai-prose';
+            outEl.innerHTML = formatAiMarkdown(ans);
           }
           else if (a === 'save-detail') {
             var tx = state.txs.find(function (x) { return x.id === activeDetailId; }); if (!tx) return;
@@ -1151,7 +1187,9 @@
           }
           else if (a === 'run-local-coach') {
             var m2 = calcMetrics(), rate2 = m2.inc > 0 ? Math.round((m2.free / m2.inc) * 100) : 0;
-            document.getElementById('ai-answer').innerHTML = '<b>Lokale check:</b> Spaarquote is <b>' + rate2 + '%</b> (' + fmt(m2.free) + '/mnd) en je buffer dekt <b>' + (state.buffer / Math.max(1, m2.exp)).toFixed(1).replace('.', ',') + ' maanden</b>.';
+            var outLocal = document.getElementById('ai-answer');
+            outLocal.className = 'bento-card ai-prose';
+            outLocal.innerHTML = '<h3>Lokale check</h3><ul><li><b>Spaarquote:</b> ' + rate2 + '% (' + fmt(m2.free) + '/mnd)</li><li><b>Bufferdekking:</b> ' + (state.buffer / Math.max(1, m2.exp)).toFixed(1).replace('.', ',') + ' maanden</li></ul>';
           }
           else if (a === 'encrypt-pack') { var pass = document.getElementById('sync-pass').value; if (pass.length < 6) return toast('Minimaal 6 tekens'); document.getElementById('sync-blob').value = await cryptoPack(true, pass, JSON.stringify(state)); toast('Versleuteld'); }
           else if (a === 'decrypt-pack') { var pass2 = document.getElementById('sync-pass').value, blob = document.getElementById('sync-blob').value; if (!pass2 || !blob) return toast('Vul wachtwoord en pakket in'); state = Object.assign({}, defaults, JSON.parse(await cryptoPack(false, pass2, blob))); save(); safeRender(); renderRulesList(); toast('Pakket geladen'); }
