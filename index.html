@@ -68,7 +68,7 @@
     }
     .tabular { font-variant-numeric: tabular-nums; white-space: nowrap; }
 
-    /* Header */
+    /* Dynamic Header */
     .app-header {
       position: fixed; top: 0; left: 0; right: 0; z-index: 40;
       height: calc(56px + var(--safe-top)); padding: var(--safe-top) 20px 0;
@@ -106,13 +106,13 @@
       background:
         radial-gradient(70% 60% at 82% 20%, rgba(41, 151, 255, 0.10) 0%, transparent 65%),
         linear-gradient(180deg, var(--melt-1) 0%, var(--bg) 52%, var(--melt-2) 100%);
-      padding: 28px 20px 34px;
+      padding: 26px 20px 32px;
     }
     .melt-band-2 {
       background:
         radial-gradient(75% 65% at 18% 35%, rgba(255, 159, 10, 0.10) 0%, transparent 65%),
         linear-gradient(180deg, var(--melt-2) 0%, var(--bg-alt) 55%, var(--bg) 100%);
-      padding: 28px 20px 34px;
+      padding: 26px 20px 32px;
     }
     .band-top { padding-top: calc(80px + var(--safe-top)); }
     .hero-inner, .band-inner { max-width: 980px; margin: 0 auto; }
@@ -162,8 +162,9 @@
     .bento-card { background: var(--surface); backdrop-filter: blur(14px); border: 0.5px solid var(--border); border-radius: var(--radius-md); padding: 16px; }
     .bento-label { font-size: 12px; color: var(--text-secondary); margin-bottom: 6px; font-weight: 500; }
     .bento-value { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
+    .bento-sub { font-size: 12px; color: var(--text-tertiary); margin-top: 2px; }
 
-    /* Category Donut & Bars */
+    /* Donut */
     .donut-layout { display: grid; grid-template-columns: 1fr; gap: 20px; align-items: center; }
     @media (min-width: 680px) { .donut-layout { grid-template-columns: 210px 1fr; } }
     .donut-wrap { position: relative; width: 196px; height: 196px; margin: 0 auto; }
@@ -177,19 +178,29 @@
     .cat-row.active { border-color: var(--accent); }
     .dot { width: 10px; height: 10px; border-radius: 999px; display: inline-block; margin-right: 8px; flex-shrink: 0; }
 
-    /* Clean Dyme-style Transaction List */
+    /* Circular Goal Rings */
+    .goals-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(225px, 1fr)); gap: 12px; }
+    .goal-card {
+      display: flex; align-items: center; gap: 14px;
+      background: var(--surface); border: 0.5px solid var(--border); border-radius: var(--radius-md); padding: 14px;
+    }
+    .ring-wrap { position: relative; width: 64px; height: 64px; flex-shrink: 0; }
+    .ring-label { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; }
+
+    /* Lists */
     .list-group { background: var(--surface); border-radius: var(--radius-md); border: 0.5px solid var(--border); overflow: hidden; }
+    .list-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 13px 16px; border-bottom: 0.5px solid var(--border); }
+    .list-row:last-child { border-bottom: 0; }
     .tx-row {
       display: flex; align-items: center; justify-content: space-between; gap: 12px;
       padding: 13px 16px; border-bottom: 0.5px solid var(--border); cursor: pointer;
-      transition: background 140ms ease;
     }
     .tx-row:hover { background: rgba(120, 120, 128, 0.06); }
     .tx-row:last-child { border-bottom: 0; }
     .tx-avatar {
       width: 38px; height: 38px; border-radius: 12px; flex-shrink: 0;
       display: flex; align-items: center; justify-content: center;
-      font-size: 14px; font-weight: 700; color: #fff;
+      font-size: 13px; font-weight: 700; color: #fff;
     }
     .tx-main { min-width: 0; flex: 1; }
     .tx-merchant { font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -206,6 +217,7 @@
     .segmented { display: flex; background: rgba(120,120,128,0.14); padding: 3px; border-radius: 12px; gap: 2px; margin-bottom: 14px; }
     .seg-btn { flex: 1; border: 0; background: transparent; color: var(--text-secondary); padding: 8px 10px; border-radius: 9px; font-size: 13px; font-weight: 600; cursor: pointer; }
     .seg-btn.active { background: var(--surface); color: var(--text); box-shadow: 0 1px 4px rgba(0,0,0,0.1); }
+    .alloc-bar { height: 10px; border-radius: 999px; overflow: hidden; display: flex; background: var(--border); margin: 10px 0 12px; }
 
     /* Forecast */
     .chart-card { background: #11131A; border: 0.5px solid rgba(255,255,255,0.12); border-radius: var(--radius-lg); padding: 18px; color: #F5F5F7; }
@@ -217,7 +229,7 @@
     .dock {
       pointer-events: auto; display: flex; gap: 2px; padding: 5px; border-radius: 999px;
       background: var(--dock-bg); backdrop-filter: saturate(180%) blur(24px); -webkit-backdrop-filter: saturate(180%) blur(24px);
-      border: 0.5px solid var(--border); box-shadow: 0 10px 30px rgba(0,0,0,0.16); max-width: 460px; width: 100%;
+      border: 0.5px solid var(--border); box-shadow: 0 10px 30px rgba(0,0,0,0.16); max-width: 540px; width: 100%;
     }
     .tab-btn { flex: 1; border: 0; background: transparent; color: var(--text-secondary); border-radius: 999px; padding: 8px 4px; font-size: 11px; font-weight: 600; cursor: pointer; min-height: 46px; }
     .tab-btn.active { background: var(--text); color: var(--bg); }
@@ -232,14 +244,14 @@
 
     .field { margin-bottom: 12px; }
     .field label { display: block; font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-bottom: 5px; }
-    .field input, .field select { width: 100%; padding: 11px 12px; border-radius: 12px; border: 0.5px solid var(--border); background: var(--bg-alt); color: var(--text); font-size: 15px; font-family: inherit; }
+    .field input, .field select, .field textarea { width: 100%; padding: 11px 12px; border-radius: 12px; border: 0.5px solid var(--border); background: var(--bg-alt); color: var(--text); font-size: 15px; font-family: inherit; }
     .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .row-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
     @media (max-width: 620px) { .row-3 { grid-template-columns: 1fr; } }
 
-    .raw-box { padding: 11px 13px; border-radius: 12px; background: var(--bg-alt); border: 0.5px solid var(--border); font-size: 12px; color: var(--text-secondary); line-height: 1.45; word-break: break-word; }
+    .raw-box { padding: 11px 13px; border-radius: 12px; background: var(--bg-alt); border: 0.5px solid var(--border); font-size: 12px; color: var(--text-secondary); line-height: 1.45; white-space: pre-line; word-break: break-word; }
     .table-wrap { overflow-x: auto; border: 0.5px solid var(--border); border-radius: 12px; margin: 12px 0; }
-    table.csv-table { width: 100%; border-collapse: collapse; font-size: 12px; min-width: 620px; }
+    table.csv-table { width: 100%; border-collapse: collapse; font-size: 12px; min-width: 600px; }
     table.csv-table th, table.csv-table td { padding: 8px 10px; text-align: left; border-bottom: 0.5px solid var(--border); }
     table.csv-table th { background: var(--bg-alt); color: var(--text-secondary); }
     .status-box { padding: 11px 14px; border-radius: 12px; font-size: 13px; margin: 10px 0; background: var(--bg-alt); border: 0.5px solid var(--border); }
@@ -277,6 +289,7 @@
         <div class="hero-actions">
           <button class="pill-btn pill-primary" type="button" data-open-sheet="csv">CSV Importeren</button>
           <button class="pill-btn pill-secondary" type="button" data-open-sheet="add">+ Post</button>
+          <button class="pill-btn pill-secondary" type="button" data-open-sheet="goal">+ Spaardoel</button>
         </div>
         <div class="cashflow-bar">
           <div id="bar-fixed" style="background:#2997FF;width:0%"></div>
@@ -293,6 +306,9 @@
 
     <section class="melt-band-1">
       <div class="band-inner">
+        <div class="section-head"><h2 class="section-title">Gezondheidsringen</h2></div>
+        <div class="bento-grid" id="health-rings" style="margin-bottom:26px;"></div>
+
         <div class="section-head"><h2 class="section-title">Uitgaven per categorie</h2></div>
         <div class="donut-layout">
           <div class="donut-wrap">
@@ -310,6 +326,18 @@
 
     <section class="melt-band-2">
       <div class="band-inner">
+        <div class="section-head">
+          <h2 class="section-title">Spaardoelen</h2>
+          <button class="round-add" type="button" data-open-sheet="goal" aria-label="Spaardoel toevoegen">+</button>
+        </div>
+        <div class="goals-grid" id="goals-grid" style="margin-bottom:26px;"></div>
+
+        <div class="section-head">
+          <h2 class="section-title">Contractradar &amp; Agenda (.ics)</h2>
+          <button class="round-add" type="button" data-open-sheet="contract" aria-label="Contract toevoegen">+</button>
+        </div>
+        <div class="list-group" id="contract-list" style="margin-bottom:26px;"></div>
+
         <div class="section-head">
           <h2 class="section-title">Transacties <span style="font-size:13px;font-weight:500;color:var(--text-secondary);">(tik voor detail &amp; regel)</span></h2>
           <button class="round-add" type="button" data-open-sheet="add" aria-label="Post toevoegen">+</button>
@@ -329,24 +357,42 @@
   <main class="view" id="view-scenario">
     <section class="melt-band-1 band-top">
       <div class="band-inner">
-        <h1 class="section-title" style="font-size:30px;margin-bottom:14px;">Scenario &amp; Partnerverdeling</h1>
-        <div class="bento-grid" style="margin-bottom:16px;">
-          <div class="bento-card"><div class="bento-label">Inkomen</div><div class="bento-value tabular" id="sc-inc">€ 0</div></div>
-          <div class="bento-card"><div class="bento-label">Vaste lasten</div><div class="bento-value tabular" id="sc-fixed">€ 0</div></div>
-          <div class="bento-card"><div class="bento-label">Variabel</div><div class="bento-value tabular" id="sc-var">€ 0</div></div>
-          <div class="bento-card"><div class="bento-label">Ruimte</div><div class="bento-value tabular" id="sc-free">€ 0</div></div>
+        <h1 class="section-title" style="font-size:30px;margin-bottom:14px;">Scenario &amp; Managementplan</h1>
+        <div class="bento-card" style="margin-bottom:14px;">
+          <div class="row-2">
+            <div class="field"><label for="sc-p1">Partner 1 netto (€/mnd)</label><input type="number" id="sc-p1" value="3100" step="50" /></div>
+            <div class="field"><label for="sc-p2">Partner 2 netto (€/mnd)</label><input type="number" id="sc-p2" value="2250" step="50" /></div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;">
+            <button class="pill-btn pill-ghost" style="min-height:36px;padding:6px 12px;font-size:12px;" type="button" data-pct="5">+5%</button>
+            <button class="pill-btn pill-ghost" style="min-height:36px;padding:6px 12px;font-size:12px;" type="button" data-pct="10">+10%</button>
+            <button class="pill-btn pill-ghost" style="min-height:36px;padding:6px 12px;font-size:12px;" type="button" data-pct="-20">-1 dag (-20%)</button>
+          </div>
         </div>
+
+        <div class="bento-grid" style="margin-bottom:16px;">
+          <div class="bento-card"><div class="bento-label">Verschil / mnd</div><div class="bento-value tabular" id="sc-diff-m">€ 0</div></div>
+          <div class="bento-card"><div class="bento-label">Verschil / jaar (+8%)</div><div class="bento-value tabular" id="sc-diff-y">€ 0</div></div>
+          <div class="bento-card"><div class="bento-label">Nieuwe ruimte</div><div class="bento-value tabular" id="sc-free">€ 0</div></div>
+          <div class="bento-card"><div class="bento-label">5-jaars effect</div><div class="bento-value tabular" id="sc-5y">€ 0</div></div>
+        </div>
+
         <div class="segmented">
           <button class="seg-btn active" type="button" data-split="ratio">Naar rato (Aanrader)</button>
           <button class="seg-btn" type="button" data-split="even">50 / 50</button>
         </div>
-        <div class="bento-card">
+        <div class="list-group" id="sc-split-list" style="margin-bottom:16px;"></div>
+
+        <div class="bento-card" style="margin-bottom:16px;">
+          <div class="bento-label">Hypotheek- &amp; rentestress (annuïtair 30 jr)</div>
           <div class="row-2">
-            <div class="field"><label for="sc-p1">Partner 1 netto (€/mnd)</label><input type="number" id="sc-p1" value="3100" /></div>
-            <div class="field"><label for="sc-p2">Partner 2 netto (€/mnd)</label><input type="number" id="sc-p2" value="2250" /></div>
+            <div class="field"><label for="mort-loan">Restschuld (€)</label><input type="number" id="mort-loan" step="5000" value="285000" /></div>
+            <div class="field"><label for="mort-rate">Rente (%)</label><input type="number" id="mort-rate" step="0.1" value="4.2" /></div>
           </div>
-          <div id="sc-split-out" class="tabular" style="font-size:14px;font-weight:600;"></div>
+          <div class="tabular" style="font-size:15px;font-weight:700;" id="mort-out">€ 0 / mnd</div>
         </div>
+
+        <div class="bento-card" id="management-plan"></div>
       </div>
     </section>
   </main>
@@ -357,35 +403,85 @@
       <div class="hero-inner">
         <p class="hero-eyebrow">5-Jaars Vermogensprognose</p>
         <h1 class="hero-amount tabular" id="fc-end">€ 0</h1>
-        <p class="hero-subline">Gebaseerd op je actieve maandruimte.</p>
+        <p class="hero-subline">Op basis van je actieve maandruimte (of gekozen maand).</p>
         <div class="chart-card">
           <div class="chart-head">
-            <span style="font-size:12px;color:#A1A1A6;" id="fc-label">Sleep over de grafiek</span>
+            <span style="font-size:12px;color:#A1A1A6;" id="fc-label">Sleep over de grafiek voor maanddetail</span>
             <span class="tabular" style="font-size:15px;font-weight:700;color:#30D158;" id="fc-val"></span>
           </div>
-          <div class="chart-wrap"><svg id="fc-svg" viewBox="0 0 600 210" width="100%" height="210" preserveAspectRatio="none"></svg></div>
+          <div class="chart-wrap"><svg id="fc-svg" viewBox="0 0 600 220" width="100%" height="220" preserveAspectRatio="none"></svg></div>
         </div>
       </div>
     </section>
     <section class="melt-band-1">
       <div class="band-inner">
-        <div class="row-2">
-          <div class="field"><label for="fc-buf">Startbuffer (€)</label><input type="number" id="fc-buf" step="250" /></div>
-          <div class="field"><label for="fc-ret">Jaarrendement (%)</label><input type="number" id="fc-ret" step="0.5" min="0" max="8" /></div>
+        <div class="bento-card" style="margin-bottom:14px;">
+          <div class="row-2">
+            <div class="field" style="margin-bottom:0;"><label for="fc-buf">Startbuffer (€)</label><input type="number" id="fc-buf" step="250" /></div>
+            <div class="field" style="margin-bottom:0;"><label for="fc-ret">Jaarrendement: <span id="fc-ret-label">3,0%</span></label><input type="range" id="fc-ret" min="0" max="8" step="0.5" value="3" /></div>
+          </div>
+        </div>
+        <div class="bento-grid">
+          <div class="bento-card"><div class="bento-label">Maandelijkse inleg</div><div class="bento-value tabular" id="fc-monthly">€ 0</div></div>
+          <div class="bento-card"><div class="bento-label">Bufferdekking</div><div class="bento-value tabular" id="fc-cov">0 mnd</div></div>
+          <div class="bento-card"><div class="bento-label">Na 1 jaar</div><div class="bento-value tabular" id="fc-1y">€ 0</div></div>
+          <div class="bento-card"><div class="bento-label">Na 3 jaar</div><div class="bento-value tabular" id="fc-3y">€ 0</div></div>
         </div>
       </div>
     </section>
   </main>
 
+  <!-- EU-AI -->
+  <main class="view" id="view-ai">
+    <section class="melt-band-1 band-top">
+      <div class="band-inner">
+        <h1 class="section-title" style="font-size:30px;margin-bottom:6px;">EU-AI &amp; Privacy-Kluis</h1>
+        <p style="color:var(--text-secondary);margin:0 0 16px;font-size:14px;">Bedragen worden lokaal afgerond en gemaskeerd vóór een optionele Mistral EU-vraag.</p>
+        <div class="bento-card" style="margin-bottom:14px;">
+          <div class="field"><label for="ai-key">Mistral API-sleutel (optioneel)</label><input type="password" id="ai-key" placeholder="Blijft lokaal" /></div>
+          <div class="field"><label for="ai-prompt">Vraag aan je coach</label><textarea id="ai-prompt" rows="3" placeholder="Waar kan ik maandelijks het makkelijkst op besparen?"></textarea></div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button class="pill-btn pill-primary" type="button" data-action="run-local-coach">Lokale analyse</button>
+            <button class="pill-btn pill-ghost" type="button" data-action="run-mistral">Verstuur geanonimiseerd (Mistral EU)</button>
+          </div>
+        </div>
+        <div class="status-box" id="ai-vault-preview">Privacy-kluis gereed.</div>
+        <div class="bento-card" id="ai-answer">Stel een vraag voor een analyse.</div>
+      </div>
+    </section>
+  </main>
+
+  <!-- SAMEN & BACKUP -->
+  <main class="view" id="view-sync">
+    <section class="melt-band-1 band-top">
+      <div class="band-inner">
+        <h1 class="section-title" style="font-size:30px;margin-bottom:6px;">Samen &amp; Backup</h1>
+        <p style="color:var(--text-secondary);margin:0 0 16px;font-size:14px;">Versleutel je cijfers met AES-256-GCM of download een lokale JSON-kopie.</p>
+        <div class="bento-card">
+          <div class="field"><label for="sync-pass">Wachtwoord (AES-256-GCM)</label><input type="password" id="sync-pass" placeholder="Minimaal 6 tekens" /></div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+            <button class="pill-btn pill-primary" type="button" data-action="encrypt-pack">Versleutel</button>
+            <button class="pill-btn pill-ghost" type="button" data-action="decrypt-pack">Ontsleutel</button>
+            <button class="pill-btn pill-ghost" type="button" data-action="export-json">JSON backup</button>
+          </div>
+          <div class="field" style="margin-bottom:0;"><label for="sync-blob">Versleuteld pakket</label><textarea id="sync-blob" rows="3"></textarea></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- DOCK -->
   <nav class="dock-wrap">
     <div class="dock">
       <button class="tab-btn active" type="button" data-tab="overview">Overzicht</button>
       <button class="tab-btn" type="button" data-tab="scenario">Scenario</button>
       <button class="tab-btn" type="button" data-tab="forecast">Prognose</button>
+      <button class="tab-btn" type="button" data-tab="ai">EU-AI</button>
+      <button class="tab-btn" type="button" data-tab="sync">Samen</button>
     </div>
   </nav>
 
-  <!-- SHEET: CSV IMPORT (5 HELDERE ROLLEN) -->
+  <!-- SHEET: CSV -->
   <div class="sheet-backdrop" id="sheet-csv">
     <div class="sheet">
       <div class="sheet-handle"></div>
@@ -393,9 +489,10 @@
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
         <label class="pill-btn pill-primary" style="cursor:pointer;"><span>Kies CSV</span><input type="file" id="csv-file" accept=".csv,.txt,text/csv" multiple style="display:none;" /></label>
         <button class="pill-btn pill-ghost" type="button" data-action="demo-csv">Testvoorbeeld</button>
-        <button class="pill-btn pill-danger" type="button" data-action="reset-rules">Reset eigen regels</button>
+        <button class="pill-btn pill-ghost" type="button" data-action="reset-rules">Reset regels</button>
+        <button class="pill-btn pill-danger" type="button" data-action="wipe-confirm" id="wipe-btn">Alles wissen</button>
       </div>
-      <div class="status-box" id="csv-status">Bedrijven zoals Albert Heijn, Vattenfall, KPN en Zilveren Kruis worden automatisch opgeschoond en gesorteerd.</div>
+      <div class="status-box" id="csv-status">Kolom D (Bijschrijving = +, Afschrijving = -) stuurt het teken. Bedrijven worden automatisch opgeschoond en gesorteerd.</div>
       <div id="csv-area" style="display:none;">
         <div class="row-3">
           <div class="field"><label for="csv-date-col">1. Datum</label><select id="csv-date-col"></select></div>
@@ -404,11 +501,11 @@
         </div>
         <div class="row-2">
           <div class="field"><label for="csv-amt-col">4. Bedrag</label><select id="csv-amt-col"></select></div>
-          <div class="field"><label for="csv-note-col">5. Mededeling (alleen in detail)</label><select id="csv-note-col"></select></div>
+          <div class="field"><label for="csv-note-col">5. Mededeling (in detail)</label><select id="csv-note-col"></select></div>
         </div>
         <div class="table-wrap">
           <table class="csv-table">
-            <thead><tr><th>Maand</th><th>Herkend bedrijf</th><th>Categorie</th><th>Type</th><th>Bedrag</th></tr></thead>
+            <thead><tr><th>Maand</th><th>Bedrijf</th><th>Categorie</th><th>Type</th><th>Bedrag</th></tr></thead>
             <tbody id="csv-preview-body"></tbody>
           </table>
         </div>
@@ -420,7 +517,7 @@
     </div>
   </div>
 
-  <!-- SHEET: TRANSACTION DETAIL (DYME-STIJL) -->
+  <!-- SHEET: DETAIL -->
   <div class="sheet-backdrop" id="sheet-detail">
     <div class="sheet">
       <div class="sheet-handle"></div>
@@ -442,7 +539,7 @@
     </div>
   </div>
 
-  <!-- SHEET: HANDMATIGE POST -->
+  <!-- SHEET: POST -->
   <div class="sheet-backdrop" id="sheet-add">
     <div class="sheet">
       <div class="sheet-handle"></div>
@@ -457,27 +554,54 @@
     </div>
   </div>
 
+  <!-- SHEET: GOAL -->
+  <div class="sheet-backdrop" id="sheet-goal">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head"><h3 class="sheet-title">Nieuw spaardoel</h3><button class="del-btn" type="button" data-close-sheet>&times;</button></div>
+      <div class="field"><label for="g-name">Naam</label><input id="g-name" type="text" placeholder="Bijv. Noodbuffer" /></div>
+      <div class="row-2">
+        <div class="field"><label for="g-cur">Gespaard (€)</label><input id="g-cur" type="number" value="0" /></div>
+        <div class="field"><label for="g-tgt">Doel (€)</label><input id="g-tgt" type="number" placeholder="10000" /></div>
+      </div>
+      <button class="pill-btn pill-primary" style="width:100%;justify-content:center;" type="button" data-action="save-goal">Opslaan</button>
+    </div>
+  </div>
+
+  <!-- SHEET: CONTRACT -->
+  <div class="sheet-backdrop" id="sheet-contract">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head"><h3 class="sheet-title">Nieuw contract</h3><button class="del-btn" type="button" data-close-sheet>&times;</button></div>
+      <div class="field"><label for="c-name">Naam</label><input id="c-name" type="text" placeholder="Bijv. Energiecontract" /></div>
+      <div class="row-2">
+        <div class="field"><label for="c-date">Opzegdatum</label><input id="c-date" type="date" value="2027-06-01" /></div>
+        <div class="field"><label for="c-amt">Bedrag (€/mnd)</label><input id="c-amt" type="number" value="180" /></div>
+      </div>
+      <button class="pill-btn pill-primary" style="width:100%;justify-content:center;" type="button" data-action="save-contract">Opslaan</button>
+    </div>
+  </div>
+
   <div class="toast" id="toast"></div>
 
   <script>
     (function () {
       'use strict';
-      const KEY = 'kompas_2_0_dyme_v1';
+      const KEY = 'kompas_2_0_complete_v1';
 
       const CATEGORIES = {
-        'Boodschappen':       { color: '#30D158', defRole: 'variabel' },
-        'Wonen & Energie':    { color: '#0A84FF', defRole: 'vast' },
-        'Verzekeringen':      { color: '#5E5CE6', defRole: 'vast' },
-        'Telecom & Abonnement': { color: '#BF5AF2', defRole: 'vast' },
-        'Vervoer & Auto':     { color: '#FF9F0A', defRole: 'variabel' },
-        'Horeca & Uit eten':  { color: '#FF375F', defRole: 'variabel' },
-        'Winkelen':           { color: '#64D2FF', defRole: 'variabel' },
-        'Inkomen':            { color: '#248A3D', defRole: 'inkomen' },
-        'Intern / Sparen':    { color: '#8E8E93', defRole: 'negeer' },
-        'Overig':             { color: '#98989D', defRole: 'variabel' }
+        'Boodschappen':         { color: '#30D158' },
+        'Wonen & Energie':      { color: '#0A84FF' },
+        'Verzekeringen':        { color: '#5E5CE6' },
+        'Telecom & Abonnement': { color: '#BF5AF2' },
+        'Vervoer & Auto':       { color: '#FF9F0A' },
+        'Horeca & Uit eten':    { color: '#FF375F' },
+        'Winkelen':             { color: '#64D2FF' },
+        'Inkomen':              { color: '#248A3D' },
+        'Intern / Sparen':      { color: '#8E8E93' },
+        'Overig':               { color: '#98989D' }
       };
 
-      // Lokale NL-bedrijven & herkenningsregels
       const NL_MERCHANTS = [
         { rx: /albert\s*heijn|\bah\b|ah\s*to\s*go/i, name: 'Albert Heijn', cat: 'Boodschappen', role: 'variabel' },
         { rx: /jumbo/i, name: 'Jumbo', cat: 'Boodschappen', role: 'variabel' },
@@ -498,20 +622,28 @@
       ];
 
       let tab = 'overview', selectedMonth = 'all', roleFilter = 'all', activeCat = 'all', splitMode = 'ratio', activeDetailId = null;
-      let loadedFiles = [], draftTxs = [], fcSeries = [];
+      let loadedFiles = [], draftTxs = [], fcSeries = [], wipeArmed = false, wipeTimer = null;
 
       const defaults = {
         theme: 'light', buffer: 12000, retPct: 3,
         profile: { dateCol: 0, merchCol: 1, dcCol: 3, amtCol: 4, noteCol: 5 },
         merchantRules: {},
+        goals: [
+          { id: 'g1', name: 'Noodbuffer', current: 9000, target: 15000 },
+          { id: 'g2', name: 'Vakantie', current: 1800, target: 3500 }
+        ],
+        contracts: [
+          { id: 'c1', name: 'Energiecontract', date: '2027-06-01', amount: 210 },
+          { id: 'c2', name: 'Zorgpolis', date: '2027-12-15', amount: 310 }
+        ],
         txs: [
           { id: 't1', month: '2026-11', date: '2026-11-01', rawMerchant: 'WERKGEVER BV', rawNote: 'Salaris november', amount: 3100 },
           { id: 't2', month: '2026-11', date: '2026-11-02', rawMerchant: 'SEPA INCASSO HYPOTHEEKBANK', rawNote: 'Rente en aflossing', amount: -1380 },
-          { id: 't3', month: '2026-11', date: '2026-11-06', rawMerchant: 'BEA ALBERT HEIJN 1428 WINTERSWIJK', rawNote: 'Pasnr 014', amount: -142.5 },
+          { id: 't3', month: '2026-11', date: '2026-11-06', rawMerchant: 'BEA ALBERT HEIJN 1428', rawNote: 'Pasnr 014', amount: -142.5 },
           { id: 't4', month: '2026-12', date: '2026-12-01', rawMerchant: 'WERKGEVER BV', rawNote: 'Salaris december', amount: 3100 },
           { id: 't5', month: '2026-12', date: '2026-12-02', rawMerchant: 'SEPA INCASSO HYPOTHEEKBANK', rawNote: 'Rente en aflossing', amount: -1380 },
           { id: 't6', month: '2026-12', date: '2026-12-05', rawMerchant: 'VATTENFALL KLANTNR 99281', rawNote: 'Voorschot energie', amount: -210 },
-          { id: 't7', month: '2026-12', date: '2026-12-08', rawMerchant: 'BEA ALBERT HEIJN 1428 WINTERSWIJK', rawNote: 'Pasnr 014', amount: -164.8 },
+          { id: 't7', month: '2026-12', date: '2026-12-08', rawMerchant: 'BEA ALBERT HEIJN 1428', rawNote: 'Pasnr 014', amount: -164.8 },
           { id: 't8', month: '2026-12', date: '2026-12-10', rawMerchant: 'ZIGGO SERVICES BV', rawNote: 'Internet & TV', amount: -62.5 }
         ]
       };
@@ -529,30 +661,23 @@
         clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove('show'), 2200);
       }
 
-      // Merchant normalization & auto-classification
       function cleanMerchantName(raw) {
         let s = String(raw || '').trim()
           .replace(/^(bea|sepa|incasso|ideal|betaalpas|euroincasso|incasso\s+algemeen)\b[\s:,-]*/i, '')
           .replace(/\b(klantnr|pasnr|nr|iban|bic|bv|n\.v\.|nv|nl\d{2}[a-z0-9]{10,})\b\.?/gi, ' ')
-          .replace(/\b\d{3,}\b/g, ' ')
-          .replace(/\s+/g, ' ').trim();
+          .replace(/\b\d{3,}\b/g, ' ').replace(/\s+/g, ' ').trim();
         if (!s) return 'Onbekend';
         return s.split(' ').slice(0, 3).map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(' ');
       }
-
-      function merchantKey(rawMerchant) {
-        return cleanMerchantName(rawMerchant).toLowerCase();
-      }
+      function merchantKey(rawMerchant) { return cleanMerchantName(rawMerchant).toLowerCase(); }
 
       function classifyTx(tx) {
         const key = merchantKey(tx.rawMerchant);
         const userRule = state.merchantRules[key];
         const combined = `${tx.rawMerchant || ''} ${tx.rawNote || ''}`;
-
         let name = cleanMerchantName(tx.rawMerchant);
         let cat = tx.amount > 0 ? 'Inkomen' : 'Overig';
         let role = tx.amount > 0 ? 'inkomen' : 'variabel';
-
         for (const m of NL_MERCHANTS) {
           if (m.rx.test(combined)) {
             if (m.name) name = m.name;
@@ -561,362 +686,11 @@
             break;
           }
         }
-
-        if (userRule) {
-          if (userRule.name) name = userRule.name;
-          if (userRule.cat) cat = userRule.cat;
-          if (userRule.role) role = userRule.role;
-        }
+        if (userRule) { if (userRule.name) name = userRule.name; if (userRule.cat) cat = userRule.cat; if (userRule.role) role = userRule.role; }
         if (tx.customName) name = tx.customName;
         if (tx.customCat) cat = tx.customCat;
         if (tx.customRole) role = tx.customRole;
-
         return { key, name, cat, role, color: (CATEGORIES[cat] || CATEGORIES['Overig']).color };
       }
 
       function getMonths() { return Array.from(new Set(state.txs.map(t => t.month).filter(Boolean))).sort(); }
-      function filteredTxs() { return selectedMonth === 'all' ? state.txs : state.txs.filter(t => t.month === selectedMonth); }
-
-      function calcMetrics() {
-        const list = filteredTxs();
-        const divisor = selectedMonth === 'all' ? Math.max(1, getMonths().length) : 1;
-        let inc = 0, fixed = 0, variable = 0;
-        const catTotals = {};
-
-        list.forEach(t => {
-          const c = classifyTx(t);
-          if (c.role === 'negeer') return;
-          const a = Math.abs(+t.amount || 0);
-          if (c.role === 'inkomen') inc += a;
-          else {
-            if (c.role === 'vast') fixed += a; else variable += a;
-            catTotals[c.cat] = (catTotals[c.cat] || 0) + a;
-          }
-        });
-
-        inc /= divisor; fixed /= divisor; variable /= divisor;
-        Object.keys(catTotals).forEach(k => { catTotals[k] /= divisor; });
-        return { inc, fixed, variable, exp: fixed + variable, free: inc - (fixed + variable), divisor, catTotals };
-      }
-
-      function updateHeader() {
-        const h = document.getElementById('app-header');
-        const hero = tab === 'overview' ? document.getElementById('overview-hero') : (tab === 'forecast' ? document.getElementById('forecast-hero') : null);
-        const onDark = Boolean(hero && hero.getBoundingClientRect().bottom > 70);
-        h.classList.toggle('header-on-dark', onDark); h.classList.toggle('header-on-light', !onDark);
-        document.getElementById('theme-color-meta').setAttribute('content', onDark ? '#0A0A0C' : (state.theme === 'dark' ? '#050608' : '#FFFFFF'));
-      }
-
-      function renderDonut(m) {
-        const entries = Object.entries(m.catTotals).sort((a, b) => b[1] - a[1]);
-        const totalExp = Math.max(1, m.exp);
-        const r = 72, circ = 2 * Math.PI * r;
-        let off = 0;
-
-        document.getElementById('donut-svg').innerHTML = entries.map(([cat, val]) => {
-          const dash = (val / totalExp) * circ;
-          const color = (CATEGORIES[cat] || CATEGORIES['Overig']).color;
-          const el = `<circle class="donut-seg" data-cat="${esc(cat)}" cx="100" cy="100" r="${r}" fill="none" stroke="${color}" stroke-width="22" stroke-dasharray="${dash.toFixed(1)} ${circ.toFixed(1)}" stroke-dashoffset="${(-off).toFixed(1)}" transform="rotate(-90 100 100)"/>`;
-          off += dash; return el;
-        }).join('');
-
-        const actVal = activeCat !== 'all' ? (m.catTotals[activeCat] || 0) : m.exp;
-        document.getElementById('donut-label').textContent = activeCat !== 'all' ? activeCat : 'Uitgaven';
-        document.getElementById('donut-val').textContent = fmt(actVal);
-        document.getElementById('donut-pct').textContent = Math.round((actVal / totalExp) * 100) + '%';
-
-        document.getElementById('cat-breakdown').innerHTML = entries.map(([cat, val]) => {
-          const color = (CATEGORIES[cat] || CATEGORIES['Overig']).color;
-          return `<div class="cat-row ${activeCat === cat ? 'active' : ''}" data-cat="${esc(cat)}">
-            <span style="display:flex;align-items:center;"><span class="dot" style="background:${color};"></span><b>${esc(cat)}</b></span>
-            <span class="tabular">${fmt(val)} (${Math.round((val / totalExp) * 100)}%)</span>
-          </div>`;
-        }).join('') || '<div class="raw-box">Nog geen uitgaven in deze maand.</div>';
-      }
-
-      function renderOverview() {
-        const months = getMonths();
-        if (selectedMonth !== 'all' && !months.includes(selectedMonth)) selectedMonth = 'all';
-        document.getElementById('month-strip').innerHTML =
-          [`<button class="month-pill ${selectedMonth === 'all' ? 'active' : ''}" type="button" data-month="all">Gemiddelde / Alle</button>`]
-          .concat(months.map(m => `<button class="month-pill ${selectedMonth === m ? 'active' : ''}" type="button" data-month="${m}">${m}</button>`)).join('');
-
-        const m = calcMetrics();
-        document.getElementById('hero-eyebrow').textContent = selectedMonth === 'all' ? `Vrije maandruimte (gem. ${m.divisor} mnd)` : `Vrije ruimte · ${selectedMonth}`;
-        document.getElementById('hero-free').textContent = fmt(m.free);
-        document.getElementById('hero-sub').textContent = `Inkomen ${fmt(m.inc)} · Vast ${fmt(m.fixed)} · Variabel ${fmt(m.variable)}`;
-        document.getElementById('leg-fixed').textContent = fmt(m.fixed);
-        document.getElementById('leg-var').textContent = fmt(m.variable);
-        document.getElementById('leg-inc').textContent = fmt(m.inc);
-
-        const base = Math.max(m.inc, m.exp, 1);
-        document.getElementById('bar-fixed').style.width = Math.min(100, (m.fixed / base) * 100) + '%';
-        document.getElementById('bar-var').style.width = Math.min(100, (m.variable / base) * 100) + '%';
-        document.getElementById('bar-free').style.width = m.free > 0 ? Math.min(100, (m.free / base) * 100) + '%' : '0%';
-
-        renderDonut(m);
-
-        const rows = filteredTxs().filter(t => {
-          const c = classifyTx(t);
-          if (roleFilter !== 'all' && c.role !== roleFilter) return false;
-          if (activeCat !== 'all' && c.cat !== activeCat) return false;
-          return true;
-        });
-
-        document.getElementById('tx-list').innerHTML = rows.map(t => {
-          const c = classifyTx(t);
-          const sign = c.role === 'inkomen' ? '+' : '-';
-          const amtColor = c.role === 'inkomen' ? 'var(--green)' : (c.role === 'negeer' ? 'var(--text-tertiary)' : 'var(--text)');
-          const badgeCls = c.role === 'vast' ? 'badge-vast' : (c.role === 'inkomen' ? 'badge-inc' : (c.role === 'negeer' ? 'badge-neg' : ''));
-          return `<div class="tx-row" data-open-detail="${esc(t.id)}">
-            <div class="tx-avatar" style="background:${c.color};">${esc(c.name.slice(0, 2).toUpperCase())}</div>
-            <div class="tx-main">
-              <div class="tx-merchant">${esc(c.name)}</div>
-              <div class="tx-sub"><span>${esc(c.cat)}</span><span class="badge ${badgeCls}">${esc(c.role)}</span></div>
-            </div>
-            <div class="tx-right">
-              <div class="tx-amt tabular" style="color:${amtColor};">${sign}${fmt(Math.abs(t.amount))}</div>
-              <div class="tx-date tabular">${esc(t.date)}</div>
-            </div>
-          </div>`;
-        }).join('') || '<div style="padding:16px;font-size:13px;color:var(--text-secondary);">Geen transacties voor dit filter.</div>';
-      }
-
-      function renderScenario() {
-        const m = calcMetrics();
-        document.getElementById('sc-inc').textContent = fmt(m.inc);
-        document.getElementById('sc-fixed').textContent = fmt(m.fixed);
-        document.getElementById('sc-var').textContent = fmt(m.variable);
-        document.getElementById('sc-free').textContent = fmt(m.free);
-        const p1 = +document.getElementById('sc-p1').value || 0, p2 = +document.getElementById('sc-p2').value || 0, tot = Math.max(1, p1 + p2);
-        const r1 = splitMode === 'ratio' ? p1 / tot : 0.5, r2 = 1 - r1;
-        document.getElementById('sc-split-out').textContent = `Partner 1: ${fmt(m.exp * r1)} (${Math.round(r1 * 100)}%) · Partner 2: ${fmt(m.exp * r2)} (${Math.round(r2 * 100)}%)`;
-      }
-
-      function renderForecast() {
-        const m = calcMetrics();
-        const bufEl = document.getElementById('fc-buf'), retEl = document.getElementById('fc-ret');
-        if (document.activeElement !== bufEl) bufEl.value = state.buffer;
-        if (document.activeElement !== retEl) retEl.value = state.retPct;
-        const r = (+state.retPct || 0) / 100 / 12;
-        let v = +state.buffer || 0; fcSeries = [];
-        for (let i = 0; i <= 60; i++) { fcSeries.push(v); v = v * (1 + r) + m.free; }
-        document.getElementById('fc-end').textContent = fmt(fcSeries[60]);
-        document.getElementById('fc-val').textContent = fmt(fcSeries[60]);
-        const min = Math.min(...fcSeries, 0), max = Math.max(...fcSeries, 1000);
-        const pts = fcSeries.map((val, i) => [16 + (i / 60) * 568, 194 - ((val - min) / Math.max(max - min, 1)) * 178]);
-        const d = pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ');
-        document.getElementById('fc-svg').innerHTML = `<path d="${d} L584,194 L16,194 Z" fill="rgba(48,209,88,0.22)"/><path d="${d}" fill="none" stroke="#30D158" stroke-width="3"/><line id="fc-l" x1="584" x2="584" y1="16" y2="194" stroke="rgba(255,255,255,0.5)" stroke-dasharray="3 3"/>`;
-      }
-
-      // CSV Parser (5 heldere rollen + Kolom D leidend)
-      function splitCSV(line, delim) {
-        const out = []; let cur = '', q = false;
-        for (let i = 0; i < line.length; i++) {
-          const c = line[i];
-          if (c === '"') { if (q && line[i + 1] === '"') { cur += '"'; i++; } else q = !q; }
-          else if (c === delim && !q) { out.push(cur.trim()); cur = ''; }
-          else cur += c;
-        }
-        out.push(cur.trim()); return out;
-      }
-      function parseAmount(raw) {
-        let s = String(raw ?? '').trim().replace(/[€\s\u00A0]/g, '');
-        if (!s) return NaN;
-        const lc = s.lastIndexOf(','), ld = s.lastIndexOf('.');
-        if (lc > -1 && ld > -1) s = lc > ld ? s.replace(/\./g, '').replace(',', '.') : s.replace(/,/g, '');
-        else if (lc > -1) s = s.replace(/\./g, '').replace(',', '.');
-        else if (ld > -1 && /^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, '');
-        const n = parseFloat(s); return Number.isFinite(n) ? n : NaN;
-      }
-      function parseDir(raw) {
-        const v = String(raw ?? '').trim().toLowerCase();
-        if (!v) return 0;
-        if (v.includes('afschrijving') || v === 'af' || v === 'debit' || v === 'debet' || v === 'd' || v === '-') return -1;
-        if (v.includes('bijschrijving') || v === 'bij' || v === 'credit' || v === 'c' || v === '+') return 1;
-        return 0;
-      }
-      function toMonth(raw) {
-        const s = String(raw || '').trim();
-        let m;
-        if ((m = s.match(/^(\d{2})[-/](\d{2})[-/](\d{4})$/))) return `${m[3]}-${m[2]}`;
-        if ((m = s.match(/^(\d{4})[-/](\d{2})[-/](\d{2})/))) return `${m[1]}-${m[2]}`;
-        return '2026-12';
-      }
-      function parseFile(text, name) {
-        const lines = text.replace(/\r\n/g, '\n').split('\n').filter(l => l.trim());
-        const delim = ((lines[0] || '').match(/;/g) || []).length >= ((lines[0] || '').match(/,/g) || []).length ? ';' : ',';
-        const headers = splitCSV(lines[0] || '', delim);
-        const rows = lines.slice(1).map(l => splitCSV(l, delim)).filter(r => r.length >= 2);
-        return { name, headers, rows };
-      }
-      function populateCSVControls() {
-        const f = loadedFiles[0]; if (!f) return;
-        const opts = f.headers.map((h, i) => `<option value="${i}">Kolom ${colLetter(i)} (${esc(h || 'leeg')})</option>`).join('');
-        const map = { date: 'dateCol', merch: 'merchCol', dc: 'dcCol', amt: 'amtCol', note: 'noteCol' };
-        Object.entries(map).forEach(([k, pKey]) => {
-          const el = document.getElementById(`csv-${k}-col`);
-          el.innerHTML = (k === 'dc' || k === 'note' ? `<option value="-1">Geen</option>` : '') + opts;
-          const idx = state.profile[pKey];
-          el.value = String(idx < f.headers.length ? idx : (k === 'note' ? -1 : 0));
-        });
-      }
-      function rebuildDraft() {
-        const f = loadedFiles[0]; if (!f) return;
-        const p = state.profile;
-        draftTxs = [];
-        f.rows.forEach((r, idx) => {
-          const num = parseAmount(r[p.amtCol]); if (!Number.isFinite(num) || num === 0) return;
-          const dcRaw = p.dcCol >= 0 ? (r[p.dcCol] || '') : '';
-          const dir = p.dcCol >= 0 ? parseDir(dcRaw) : 0;
-          const amt = dir === -1 ? -Math.abs(num) : dir === 1 ? Math.abs(num) : num;
-          const date = String(r[p.dateCol] || '').trim();
-          draftTxs.push({
-            id: 'csv_' + Date.now() + '_' + idx,
-            month: toMonth(date),
-            date,
-            rawMerchant: String(r[p.merchCol] || 'Onbekend').trim(),
-            rawNote: p.noteCol >= 0 ? String(r[p.noteCol] || '').trim() : '',
-            amount: amt
-          });
-        });
-        document.getElementById('csv-status').className = 'status-box ok';
-        document.getElementById('csv-status').textContent = `${draftTxs.length} transacties herkend en automatisch gecategoriseerd.`;
-        document.getElementById('csv-preview-body').innerHTML = draftTxs.slice(0, 6).map(t => {
-          const c = classifyTx(t);
-          return `<tr><td class="tabular">${esc(t.month)}</td><td><b>${esc(c.name)}</b></td><td>${esc(c.cat)}</td><td>${esc(c.role)}</td><td class="tabular" style="color:${t.amount < 0 ? 'var(--red)' : 'var(--green)'};">${t.amount < 0 ? '-' : '+'}${fmt(Math.abs(t.amount))}</td></tr>`;
-        }).join('');
-        document.getElementById('csv-area').style.display = 'block';
-      }
-
-      // Detail Sheet
-      function openDetail(id) {
-        const tx = state.txs.find(x => x.id === id); if (!tx) return;
-        activeDetailId = id;
-        const c = classifyTx(tx);
-        document.getElementById('det-title').textContent = `${c.name} · ${fmt(Math.abs(tx.amount))}`;
-        document.getElementById('det-merchant').value = c.name;
-        document.getElementById('det-cat').innerHTML = Object.keys(CATEGORIES).map(k => `<option value="${esc(k)}" ${k === c.cat ? 'selected' : ''}>${esc(k)}</option>`).join('');
-        document.getElementById('det-role').value = c.role;
-        document.getElementById('det-raw').textContent = `Tegenpartij: ${tx.rawMerchant || '—'}\nMededeling: ${tx.rawNote || '—'}\nDatum: ${tx.date}`;
-        document.getElementById('sheet-detail').classList.add('open');
-      }
-
-      // Listeners
-      document.getElementById('csv-file').addEventListener('change', async e => {
-        const files = Array.from(e.target.files || []); if (!files.length) return;
-        loadedFiles = [];
-        for (const f of files) loadedFiles.push(parseFile(await f.text(), f.name));
-        e.target.value = '';
-        populateCSVControls(); rebuildDraft();
-      });
-      [['date', 'dateCol'], ['merch', 'merchCol'], ['dc', 'dcCol'], ['amt', 'amtCol'], ['note', 'noteCol']].forEach(([k, pKey]) => {
-        document.getElementById(`csv-${k}-col`).addEventListener('change', e => {
-          state.profile[pKey] = parseInt(e.target.value, 10); save(); rebuildDraft();
-        });
-      });
-      ['sc-p1', 'sc-p2'].forEach(id => document.getElementById(id).addEventListener('input', renderScenario));
-      document.getElementById('fc-buf').addEventListener('input', e => { state.buffer = +e.target.value || 0; save(); renderForecast(); });
-      document.getElementById('fc-ret').addEventListener('input', e => { state.retPct = +e.target.value || 0; save(); renderForecast(); });
-      document.addEventListener('scroll', updateHeader, { passive: true, capture: true });
-
-      const fcSvg = document.getElementById('fc-svg');
-      function scrub(e) {
-        if (!fcSeries.length) return;
-        const rect = fcSvg.getBoundingClientRect(), cx = e.touches ? e.touches[0].clientX : e.clientX;
-        const idx = Math.round(Math.max(0, Math.min(1, (cx - rect.left) / Math.max(1, rect.width))) * 60);
-        const line = document.getElementById('fc-l');
-        if (line) line.setAttribute('x1', 16 + (idx / 60) * 568), line.setAttribute('x2', 16 + (idx / 60) * 568);
-        document.getElementById('fc-label').textContent = `Maand ${idx}`;
-        document.getElementById('fc-val').textContent = fmt(fcSeries[idx]);
-      }
-      fcSvg.addEventListener('pointermove', e => { if (e.buttons || e.pointerType === 'touch') scrub(e); });
-      fcSvg.addEventListener('touchmove', scrub, { passive: true });
-
-      document.addEventListener('click', e => {
-        const mBtn = e.target.closest('[data-month]');
-        if (mBtn) { selectedMonth = mBtn.dataset.month; renderOverview(); renderScenario(); renderForecast(); return; }
-        const catBtn = e.target.closest('[data-cat]');
-        if (catBtn) { activeCat = activeCat === catBtn.dataset.cat ? 'all' : catBtn.dataset.cat; renderOverview(); return; }
-        const detBtn = e.target.closest('[data-open-detail]');
-        if (detBtn) { openDetail(detBtn.dataset.openDetail); return; }
-        const tBtn = e.target.closest('[data-tab]');
-        if (tBtn) {
-          tab = tBtn.dataset.tab;
-          document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b === tBtn));
-          document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + tab));
-          window.scrollTo(0, 0);
-          if (tab === 'overview') renderOverview(); else if (tab === 'scenario') renderScenario(); else renderForecast();
-          updateHeader(); return;
-        }
-        const open = e.target.closest('[data-open-sheet]');
-        if (open) { document.getElementById('sheet-' + open.dataset.openSheet).classList.add('open'); return; }
-        if (e.target.closest('[data-close-sheet]') || e.target.classList.contains('sheet-backdrop')) { document.querySelectorAll('.sheet-backdrop').forEach(s => s.classList.remove('open')); return; }
-        const rBtn = e.target.closest('[data-role-filter]');
-        if (rBtn) { roleFilter = rBtn.dataset.roleFilter; document.querySelectorAll('[data-role-filter]').forEach(b => b.classList.toggle('active', b === rBtn)); renderOverview(); return; }
-        const sBtn = e.target.closest('[data-split]');
-        if (sBtn) { splitMode = sBtn.dataset.split; document.querySelectorAll('[data-split]').forEach(b => b.classList.toggle('active', b === sBtn)); renderScenario(); return; }
-
-        const act = e.target.closest('[data-action]'); if (!act) return;
-        const a = act.dataset.action;
-        if (a === 'toggle-theme') { state.theme = state.theme === 'dark' ? 'light' : 'dark'; save(); document.documentElement.setAttribute('data-theme', state.theme); updateHeader(); }
-        else if (a === 'reset-rules') { state.merchantRules = {}; save(); renderOverview(); toast('Eigen regels gewist'); }
-        else if (a === 'save-detail') {
-          const tx = state.txs.find(x => x.id === activeDetailId); if (!tx) return;
-          const name = document.getElementById('det-merchant').value.trim();
-          const cat = document.getElementById('det-cat').value;
-          const role = document.getElementById('det-role').value;
-          if (document.getElementById('det-apply-all').checked) {
-            state.merchantRules[merchantKey(tx.rawMerchant)] = { name, cat, role };
-          } else {
-            tx.customName = name; tx.customCat = cat; tx.customRole = role;
-          }
-          save(); renderOverview(); renderScenario(); renderForecast();
-          document.getElementById('sheet-detail').classList.remove('open');
-          toast('Opgeslagen');
-        }
-        else if (a === 'delete-detail') {
-          state.txs = state.txs.filter(x => x.id !== activeDetailId);
-          save(); renderOverview(); renderScenario(); renderForecast();
-          document.getElementById('sheet-detail').classList.remove('open');
-          toast('Verwijderd');
-        }
-        else if (a === 'save-add') {
-          const rawMerchant = document.getElementById('f-name').value.trim();
-          const amt = Math.abs(+document.getElementById('f-amt').value || 0);
-          const role = document.getElementById('f-role').value;
-          const month = document.getElementById('f-month').value || '2026-12';
-          if (!rawMerchant || !amt) return toast('Vul bedrijf en bedrag in');
-          state.txs.unshift({ id: 'm_' + Date.now(), month, date: month + '-01', rawMerchant, rawNote: 'Handmatig toegevoegd', amount: role === 'inkomen' ? amt : -amt, customRole: role });
-          save(); renderOverview(); renderScenario(); renderForecast();
-          document.getElementById('sheet-add').classList.remove('open');
-          toast('Post opgeslagen');
-        }
-        else if (a === 'demo-csv') {
-          const demo = [
-            'Datum;Tegenpartij;Tegenrekening;Af Bij;Bedrag;Mededelingen',
-            '2026-11-01;WERKGEVER BV;NL01;Bijschrijving;3.100,00;Salaris november',
-            '2026-11-02;SEPA INCASSO HYPOTHEEKBANK;NL02;Afschrijving;1.380,00;Rente en aflossing',
-            '2026-11-04;BEA ALBERT HEIJN 1428 WINTERSWIJK;NL03;Afschrijving;142,50;Betaalpas',
-            '2026-11-10;VATTENFALL KLANTNR 99281;NL04;Afschrijving;210,00;Voorschot energie',
-            '2026-12-01;WERKGEVER BV;NL01;Bijschrijving;3.100,00;Salaris december',
-            '2026-12-03;ZIGGO SERVICES BV;NL05;Afschrijving;62,50;Internet & TV',
-            '2026-12-05;SHELL STATION 0412;NL06;Afschrijving;78,40;Brandstof'
-          ].join('\n');
-          loadedFiles = [parseFile(demo, 'demo.csv')]; populateCSVControls(); rebuildDraft();
-        }
-        else if (a === 'import-replace' || a === 'import-merge') {
-          state.txs = a === 'import-replace' ? draftTxs.slice() : state.txs.concat(draftTxs);
-          selectedMonth = 'all'; activeCat = 'all'; save();
-          renderOverview(); renderScenario(); renderForecast();
-          document.getElementById('sheet-csv').classList.remove('open');
-          toast(`${draftTxs.length} transacties gesorteerd`);
-        }
-      });
-
-      document.documentElement.setAttribute('data-theme', state.theme);
-      renderOverview(); renderScenario(); renderForecast(); updateHeader();
-    })();
-  </script>
-</body>
-</html>
