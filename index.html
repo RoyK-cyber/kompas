@@ -43,7 +43,7 @@
     #err-bar {
       display: none; position: fixed; top: calc(58px + var(--safe-top)); left: 12px; right: 12px; z-index: 120;
       background: #D70015; color: #FFFFFF; padding: 12px 16px; border-radius: 14px; font-size: 13px;
-      box-shadow: 0 10px 28px rgba(0,0,0,0.3); word-break: break-word;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.3); word-break: break-word; cursor: pointer;
     }
 
     .app-header {
@@ -239,12 +239,12 @@
 </head>
 <body>
 
-  <div id="err-bar"></div>
+  <div id="err-bar" title="Klik om te sluiten"></div>
 
   <header class="app-header header-on-dark" id="app-header">
     <div class="brand">
       <span>Kompas</span>
-      <span class="brand-badge">Knab v2.4</span>
+      <span class="brand-badge">Knab v2.5</span>
     </div>
     <div class="header-actions">
       <button class="icon-btn" type="button" data-open-sheet="triage">Overig</button>
@@ -421,7 +421,7 @@
         <div class="bento-card" style="margin-bottom:14px;">
           <div class="row-2">
             <div class="field"><label for="ai-gemini-key">Google Gemini API-sleutel (blijft lokaal)</label><input type="password" id="ai-gemini-key" placeholder="AIza..." /></div>
-            <div class="field"><label for="ai-gemini-model">Model</label><select id="ai-gemini-model"><option value="gemini-2.5-flash">gemini-2.5-flash (snel &amp; gratis tier)</option><option value="gemini-2.5-pro">gemini-2.5-pro (diepgaand)</option></select></div>
+            <div class="field"><label for="ai-gemini-model">Model</label><select id="ai-gemini-model"><option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (aanbevolen)</option><option value="gemini-2.5-pro">gemini-2.5-pro (diepgaand)</option></select></div>
           </div>
           <div class="field"><label for="ai-prompt">Vraag aan Gemini Coach</label><textarea id="ai-prompt" rows="3" placeholder="Waar kan ik maandelijks het makkelijkst op besparen, en waar moet ik op letten met hypotheek/leningen/lease?"></textarea></div>
           <div style="display:flex;gap:10px;flex-wrap:wrap;">
@@ -431,7 +431,13 @@
           </div>
         </div>
         <div class="status-box" id="ai-vault-preview">Geanonimiseerde context: alleen totalen &amp; categorieën, geen IBAN's of namen.</div>
-        <div class="bento-card" id="ai-answer">Stel een vraag of sorteer Overig om Gemini te gebruiken.</div>
+        <div class="bento-card" id="ai-answer" style="margin-bottom:20px;">Stel een vraag of sorteer Overig om Gemini te gebruiken.</div>
+
+        <div class="section-head">
+          <h2 class="section-title">Opgeslagen regels</h2>
+          <button class="pill-btn pill-ghost" style="min-height:34px;padding:6px 12px;font-size:12px;" type="button" data-action="reset-rules">Alles wissen</button>
+        </div>
+        <div class="list-group" id="rules-list"></div>
       </div>
     </section>
   </main>
@@ -464,7 +470,7 @@
     </div>
   </nav>
 
-  <!-- SHEET: OVERIG OPRUIMEN (ALLE CATEGORIEËN + GEMINI) -->
+  <!-- SHEET: OVERIG OPRUIMEN -->
   <div class="sheet-backdrop" id="sheet-triage">
     <div class="sheet">
       <div class="sheet-handle"></div>
@@ -472,7 +478,7 @@
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:center;">
         <button class="pill-btn pill-primary" type="button" data-action="gemini-categorize" id="gemini-btn">Auto-sorteer met Google Gemini API</button>
       </div>
-      <div class="status-box" id="triage-status">Klik per bedrijf op de juiste categorie of gebruik Gemini in batches.</div>
+      <div class="status-box" id="triage-status">Klik per bedrijf op de juiste categorie of auto-sorteer met Gemini (in batches van 40).</div>
       <div class="list-group" id="triage-list"></div>
     </div>
   </div>
@@ -581,6 +587,12 @@
     (function () {
       'use strict';
 
+      function clearErr() {
+        var b = document.getElementById('err-bar');
+        if (!b) return;
+        b.style.display = 'none';
+        b.textContent = '';
+      }
       function showErr(msg) {
         var b = document.getElementById('err-bar');
         if (!b) return;
@@ -632,7 +644,7 @@
       var loadedFiles = [], draftTxs = [], fcSeries = [], wipeArmed = false, wipeTimer = null, recurringKeys = {};
 
       var defaults = {
-        theme: 'light', buffer: 12000, retPct: 3, geminiKey: '', geminiModel: 'gemini-2.5-flash',
+        theme: 'light', buffer: 12000, retPct: 3, geminiKey: '', geminiModel: 'gemini-3.5-flash-lite',
         profile: { dateCol: 1, merchCol: 6, dcCol: 3, amtCol: 4, noteCol: 9 },
         merchantRules: {},
         goals: [
@@ -665,6 +677,7 @@
           var st = Object.assign({}, defaults, parsed);
           st.profile = Object.assign({}, defaults.profile, st.profile || {});
           st.merchantRules = st.merchantRules || {};
+          if (!st.geminiModel || st.geminiModel === 'gemini-2.5-flash') st.geminiModel = 'gemini-3.5-flash-lite';
           if (!Array.isArray(st.txs)) st.txs = defaults.txs.slice();
           if (!Array.isArray(st.goals)) st.goals = defaults.goals.slice();
           if (!Array.isArray(st.contracts)) st.contracts = defaults.contracts.slice();
@@ -771,6 +784,16 @@
           map[c.key].count++; map[c.key].total += Math.abs(+t.amount || 0);
         });
         return Object.values(map).sort(function (a, b) { return b.total - a.total; });
+      }
+
+      function renderRulesList() {
+        var entries = Object.entries(state.merchantRules || {});
+        document.getElementById('rules-list').innerHTML = entries.length
+          ? entries.map(function (pair) {
+              var k = pair[0], r = pair[1];
+              return '<div class="list-row"><div class="tx-main"><div class="tx-merchant">' + esc(r.name || k) + '</div><div class="bento-sub">' + esc(r.cat || 'Overig') + ' · ' + esc(r.role || 'variabel') + '</div></div><button class="del-btn" type="button" data-del-rule="' + esc(k) + '" title="Verwijder regel">&times;</button></div>';
+            }).join('')
+          : '<div class="list-row"><div class="bento-sub">Geen opgeslagen regels.</div></div>';
       }
 
       function renderTriage() {
@@ -921,8 +944,10 @@
       }
 
       async function callGemini(promptText, jsonMode) {
+        clearErr();
         var gKey = (state.geminiKey || document.getElementById('ai-gemini-key').value || '').trim();
-        var model = (document.getElementById('ai-gemini-model').value || state.geminiModel || 'gemini-2.5-flash').trim();
+        var model = (document.getElementById('ai-gemini-model').value || state.geminiModel || 'gemini-3.5-flash-lite').trim();
+        if (model === 'gemini-2.5-flash') model = 'gemini-3.5-flash-lite';
         if (!gKey) throw new Error('Vul eerst je Google Gemini API-sleutel in.');
         var cfg = jsonMode ? { responseMimeType: 'application/json' } : {};
         var res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent?key=' + encodeURIComponent(gKey), {
@@ -1025,19 +1050,23 @@
         document.getElementById('sheet-detail').classList.add('open');
       }
 
+      document.getElementById('err-bar').addEventListener('click', clearErr);
+
       document.addEventListener('click', async function (e) {
         try {
           var mBtn = e.target.closest('[data-month]'); if (mBtn) { selectedMonth = mBtn.dataset.month; safeRender(); return; }
           var catBtn = e.target.closest('[data-cat]'); if (catBtn) { activeCat = activeCat === catBtn.dataset.cat ? 'all' : catBtn.dataset.cat; renderOverview(); return; }
           var detBtn = e.target.closest('[data-open-detail]'); if (detBtn) { openDetail(detBtn.dataset.openDetail); return; }
+          var delRule = e.target.closest('[data-del-rule]');
+          if (delRule) { delete state.merchantRules[delRule.dataset.delRule]; save(); safeRender(); renderRulesList(); toast('Regel verwijderd'); return; }
           var tChip = e.target.closest('[data-triage-key]');
           if (tChip) {
             var tk = tChip.dataset.triageKey, tn = tChip.dataset.triageName, tc = tChip.dataset.triageCat;
             state.merchantRules[tk] = { name: tn, cat: tc, role: (CATEGORIES[tc] && CATEGORIES[tc].defRole) || 'variabel' };
-            save(); safeRender(); renderTriage(); toast(tn + ' → ' + tc); return;
+            save(); safeRender(); renderTriage(); renderRulesList(); toast(tn + ' → ' + tc); return;
           }
           var tBtn = e.target.closest('[data-tab]');
-          if (tBtn) { tab = tBtn.dataset.tab; document.querySelectorAll('.tab-btn').forEach(function (b) { b.classList.toggle('active', b === tBtn); }); document.querySelectorAll('.view').forEach(function (v) { v.classList.toggle('active', v.id === 'view-' + tab); }); window.scrollTo(0, 0); safeRender(); updateHeader(); return; }
+          if (tBtn) { tab = tBtn.dataset.tab; document.querySelectorAll('.tab-btn').forEach(function (b) { b.classList.toggle('active', b === tBtn); }); document.querySelectorAll('.view').forEach(function (v) { v.classList.toggle('active', v.id === 'view-' + tab); }); window.scrollTo(0, 0); safeRender(); renderRulesList(); updateHeader(); return; }
           var open = e.target.closest('[data-open-sheet]');
           if (open) { var sName = open.dataset.openSheet; if (sName === 'triage') renderTriage(); document.getElementById('sheet-' + sName).classList.add('open'); return; }
           if (e.target.closest('[data-close-sheet]') || e.target.classList.contains('sheet-backdrop')) { document.querySelectorAll('.sheet-backdrop').forEach(function (s) { s.classList.remove('open'); }); return; }
@@ -1052,10 +1081,10 @@
           var act = e.target.closest('[data-action]'); if (!act) return;
           var a = act.dataset.action;
           if (a === 'toggle-theme') { state.theme = state.theme === 'dark' ? 'light' : 'dark'; save(); document.documentElement.setAttribute('data-theme', state.theme); updateHeader(); }
-          else if (a === 'reset-rules') { state.merchantRules = {}; save(); safeRender(); toast('Eigen regels gewist'); }
+          else if (a === 'reset-rules') { state.merchantRules = {}; save(); safeRender(); renderRulesList(); toast('Eigen regels gewist'); }
           else if (a === 'wipe-confirm') {
             if (!wipeArmed) { wipeArmed = true; document.getElementById('wipe-btn').textContent = 'Zeker weten?'; clearTimeout(wipeTimer); wipeTimer = setTimeout(function () { wipeArmed = false; document.getElementById('wipe-btn').textContent = 'Alles wissen'; }, 3500); }
-            else { wipeArmed = false; clearTimeout(wipeTimer); document.getElementById('wipe-btn').textContent = 'Alles wissen'; state.txs = []; state.goals = []; state.contracts = []; state.buffer = 0; state.merchantRules = {}; save(); safeRender(); document.getElementById('csv-area').style.display = 'none'; toast('Alle gegevens gewist'); }
+            else { wipeArmed = false; clearTimeout(wipeTimer); document.getElementById('wipe-btn').textContent = 'Alles wissen'; state.txs = []; state.goals = []; state.contracts = []; state.buffer = 0; state.merchantRules = {}; save(); safeRender(); renderRulesList(); document.getElementById('csv-area').style.display = 'none'; toast('Alle gegevens gewist'); }
           }
           else if (a === 'gemini-categorize') {
             var groups = getOverigGroups(); if (!groups.length) return toast('Geen Overig-bedrijven meer');
@@ -1073,7 +1102,7 @@
               });
             }
             btn.textContent = 'Auto-sorteer met Google Gemini API';
-            save(); safeRender(); renderTriage(); toast(totalMapped + ' bedrijven gesorteerd met Gemini');
+            save(); safeRender(); renderTriage(); renderRulesList(); toast(totalMapped + ' bedrijven gesorteerd met Gemini');
           }
           else if (a === 'run-gemini-coach') {
             var m = calcMetrics(), q = document.getElementById('ai-prompt').value.trim() || 'Geef concreet advies over mijn maandruimte, vaste lasten, hypotheek/leningen en buffer.';
@@ -1089,7 +1118,7 @@
             var nm = document.getElementById('det-merchant').value.trim(), ct = document.getElementById('det-cat').value, rl = document.getElementById('det-role').value;
             if (document.getElementById('det-apply-all').checked) state.merchantRules[merchantKey(tx)] = { name: nm, cat: ct, role: rl };
             else { tx.customName = nm; tx.customCat = ct; tx.customRole = rl; }
-            save(); safeRender(); document.getElementById('sheet-detail').classList.remove('open'); toast('Opgeslagen');
+            save(); safeRender(); renderRulesList(); document.getElementById('sheet-detail').classList.remove('open'); toast('Opgeslagen');
           }
           else if (a === 'delete-detail') { state.txs = state.txs.filter(function (x) { return x.id !== activeDetailId; }); save(); safeRender(); document.getElementById('sheet-detail').classList.remove('open'); toast('Verwijderd'); }
           else if (a === 'save-add') {
@@ -1125,7 +1154,7 @@
             document.getElementById('ai-answer').innerHTML = '<b>Lokale check:</b> Spaarquote is <b>' + rate2 + '%</b> (' + fmt(m2.free) + '/mnd) en je buffer dekt <b>' + (state.buffer / Math.max(1, m2.exp)).toFixed(1).replace('.', ',') + ' maanden</b>.';
           }
           else if (a === 'encrypt-pack') { var pass = document.getElementById('sync-pass').value; if (pass.length < 6) return toast('Minimaal 6 tekens'); document.getElementById('sync-blob').value = await cryptoPack(true, pass, JSON.stringify(state)); toast('Versleuteld'); }
-          else if (a === 'decrypt-pack') { var pass2 = document.getElementById('sync-pass').value, blob = document.getElementById('sync-blob').value; if (!pass2 || !blob) return toast('Vul wachtwoord en pakket in'); state = Object.assign({}, defaults, JSON.parse(await cryptoPack(false, pass2, blob))); save(); safeRender(); toast('Pakket geladen'); }
+          else if (a === 'decrypt-pack') { var pass2 = document.getElementById('sync-pass').value, blob = document.getElementById('sync-blob').value; if (!pass2 || !blob) return toast('Vul wachtwoord en pakket in'); state = Object.assign({}, defaults, JSON.parse(await cryptoPack(false, pass2, blob))); save(); safeRender(); renderRulesList(); toast('Pakket geladen'); }
           else if (a === 'export-json') { var link = document.createElement('a'); link.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' })); link.download = 'kompas-2.0-backup.json'; link.click(); toast('JSON backup gedownload'); }
         } catch (err) {
           var btnReset = document.getElementById('gemini-btn'); if (btnReset) btnReset.textContent = 'Auto-sorteer met Google Gemini API';
@@ -1135,7 +1164,7 @@
       });
 
       document.getElementById('ai-gemini-key').value = state.geminiKey || '';
-      document.getElementById('ai-gemini-model').value = state.geminiModel || 'gemini-2.5-flash';
+      document.getElementById('ai-gemini-model').value = state.geminiModel || 'gemini-3.5-flash-lite';
       document.getElementById('ai-gemini-key').addEventListener('input', function (e) { state.geminiKey = e.target.value.trim(); save(); });
       document.getElementById('ai-gemini-model').addEventListener('change', function (e) { state.geminiModel = e.target.value; save(); });
 
@@ -1173,7 +1202,7 @@
       }
 
       document.documentElement.setAttribute('data-theme', state.theme);
-      safeRender(); updateHeader();
+      safeRender(); renderRulesList(); updateHeader();
     })();
   </script>
 </body>
