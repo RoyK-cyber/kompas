@@ -174,7 +174,7 @@
     .check-row {
       display: grid; grid-template-columns: 22px minmax(0, 1fr) auto;
       align-items: center; gap: 12px; padding: 11px 14px;
-      border-bottom: 0.5px solid var(--border); cursor: pointer;
+      border-bottom: 0.5px solid var(--border);
     }
     .check-row:last-child { border-bottom: 0; }
     .check-row:hover { background: rgba(120,120,128,0.06); }
@@ -182,9 +182,18 @@
     .check-meta { min-width: 0; }
     .check-title { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .check-sub { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 3px; font-size: 11px; color: var(--text-secondary); }
-    .check-right { text-align: right; flex-shrink: 0; }
+    .check-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .check-amt-wrap { text-align: right; min-width: 82px; }
     .check-amt { font-size: 14px; font-weight: 700; }
     .check-sub-amt { font-size: 11px; color: var(--text-tertiary); margin-top: 2px; }
+    .override-inp {
+      width: 86px; padding: 6px 8px; border-radius: 9px; border: 0.5px solid var(--border);
+      background: var(--bg-alt); color: var(--text); font-size: 12px; text-align: right;
+    }
+    .mini-reset {
+      border: 0.5px solid var(--border); background: var(--bg-alt); color: var(--text-secondary);
+      border-radius: 8px; padding: 5px 7px; font-size: 11px; cursor: pointer;
+    }
 
     .tx-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 13px 16px; border-bottom: 0.5px solid var(--border); cursor: pointer; }
     .tx-row:hover { background: rgba(120,120,128,0.06); }
@@ -268,7 +277,7 @@
   <header class="app-header header-on-dark" id="app-header">
     <div class="brand">
       <span>Kompas</span>
-      <span class="brand-badge">Knab v3.4</span>
+      <span class="brand-badge">Knab v3.5</span>
     </div>
     <div class="header-actions">
       <button class="icon-btn" type="button" data-open-sheet="triage">Overig</button>
@@ -362,7 +371,7 @@
     <section class="melt-band-1 band-top">
       <div class="band-inner">
         <h1 class="section-title" style="font-size:30px;margin-bottom:6px;">Huidig vs. Nieuw Salaris</h1>
-        <p style="color:var(--text-secondary);margin:0 0 16px;font-size:14px;">Kies per partner zelf de bron (gemiddelde van een ontvanger uit je CSV of handmatig) en vink aan welke maandelijkse kosten meetellen.</p>
+        <p style="color:var(--text-secondary);margin:0 0 16px;font-size:14px;">Kies per partner zelf de bron, vink maandkosten aan en stel zo nodig een handmatig maandbedrag in als het gemiddelde te laag is.</p>
 
         <div class="bento-card" style="margin-bottom:14px;">
           <div class="section-head" style="margin-bottom:10px;">
@@ -386,8 +395,8 @@
             <div class="field" style="margin-bottom:0;"><label for="base-var">Huidige variabele kosten (€/mnd)</label><input type="text" inputmode="decimal" id="base-var" /></div>
           </div>
           <div class="field" style="margin-top:12px;margin-bottom:0;">
-            <label>Selecteer maandelijkse kosten uit CSV &amp; contracten</label>
-            <div class="list-group" id="sc-cost-picker" style="max-height:320px;overflow-y:auto;"></div>
+            <label>Selecteer maandelijkse kosten uit CSV &amp; contracten (rechts: handmatig maandbedrag)</label>
+            <div class="list-group" id="sc-cost-picker" style="max-height:360px;overflow-y:auto;"></div>
             <div class="bento-sub tabular" id="sc-cost-picked-total" style="margin-top:6px;">Geselecteerd: € 0,00 / mnd</div>
           </div>
         </div>
@@ -759,7 +768,7 @@
         theme: 'light', buffer: 12000, retPct: 3, geminiKey: '', geminiModel: 'gemini-3.5-flash-lite', includeTxInCoach: true,
         baseline: { p1Salary: 3100, p2Salary: 2250, fixedCosts: 1652.5, variableCosts: 307.3 },
         scenarioSources: { baseP1: '', baseP2: '', scP1: '', scP2: '' },
-        scenarioCosts: { selectedIds: null, usePicked: false, basis: 'year12' },
+        scenarioCosts: { selectedIds: null, usePicked: false, basis: 'year12', overrides: {} },
         profile: { dateCol: 1, merchCol: 6, dcCol: 3, amtCol: 4, noteCol: 9 },
         merchantRules: {},
         customCategories: {},
@@ -795,6 +804,7 @@
           st.baseline = Object.assign({}, defaults.baseline, st.baseline || {});
           st.scenarioSources = Object.assign({}, defaults.scenarioSources, st.scenarioSources || {});
           st.scenarioCosts = Object.assign({}, defaults.scenarioCosts, st.scenarioCosts || {});
+          st.scenarioCosts.overrides = (st.scenarioCosts.overrides && typeof st.scenarioCosts.overrides === 'object') ? st.scenarioCosts.overrides : {};
           st.merchantRules = st.merchantRules || {};
           st.customCategories = (parsed.customCategories && typeof parsed.customCategories === 'object') ? parsed.customCategories : {};
           if (!st.geminiModel || st.geminiModel === 'gemini-2.5-flash') st.geminiModel = 'gemini-3.5-flash-lite';
@@ -890,7 +900,7 @@
       function classifyTx(tx) {
         var allCats = getAllCategories(), base = resolveBaseName(tx), key = base.name.toLowerCase(), userRule = state.merchantRules[key];
         var name = base.name, cat = base.cat, role = (tx.amount > 0 && base.role !== 'negeer') ? 'inkomen' : base.role;
-        if (!base.matched && role === 'variabel' && recurringKeys[key]) role = 'vast';
+        if (!base.matched && cat !== 'Overig' && role === 'variabel' && recurringKeys[key]) role = 'vast';
         if (userRule) { if (userRule.name) name = userRule.name; if (userRule.cat) cat = userRule.cat; if (userRule.role) role = userRule.role; }
         if (tx.customName) name = tx.customName; if (tx.customCat) cat = tx.customCat; if (tx.customRole) role = tx.customRole;
         return { key: key, name: name, cat: cat, role: role, color: (allCats[cat] || CATEGORIES['Overig']).color };
@@ -919,13 +929,15 @@
 
       function getSelectableCostItems() {
         var basis = (state.scenarioCosts && state.scenarioCosts.basis) || 'year12';
+        var overrides = (state.scenarioCosts && state.scenarioCosts.overrides) || {};
         var items = [];
         (state.contracts || []).forEach(function (c) {
-          var amt = Math.abs(+c.amount || 0);
+          var id = 'con:' + c.id, amt = Math.abs(+c.amount || 0), hasOv = typeof overrides[id] === 'number' && Number.isFinite(overrides[id]);
           items.push({
-            id: 'con:' + c.id, name: c.name, cat: c.type || 'Contract',
+            id: id, name: c.name, cat: c.type || 'Contract',
             monthsCount: 12, yearTotal: amt * 12, avgActive: amt, avgYear12: amt,
-            amount: amt, isDefaultFixed: c.includeFixed !== false
+            calcAmount: amt, amount: hasOv ? overrides[id] : amt, isOverride: hasOv,
+            isDefaultFixed: c.includeFixed !== false
           });
         });
         var map = {};
@@ -942,10 +954,12 @@
           var yearTotal = vals.reduce(function (a, b) { return a + b; }, 0);
           var avgActive = vals.length ? yearTotal / vals.length : 0;
           var avgYear12 = yearTotal / 12;
+          var calcAmount = basis === 'year12' ? avgYear12 : avgActive;
+          var hasOv = typeof overrides[s.id] === 'number' && Number.isFinite(overrides[s.id]);
           items.push({
             id: s.id, name: s.name, cat: s.cat, monthsCount: vals.length,
             yearTotal: yearTotal, avgActive: avgActive, avgYear12: avgYear12,
-            amount: basis === 'year12' ? avgYear12 : avgActive,
+            calcAmount: calcAmount, amount: hasOv ? overrides[s.id] : calcAmount, isOverride: hasOv,
             isDefaultFixed: s.isDefaultFixed
           });
         });
@@ -989,17 +1003,18 @@
             ? ('jaar ' + fmt(it.yearTotal) + ' · ' + it.monthsCount + ' mnd actief')
             : ('/12: ' + fmt(it.avgYear12) + '/mnd · jaar ' + fmt(it.yearTotal));
           return (
-            '<label class="check-row">' +
+            '<div class="check-row">' +
               '<input type="checkbox" data-sc-cost="' + esc(it.id) + '"' + (checked ? ' checked' : '') + ' />' +
               '<div class="check-meta">' +
-                '<div class="check-title">' + esc(it.name) + '</div>' +
+                '<div class="check-title">' + esc(it.name) + (it.isOverride ? ' <span class="badge badge-warn">handmatig</span>' : '') + '</div>' +
                 '<div class="check-sub"><span class="badge">' + esc(it.cat) + '</span><span>' + esc(secondary) + '</span></div>' +
               '</div>' +
               '<div class="check-right">' +
-                '<div class="check-amt tabular">' + fmt(it.amount) + '</div>' +
-                '<div class="check-sub-amt tabular">' + (basis === 'year12' ? 'gem. /12' : 'gem. actief') + '</div>' +
+                '<div class="check-amt-wrap"><div class="check-amt tabular">' + fmt(it.amount) + '</div><div class="check-sub-amt tabular">' + (it.isOverride ? 'override' : (basis === 'year12' ? 'gem. /12' : 'gem. actief')) + '</div></div>' +
+                '<input class="override-inp tabular" type="text" inputmode="decimal" data-cost-override="' + esc(it.id) + '" value="' + fmtInput(it.amount) + '" title="Handmatig maandbedrag" />' +
+                (it.isOverride ? '<button class="mini-reset" type="button" data-reset-override="' + esc(it.id) + '" title="Terug naar gemiddelde">↺</button>' : '') +
               '</div>' +
-            '</label>'
+            '</div>'
           );
         }).join('') || '<div class="list-row"><div class="bento-sub">Geen kosten gevonden om te selecteren.</div></div>';
 
@@ -1431,12 +1446,28 @@
           state.scenarioCosts.selectedIds = list;
           state.scenarioCosts.usePicked = true;
           save(); renderScenario();
+          return;
+        }
+        var ovInp = e.target.closest('[data-cost-override]');
+        if (ovInp) {
+          var oid = ovInp.dataset.costOverride;
+          var val = parseAmount(ovInp.value);
+          if (Number.isFinite(val) && val >= 0) {
+            state.scenarioCosts.overrides[oid] = Math.round(val * 100) / 100;
+            state.scenarioCosts.usePicked = true;
+            save(); renderScenario(); toast('Handmatig maandbedrag opgeslagen');
+          }
         }
       });
 
       document.addEventListener('click', async function (e) {
         try {
           var allCatsObj = getAllCategories();
+          var resetOv = e.target.closest('[data-reset-override]');
+          if (resetOv) {
+            delete state.scenarioCosts.overrides[resetOv.dataset.resetOverride];
+            save(); renderScenario(); toast('Terug naar berekend gemiddelde'); return;
+          }
           var mBtn = e.target.closest('[data-month]'); if (mBtn) { selectedMonth = mBtn.dataset.month; safeRender(); return; }
           var catBtn = e.target.closest('[data-cat]'); if (catBtn) { activeCat = activeCat === catBtn.dataset.cat ? 'all' : catBtn.dataset.cat; renderOverview(); return; }
           var detBtn = e.target.closest('[data-open-detail]'); if (detBtn) { openDetail(detBtn.dataset.openDetail); return; }
