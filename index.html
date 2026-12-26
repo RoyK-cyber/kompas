@@ -293,7 +293,7 @@
   <header class="app-header header-on-dark" id="app-header">
     <div class="brand">
       <span>Kompas</span>
-      <span class="brand-badge"><span class="sync-dot" id="hdr-sync-dot"></span>Knab v3.22</span>
+      <span class="brand-badge"><span class="sync-dot" id="hdr-sync-dot"></span>Knab v3.23</span>
     </div>
     <div class="header-actions">
       <button class="icon-btn" type="button" data-open-sheet="triage">Overig</button>
@@ -566,6 +566,7 @@
           <div style="display:flex;gap:10px;flex-wrap:wrap;">
             <button class="pill-btn pill-primary" type="button" data-action="run-gemini-coach" id="gemini-coach-btn">Vraag aan Gemini Coach</button>
             <button class="pill-btn pill-ghost" type="button" data-action="reset-gemini-chat">Nieuw gesprek</button>
+            <button class="pill-btn pill-danger" type="button" data-action="clear-gemini-history">Wis chat</button>
             <button class="pill-btn pill-ghost" type="button" data-open-sheet="triage">Sorteer Overig met Gemini</button>
             <button class="pill-btn pill-ghost" type="button" data-action="run-local-coach">Lokale check</button>
           </div>
@@ -668,9 +669,9 @@
 
   <div class="sheet-backdrop" id="sheet-contract"><div class="sheet"><div class="sheet-handle"></div><div class="sheet-head"><h3 class="sheet-title" id="c-sheet-title">Hypotheek / Lening / Lease / Contract</h3><button class="del-btn" type="button" data-close-sheet>&times;</button></div><input type="hidden" id="c-edit-id" value="" /><div class="row-2"><div class="field"><label for="c-name">Naam</label><input id="c-name" type="text" /></div><div class="field"><label for="c-type">Type</label><select id="c-type"><option value="Hypotheek">Hypotheek</option><option value="Lening">Lening</option><option value="Leaseauto">Leaseauto</option><option value="Energie">Energie</option><option value="Verzekering">Verzekering</option><option value="Telecom">Telecom</option><option value="Abonnement">Abonnement</option><option value="Overig">Overig</option></select></div></div><div class="row-3"><div class="field"><label for="c-start">Startdatum</label><input id="c-start" type="date" value="2025-01-01" /></div><div class="field"><label for="c-months">Looptijd (maanden)</label><input id="c-months" type="number" min="0" max="480" value="48" /></div><div class="field"><label for="c-notice">Opzegtermijn (dagen)</label><input id="c-notice" type="number" min="0" max="365" value="30" /></div></div><div class="row-2"><div class="field"><label for="c-amt">Maandbedrag (€)</label><input id="c-amt" type="text" inputmode="decimal" value="425,00" /></div><div class="field"><label for="c-rate">Rente % (optioneel)</label><input id="c-rate" type="text" inputmode="decimal" value="0,0" /></div></div><div class="field"><label for="c-note">Notities</label><input id="c-note" type="text" /></div><label style="display:flex;align-items:center;gap:8px;font-size:13px;margin:4px 0 14px;cursor:pointer;"><input type="checkbox" id="c-include" checked /><span>Meenemen in vaste lasten bij sync</span></label><button class="pill-btn pill-primary" style="width:100%;justify-content:center;" type="button" data-action="save-contract">Opslaan</button></div></div>
 
-  <div class="sheet-backdrop" id="sheet-triage"><div class="sheet"><div class="sheet-handle"></div><div class="sheet-head"><h3 class="sheet-title">Overig opruimen (per bedrijf)</h3><button class="del-btn" type="button" data-close-sheet>&times;</button></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:center;"><button class="pill-btn pill-primary" type="button" data-action="gemini-categorize" id="gemini-btn">Auto-sorteer met Google Gemini API</button></div><div class="status-box" id="triage-status">Klik per bedrijf op de juiste categorie of auto-sorteer met Gemini (in batches van 40).</div><div class="list-group" id="triage-list"></div></div></div>
+  <div class="sheet-backdrop" id="sheet-triage"><div class="sheet"><div class="sheet-handle"></div><div class="sheet-head"><h3 class="sheet-title">Overig opruimen (per bedrijf)</h3><button class="del-btn" type="button" data-close-sheet>&times;</button></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:center;"><button class="pill-btn pill-primary" type="button" data-action="gemini-categorize" id="gemini-btn">Auto-sorteer met Google Gemini API</button></div><div class="segmented" id="triage-role-tabs" style="margin-bottom:10px;"><button class="seg-btn active" type="button" data-triage-role="all">Alles</button><button class="seg-btn" type="button" data-triage-role="vast">Vast</button><button class="seg-btn" type="button" data-triage-role="variabel">Variabel</button><button class="seg-btn" type="button" data-triage-role="inkomen">Inkomen</button></div><div class="status-box" id="triage-status">Klik per bedrijf op de juiste categorie of auto-sorteer met Gemini (in batches van 40).</div><div class="list-group" id="triage-list"></div></div></div>
 
-  <div class="sheet-backdrop" id="sheet-csv"><div class="sheet"><div class="sheet-handle"></div><div class="sheet-head"><h3 class="sheet-title">Knab / Bank CSV Import</h3><button class="del-btn" type="button" data-close-sheet>&times;</button></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;"><label class="pill-btn pill-primary" style="cursor:pointer;"><span>Kies CSV</span><input type="file" id="csv-file" accept=".csv,.txt,text/csv,application/vnd.ms-excel,application/csv" multiple style="display:none;" /></label><button class="pill-btn pill-ghost" type="button" data-action="demo-csv">Knab Testvoorbeeld</button><button class="pill-btn pill-ghost" type="button" data-action="reset-rules">Reset regels</button><button class="pill-btn pill-danger" type="button" data-action="wipe-confirm" id="wipe-btn">Alles wissen</button></div><div class="status-box" id="csv-status">Knab-kolommen (A=Eigen IBAN, B=Datum, D=CreditDebet, E=Bedrag, F=Tegenrekening, G=Tegenpartij, J=Omschrijving) worden automatisch herkend[cite: 1].</div><div id="csv-area" style="display:none;"><div class="row-3"><div class="field"><label for="csv-own-col">Eigen IBAN (A)</label><select id="csv-own-col"></select></div><div class="field"><label for="csv-date-col">Datum (B)</label><select id="csv-date-col"></select></div><div class="field"><label for="csv-dc-col">CreditDebet (D)</label><select id="csv-dc-col"></select></div></div><div class="row-3"><div class="field"><label for="csv-amt-col">Bedrag (E)</label><select id="csv-amt-col"></select></div><div class="field"><label for="csv-counter-col">Tegenrekening (F)</label><select id="csv-counter-col"></select></div><div class="field"><label for="csv-merch-col">Tegenpartij (G)</label><select id="csv-merch-col"></select></div></div><div class="field"><label for="csv-note-col">Omschrijving (J)</label><select id="csv-note-col"></select></div><div class="table-wrap"><table class="csv-table"><thead><tr><th>Maand</th><th>Bedrijf</th><th>Categorie</th><th>Type</th><th>Bedrag</th></tr></thead><tbody id="csv-preview-body"></tbody></table></div><div style="display:flex;gap:10px;"><button class="pill-btn pill-primary" style="flex:1;justify-content:center;" type="button" data-action="import-replace">Vervang transacties</button><button class="pill-btn pill-ghost" style="flex:1;justify-content:center;" type="button" data-action="import-merge">Voeg toe</button></div></div></div></div>
+  <div class="sheet-backdrop" id="sheet-csv"><div class="sheet"><div class="sheet-handle"></div><div class="sheet-head"><h3 class="sheet-title">Knab / Bank CSV Import</h3><button class="del-btn" type="button" data-close-sheet>&times;</button></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;"><label class="pill-btn pill-primary" style="cursor:pointer;"><span>Kies CSV</span><input type="file" id="csv-file" accept=".csv,.txt,text/csv,application/vnd.ms-excel,application/csv" multiple style="display:none;" /></label><button class="pill-btn pill-ghost" type="button" data-action="demo-csv">Knab Testvoorbeeld</button><button class="pill-btn pill-ghost" type="button" data-action="reset-rules">Reset regels</button><button class="pill-btn pill-danger" type="button" data-action="wipe-confirm" id="wipe-btn">Alles wissen</button></div><div class="status-box" id="csv-status">Knab-kolommen (A=Eigen IBAN, B=Datum, D=CreditDebet, E=Bedrag, F=Tegenrekening, G=Tegenpartij, J=Omschrijving) worden automatisch herkend.</div><div id="csv-area" style="display:none;"><div class="row-3"><div class="field"><label for="csv-own-col">Eigen IBAN (A)</label><select id="csv-own-col"></select></div><div class="field"><label for="csv-date-col">Datum (B)</label><select id="csv-date-col"></select></div><div class="field"><label for="csv-dc-col">CreditDebet (D)</label><select id="csv-dc-col"></select></div></div><div class="row-3"><div class="field"><label for="csv-amt-col">Bedrag (E)</label><select id="csv-amt-col"></select></div><div class="field"><label for="csv-counter-col">Tegenrekening (F)</label><select id="csv-counter-col"></select></div><div class="field"><label for="csv-merch-col">Tegenpartij (G)</label><select id="csv-merch-col"></select></div></div><div class="field"><label for="csv-note-col">Omschrijving (J)</label><select id="csv-note-col"></select></div><div class="table-wrap"><table class="csv-table"><thead><tr><th>Maand</th><th>Bedrijf</th><th>Categorie</th><th>Type</th><th>Bedrag</th></tr></thead><tbody id="csv-preview-body"></tbody></table></div><div style="display:flex;gap:10px;"><button class="pill-btn pill-primary" style="flex:1;justify-content:center;" type="button" data-action="import-replace">Vervang transacties</button><button class="pill-btn pill-ghost" style="flex:1;justify-content:center;" type="button" data-action="import-merge">Voeg toe</button></div></div></div></div>
 
   <div class="sheet-backdrop" id="sheet-detail"><div class="sheet"><div class="sheet-handle"></div><div class="sheet-head"><h3 class="sheet-title" id="det-title">Transactie</h3><button class="del-btn" type="button" data-close-sheet>&times;</button></div><div class="field"><label for="det-merchant">Schone naam</label><input id="det-merchant" type="text" /></div><div class="row-2"><div class="field"><label for="det-cat">Categorie</label><select id="det-cat"></select></div><div class="field"><label for="det-role">Type</label><select id="det-role"><option value="vast">Vast</option><option value="variabel">Variabel</option><option value="inkomen">Inkomen</option><option value="negeer">Negeer / Intern</option></select></div></div><label style="display:flex;align-items:center;gap:8px;font-size:13px;margin:6px 0 14px;cursor:pointer;"><input type="checkbox" id="det-apply-all" /><span>Onthoud voor alle transacties met exact deze tegenpartij</span></label><div class="field"><label>Ruwe bankmededeling</label><div class="raw-box" id="det-raw">—</div></div><div style="display:flex;gap:10px;"><button class="pill-btn pill-primary" style="flex:1;justify-content:center;" type="button" data-action="save-detail">Opslaan</button><button class="pill-btn pill-danger" type="button" data-action="delete-detail">Verwijder</button></div></div></div>
 
@@ -683,6 +684,7 @@
       'use strict';
 
       var isRendering = false, activeDetailId = null, wipeArmed = false, wipeTimer = null, undoAction = null;
+      var triageRoleFilter = 'all';
       function clearErr() { var b = document.getElementById('err-bar'); if (!b) return; b.style.display = 'none'; b.textContent = ''; }
       function showErr(msg) { var b = document.getElementById('err-bar'); if (!b) return; b.style.display = 'block'; b.textContent = 'Kompas fout: ' + msg; }
       window.onerror = function (msg, src, line) { showErr(msg + (line ? ' (regel ' + line + ')' : '')); return false; };
@@ -836,7 +838,7 @@
       function renderCoachThread() {
         var box = document.getElementById('ai-answer');
         if (!box) return;
-        var hist = state.coachHistory || [];
+        var hist = Array.isArray(state.coachHistory) ? state.coachHistory : [];
         if (!hist.length) {
           box.innerHTML = '<p>Stel een vraag om advies op transactieniveau te krijgen.</p>';
           return;
@@ -984,13 +986,25 @@
 
       function calcMetrics() { computeRecurring(); var list = filteredTxs(), divisor = selectedMonth === 'all' ? Math.max(1, getMonths().length) : 1, inc = 0, fixed = 0, variable = 0, overigCount = 0, catTotals = {}; list.forEach(function (t) { var c = classifyTx(t); if (c.role === 'negeer') return; var a = Math.abs(+t.amount || 0); if (c.role === 'inkomen') inc += a; else { if (c.role === 'vast') fixed += a; else variable += a; if (c.cat === 'Overig') overigCount++; catTotals[c.cat] = (catTotals[c.cat] || 0) + a; } }); inc /= divisor; fixed /= divisor; variable /= divisor; Object.keys(catTotals).forEach(function (k) { catTotals[k] /= divisor; }); return { inc: inc, fixed: fixed, variable: variable, exp: fixed + variable, free: inc - (fixed + variable), divisor: divisor, catTotals: catTotals, overigCount: overigCount }; }
       function updateHeader() { var h = document.getElementById('app-header'); var hero = tab === 'overview' ? document.getElementById('overview-hero') : (tab === 'forecast' ? document.getElementById('forecast-hero') : null); var onDark = Boolean(hero && hero.getBoundingClientRect().bottom > 70); h.classList.toggle('header-on-dark', onDark); h.classList.toggle('header-on-light', !onDark); document.getElementById('theme-color-meta').setAttribute('content', onDark ? '#0A0A0C' : (state.theme === 'dark' ? '#050608' : '#FFFFFF')); }
-      function getOverigGroups() { var map = {}; state.txs.forEach(function (t) { var c = classifyTx(t); if (c.cat !== 'Overig' || c.role === 'negeer' || c.role === 'inkomen') return; if (!map[c.key]) map[c.key] = { key: c.key, name: c.name, iban: c.iban, count: 0, total: 0 }; map[c.key].count++; map[c.key].total += Math.abs(+t.amount || 0); }); return Object.values(map).sort(function (a, b) { return b.total - a.total; }); }
+
+      function getOverigGroups() {
+        var map = {};
+        state.txs.forEach(function (t) {
+          var c = classifyTx(t);
+          if (c.cat !== 'Overig' || c.role === 'negeer') return;
+          if (triageRoleFilter !== 'all' && c.role !== triageRoleFilter) return;
+          if (!map[c.key]) map[c.key] = { key: c.key, name: c.name, iban: c.iban, role: c.role, count: 0, total: 0 };
+          map[c.key].count++;
+          map[c.key].total += Math.abs(+t.amount || 0);
+        });
+        return Object.values(map).sort(function (a, b) { return b.total - a.total; });
+      }
 
       function renderPots() { var gr = 26, gcirc = 2 * Math.PI * gr; document.getElementById('pots-grid').innerHTML = (state.pots || []).map(function (p) { var pct = p.target > 0 ? Math.min(100, Math.round((p.current / p.target) * 100)) : 0, dash = (pct / 100) * gcirc; return '<div class="goal-card"><div class="ring-wrap"><svg viewBox="0 0 64 64" width="64" height="64"><circle cx="32" cy="32" r="' + gr + '" fill="none" stroke="var(--border)" stroke-width="6"/><circle cx="32" cy="32" r="' + gr + '" fill="none" stroke="var(--green)" stroke-width="6" stroke-linecap="round" stroke-dasharray="' + dash.toFixed(1) + ' ' + gcirc.toFixed(1) + '" transform="rotate(-90 32 32)"/></svg><div class="ring-label tabular">' + pct + '%</div></div><div class="tx-main"><div class="tx-merchant">' + esc(p.name) + ' <span class="badge">' + esc(p.kind || 'Potje') + '</span></div><div class="bento-sub tabular">' + fmt(p.current) + ' / ' + fmt(p.target) + '</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:7px;"><button class="pill-btn pill-ghost" style="min-height:28px;padding:3px 9px;font-size:11px;" type="button" data-add-pot="' + esc(p.id) + '">+ € 250</button><button class="pill-btn pill-ghost" style="min-height:28px;padding:3px 9px;font-size:11px;" type="button" data-edit-pot="' + esc(p.id) + '">Bewerk</button><button class="del-btn" style="width:28px;height:28px;font-size:15px;" type="button" data-del-pot="' + esc(p.id) + '">&times;</button></div></div></div>'; }).join('') || '<div class="raw-box">Nog geen spaarpotjes.</div>'; }
       function renderContracts() { var totalM = 0, totalRest = 0, leaseM = 0, hypM = 0; state.contracts.forEach(function (c) { var amt = Math.abs(+c.amount || 0), meta = calcContractMeta(c); totalM += amt; totalRest += meta.remainingTotal; if (c.type === 'Leaseauto') leaseM += amt; if (c.type === 'Hypotheek' || c.type === 'Lening') hypM += amt; }); document.getElementById('contract-summary').innerHTML = '<div class="bento-card"><div class="bento-label">Maandlasten</div><div class="bento-value tabular">' + fmt(totalM) + '</div></div><div class="bento-card"><div class="bento-label">Hypotheek &amp; leningen</div><div class="bento-value tabular">' + fmt(hypM) + '</div></div><div class="bento-card"><div class="bento-label">Leaseauto</div><div class="bento-value tabular">' + fmt(leaseM) + '</div></div><div class="bento-card"><div class="bento-label">Restwaarde</div><div class="bento-value tabular">' + fmt(totalRest) + '</div></div>'; document.getElementById('contract-list').innerHTML = state.contracts.map(function (c) { var meta = calcContractMeta(c); return '<div class="list-row"><div class="tx-main"><div class="tx-merchant">' + esc(c.name) + ' <span class="badge badge-vast">' + esc(c.type || 'Contract') + '</span></div><div class="bento-sub tabular">' + fmt(c.amount) + '/mnd · nog ' + meta.remainingMonths + ' mnd · rest ' + fmt(meta.remainingTotal) + '</div></div><div style="display:flex;gap:6px;"><button class="pill-btn pill-ghost" style="min-height:32px;padding:4px 10px;font-size:12px;" type="button" data-edit-con="' + esc(c.id) + '">Bewerk</button><button class="pill-btn pill-ghost" style="min-height:32px;padding:4px 10px;font-size:12px;" type="button" data-ics="' + esc(c.id) + '">.ics</button><button class="del-btn" type="button" data-del-con="' + esc(c.id) + '">&times;</button></div></div>'; }).join('') || '<div class="list-row"><div class="bento-sub">Geen contracten.</div></div>'; }
       function renderCustomCategories() { var entries = Object.entries(state.customCategories || {}), el = document.getElementById('custom-cat-list'); if (!el) return; el.innerHTML = entries.length ? entries.map(function (pair) { return '<div class="list-row"><div class="tx-main"><div class="tx-merchant"><span class="dot" style="background:' + esc(pair[1].color || '#5E5CE6') + ';"></span>' + esc(pair[0]) + '</div><div class="bento-sub">' + esc(pair[1].defRole || 'variabel') + '</div></div><button class="del-btn" type="button" data-del-cat="' + esc(pair[0]) + '">&times;</button></div>'; }).join('') : '<div class="list-row"><div class="bento-sub">Nog geen eigen categorieën.</div></div>'; }
       function renderRulesList() { var entries = Object.entries(state.merchantRules || {}), el = document.getElementById('rules-list'); if (!el) return; el.innerHTML = entries.length ? entries.map(function (pair) { var r = pair[1] || {}; return '<div class="list-row"><div class="tx-main"><div class="tx-merchant">' + esc(r.name || pair[0]) + '</div><div class="bento-sub">' + esc((r.rawMerchant ? r.rawMerchant + ' · ' : '') + (r.iban ? r.iban + ' · ' : '') + (r.cat || 'Overig') + ' · ' + (r.role || 'variabel')) + '</div></div><button class="del-btn" type="button" data-del-rule="' + esc(pair[0]) + '">&times;</button></div>'; }).join('') : '<div class="list-row"><div class="bento-sub">Geen opgeslagen regels.</div></div>'; }
-      function renderTriage() { var allCatsObj = getAllCategories(), groups = getOverigGroups(), allCats = Object.keys(allCatsObj).filter(function (k) { return k !== 'Inkomen' && k !== 'Overig'; }); document.getElementById('triage-status').textContent = groups.length ? groups.length + ' unieke bedrijven/rekeningen op Overig.' : 'Alles ingedeeld.'; document.getElementById('triage-list').innerHTML = groups.slice(0, 40).map(function (g) { return '<div class="triage-item"><div style="display:flex;justify-content:space-between;"><b>' + esc(g.name) + (g.iban ? ' <span class="badge">' + esc(g.iban) + '</span>' : '') + '</b><span class="tabular">' + fmt(g.total) + '</span></div><div class="triage-chips">' + allCats.map(function (cat) { return '<button class="t-chip" type="button" data-triage-key="' + esc(g.key) + '" data-triage-name="' + esc(g.name) + '" data-triage-cat="' + esc(cat) + '">' + esc(cat) + '</button>'; }).join('') + '</div></div>'; }).join('') || '<div style="padding:16px;">Niets op te ruimen.</div>'; }
+      function renderTriage() { var allCatsObj = getAllCategories(), groups = getOverigGroups(), allCats = Object.keys(allCatsObj).filter(function (k) { return k !== 'Inkomen' && k !== 'Overig'; }); document.getElementById('triage-status').textContent = groups.length ? groups.length + ' unieke bedrijven/rekeningen op Overig.' : 'Alles ingedeeld.'; document.getElementById('triage-list').innerHTML = groups.slice(0, 40).map(function (g) { return '<div class="triage-item"><div style="display:flex;justify-content:space-between;"><b>' + esc(g.name) + (g.iban ? ' <span class="badge">' + esc(g.iban) + '</span>' : '') + ' <span class="badge">' + esc(g.role || 'variabel') + '</span></b><span class="tabular">' + fmt(g.total) + '</span></div><div class="triage-chips">' + allCats.map(function (cat) { return '<button class="t-chip" type="button" data-triage-key="' + esc(g.key) + '" data-triage-name="' + esc(g.name) + '" data-triage-cat="' + esc(cat) + '">' + esc(cat) + '</button>'; }).join('') + '</div></div>'; }).join('') || '<div style="padding:16px;">Niets op te ruimen.</div>'; }
 
       function openPotSheet(pot) { document.getElementById('p-edit-id').value = pot ? pot.id : ''; document.getElementById('p-sheet-title').textContent = pot ? 'Spaarpotje bewerken' : 'Nieuw spaarpotje'; document.getElementById('p-name').value = pot ? pot.name : ''; document.getElementById('p-kind').value = pot ? pot.kind : 'Buffer'; document.getElementById('p-cur').value = pot ? fmtInput(pot.current) : '0,00'; document.getElementById('p-tgt').value = pot ? fmtInput(pot.target) : '5000,00'; document.getElementById('p-monthly').value = pot ? fmtInput(pot.monthly) : '0,00'; document.getElementById('p-note').value = pot && pot.note ? pot.note : ''; document.getElementById('p-inc-buf').checked = pot ? (pot.includeBuffer !== false) : true; document.getElementById('sheet-pot').classList.add('open'); }
       function openContractSheet(con) { document.getElementById('c-edit-id').value = con ? con.id : ''; document.getElementById('c-sheet-title').textContent = con ? 'Contract bewerken' : 'Hypotheek / Lening / Lease / Contract'; document.getElementById('c-name').value = con ? con.name : ''; document.getElementById('c-type').value = con ? con.type : 'Leaseauto'; document.getElementById('c-start').value = con && con.startDate ? con.startDate : '2025-01-01'; document.getElementById('c-months').value = con && con.termMonths != null ? con.termMonths : 48; document.getElementById('c-notice').value = con && con.noticeDays != null ? con.noticeDays : 30; document.getElementById('c-amt').value = con ? fmtInput(con.amount) : '425,00'; document.getElementById('c-rate').value = con && con.ratePct != null ? String(con.ratePct).replace('.', ',') : '0,0'; document.getElementById('c-note').value = con && con.note ? con.note : ''; document.getElementById('c-include').checked = con ? (con.includeFixed !== false) : true; document.getElementById('sheet-contract').classList.add('open'); }
@@ -1073,6 +1087,22 @@
 
       document.addEventListener('click', async function (e) {
         try {
+          var trBtn = e.target.closest('[data-triage-role]');
+          if (trBtn) {
+            triageRoleFilter = trBtn.dataset.triageRole;
+            document.querySelectorAll('[data-triage-role]').forEach(function (b) { b.classList.toggle('active', b === trBtn); });
+            renderTriage();
+            return;
+          }
+          var tChip = e.target.closest('[data-triage-key]');
+          if (tChip) {
+            var tk = tChip.dataset.triageKey, tn = tChip.dataset.triageName || tk, tc = tChip.dataset.triageCat || 'Overig';
+            var defRole = (getAllCategories()[tc] && getAllCategories()[tc].defRole) || 'variabel';
+            state.merchantRules[tk] = { name: tn, cat: tc, role: defRole };
+            save(); safeRender(); renderRulesList(); renderTriage();
+            toast(tn + ' -> ' + tc);
+            return;
+          }
           var ringEl = e.target.closest('[data-ring-role],[data-ring-tab]');
           if (ringEl) { if (ringEl.dataset.ringRole) { roleFilter = roleFilter === ringEl.dataset.ringRole ? 'all' : ringEl.dataset.ringRole; activeCat = 'all'; document.querySelectorAll('[data-role-filter]').forEach(function (b) { b.classList.toggle('active', b.dataset.roleFilter === roleFilter); }); renderOverview(); } else if (ringEl.dataset.ringTab) switchTab(ringEl.dataset.ringTab); return; }
           var detBtn = e.target.closest('[data-open-detail]'); if (detBtn) { openDetail(detBtn.dataset.openDetail); return; }
@@ -1096,14 +1126,21 @@
 
           var act = e.target.closest('[data-action]'); if (!act) return; var a = act.dataset.action;
           if (a === 'detect-contracts-csv') detectContractsFromCsv();
-          else if (a === 'reset-gemini-chat') {
-            var prevHist = (state.coachHistory || []).slice();
+          else if (a === 'clear-gemini-history') {
             state.coachHistory = [];
-            save();
+            save(true);
+            document.getElementById('ai-prompt').value = '';
+            document.getElementById('ai-vault-preview').textContent = buildCoachContext().summary + ' · Chat gewist';
+            renderCoachThread();
+            toast('Chat gewist');
+          }
+          else if (a === 'reset-gemini-chat') {
+            state.coachHistory = [];
+            save(true);
             document.getElementById('ai-prompt').value = '';
             document.getElementById('ai-vault-preview').textContent = buildCoachContext().summary + ' · Nieuw gesprek';
             renderCoachThread();
-            toast('Nieuw gesprek gestart', function () { state.coachHistory = prevHist; save(); renderCoachThread(); });
+            toast('Nieuw gesprek gestart');
           }
           else if (a === 'run-gemini-coach') {
             var q = (document.getElementById('ai-prompt').value || '').trim() || 'Geef een overzicht en analyse van mijn inkomen, vaste en variabele uitgaven, categorieën, contracten, spaarpotjes en de nieuwe situatie uit Scenario.';
@@ -1183,7 +1220,7 @@
   </script>
 
   <!-- Firebase Live Sync Module -->
-  <script type="module">
+  <script type="module" crossorigin="anonymous">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import { getFirestore, doc, setDoc, getDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
@@ -1197,22 +1234,26 @@
       appId: "1:343731409128:web:c2f49661e64ba2183b795d"
     };
 
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const db = getFirestore(app);
+    try {
+      const app = initializeApp(firebaseConfig);
+      const auth = getAuth(app);
+      const db = getFirestore(app);
 
-    let unsub = null;
-    const deviceId = localStorage.getItem('kompas_device_id') || ('dev_' + Math.random().toString(36).slice(2, 10));
-    localStorage.setItem('kompas_device_id', deviceId);
+      let unsub = null;
+      const deviceId = localStorage.getItem('kompas_device_id') || ('dev_' + Math.random().toString(36).slice(2, 10));
+      localStorage.setItem('kompas_device_id', deviceId);
 
-    window.KompasCloud = {
-      deviceId,
-      async ensureAuth() { if (!auth.currentUser) await signInAnonymously(auth); return auth.currentUser; },
-      async push(roomId, blob) { if (!roomId || !blob) throw new Error('Huishoud-code of versleuteld pakket ontbreekt.'); await this.ensureAuth(); const updatedAt = Date.now(); await setDoc(doc(db, 'households', roomId), { blob, updatedAt, deviceId }, { merge: true }); return updatedAt; },
-      async pullOnce(roomId) { if (!roomId) throw new Error('Huishoud-code ontbreekt.'); await this.ensureAuth(); const snap = await getDoc(doc(db, 'households', roomId)); return snap.exists() ? snap.data() : null; },
-      async listen(roomId, onRemote) { if (unsub) { unsub(); unsub = null; } if (!roomId) return; await this.ensureAuth(); unsub = onSnapshot(doc(db, 'households', roomId), (snap) => { if (!snap.exists()) return; const data = snap.data(); if (data && data.deviceId !== deviceId && typeof onRemote === 'function') onRemote(data); }); },
-      stop() { if (unsub) { unsub(); unsub = null; } }
-    };
+      window.KompasCloud = {
+        deviceId,
+        async ensureAuth() { if (!auth.currentUser) await signInAnonymously(auth); return auth.currentUser; },
+        async push(roomId, blob) { if (!roomId || !blob) throw new Error('Huishoud-code of versleuteld pakket ontbreekt.'); await this.ensureAuth(); const updatedAt = Date.now(); await setDoc(doc(db, 'households', roomId), { blob, updatedAt, deviceId }, { merge: true }); return updatedAt; },
+        async pullOnce(roomId) { if (!roomId) throw new Error('Huishoud-code ontbreekt.'); await this.ensureAuth(); const snap = await getDoc(doc(db, 'households', roomId)); return snap.exists() ? snap.data() : null; },
+        async listen(roomId, onRemote) { if (unsub) { unsub(); unsub = null; } if (!roomId) return; await this.ensureAuth(); unsub = onSnapshot(doc(db, 'households', roomId), (snap) => { if (!snap.exists()) return; const data = snap.data(); if (data && data.deviceId !== deviceId && typeof onRemote === 'function') onRemote(data); }, (err) => { console.error('KompasCloud listener:', err); }); },
+        stop() { if (unsub) { unsub(); unsub = null; } }
+      };
+    } catch (err) {
+      console.error('KompasCloud init:', err);
+    }
   </script>
 </body>
 </html>
