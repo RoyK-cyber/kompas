@@ -293,7 +293,7 @@
   <header class="app-header header-on-dark" id="app-header">
     <div class="brand">
       <span>Kompas</span>
-      <span class="brand-badge"><span class="sync-dot" id="hdr-sync-dot"></span>Knab v3.24</span>
+      <span class="brand-badge"><span class="sync-dot" id="hdr-sync-dot"></span>Knab v3.25</span>
     </div>
     <div class="header-actions">
       <button class="icon-btn" type="button" data-open-sheet="triage">Overig</button>
@@ -809,7 +809,7 @@
 
       function normalizeOwnAccounts() { return (state.ownAccounts || []).map(function (a) { return String(a || '').replace(/\s+/g, '').toUpperCase(); }).filter(Boolean); }
       function isOwnIban(iban) { if (!iban) return false; return normalizeOwnAccounts().indexOf(String(iban).replace(/\s+/g, '').toUpperCase()) > -1; }
-      function extractCounterIban(tx) { var direct = String((tx && tx.rawCounterAccount) || '').replace(/\s+/g, '').toUpperCase(); var mDirect = direct.match(/[A-Z]{2}\d{2}[A-Z0-9]{8,30}/); if (mDirect && !isOwnIban(mDirect[0])) return mDirect[0]; return ''; }
+      function extractCounterIban(tx) { var direct = String((tx && tx.rawCounterAccount) || '').replace(/\s+/g, '').toUpperCase(); var mDirect = direct.match(/[A-Z]{2}\d{2}[A-Z0-9]{8,30}/); if (mDirect && !isOwnIban(mDirect[0])) return mDirect[0]; if (/^\d{6,12}$/.test(direct)) return direct; return ''; }
 
       function normalizeOwnNames() { return (state.ownNames || []).map(function (n) { return String(n || '').toLowerCase().trim(); }).filter(Boolean); }
       function isOwnName(raw) { var s = String(raw || '').toLowerCase().replace(/\s+/g, ' ').trim(); if (!s) return false; var names = normalizeOwnNames(); for (var i = 0; i < names.length; i++) { if (names[i].length >= 2 && s.indexOf(names[i]) > -1) return true; } return false; }
@@ -862,16 +862,34 @@
       function cleanMerchantName(raw) { var s = String(raw || '').trim().replace(/^(bea|sepa|incasso|ideal|betaalpas|euroincasso)\b[\s:*,-]*/i, '').replace(/\b(klantnr|pasnr|nr|iban|bic|bv|b\.v\.|n\.v\.|nv|nl\d{2}[a-z0-9]{10,})\b\.?/gi, ' ').replace(/\b\d{3,}\b/g, ' ').replace(/\s+/g, ' ').trim(); if (!s) return 'Onbekend'; return s.split(' ').slice(0, 3).map(function (w) { return w.charAt(0).toUpperCase() + w.slice(1).toLowerCase(); }).join(' '); }
       function isOwnOrPsp(raw) { var s = String(raw || '').trim(); return !s || /\ben\/of\b|mollie|adyen|buckaroo|paypal|klarna|riverty|cm\.com|stripe|tikkie/i.test(s) || isOwnName(s); }
       function extractNameFromNote(note) { var s = String(note || '').trim(); return s ? cleanMerchantName(s.split(/[:;,]/)[0]) : ''; }
+      var KNOWN_POT_NUMBERS = [
+        '56649093', '56649105', '56663835', '56800179',
+        '57980348', '56649121', '56800098', '30296052'
+      ];
+
       function matchPotByCode(tx) {
-        if (!tx || !Array.isArray(state.pots)) return null;
-        var hay = [tx.rawMerchant || '', tx.rawCounterAccount || '', tx.rawNote || ''].join(' ').toLowerCase();
+        if (!tx) return null;
+        var counter = String(tx.rawCounterAccount || '').replace(/\s+/g, '').toLowerCase();
+        var hay = [tx.rawMerchant || '', counter, tx.rawNote || ''].join(' ').toLowerCase();
         if (!hay.trim()) return null;
-        for (var i = 0; i < state.pots.length; i++) {
-          var p = state.pots[i];
-          if (!p || !p.codes) continue;
-          var list = String(p.codes).split(/[,;\n]+/).map(function (c) { return c.trim().toLowerCase(); }).filter(function (c) { return c.length >= 2; });
-          for (var j = 0; j < list.length; j++) {
-            if (hay.indexOf(list[j]) > -1) return { pot: p, code: list[j] };
+        // 1. Match tegen codes die bij de spaarpotjes zijn ingevoerd
+        if (Array.isArray(state.pots)) {
+          for (var i = 0; i < state.pots.length; i++) {
+            var p = state.pots[i];
+            if (!p || !p.codes) continue;
+            var list = String(p.codes).split(/[,;\s\n]+/).map(function (c) { return c.trim().toLowerCase(); }).filter(function (c) { return c.length >= 2; });
+            for (var j = 0; j < list.length; j++) {
+              if (counter.indexOf(list[j]) > -1 || hay.indexOf(list[j]) > -1) {
+                return { pot: p, code: list[j], matchedName: p.name };
+              }
+            }
+          }
+        }
+        // 2. Fallback: vaste lijst van 8 bekende spaarpot-nummers
+        for (var k = 0; k < KNOWN_POT_NUMBERS.length; k++) {
+          var num = KNOWN_POT_NUMBERS[k];
+          if (counter.indexOf(num) > -1 || hay.indexOf(num) > -1) {
+            return { pot: null, code: num, matchedName: 'Spaarpotje (' + num + ')' };
           }
         }
         return null;
@@ -884,7 +902,7 @@
       function computeRecurring() { var map = {}; state.txs.forEach(function (t) { if (t.amount >= 0) return; var k = rawMerchantKey(t); if (!map[k]) map[k] = {}; map[k][t.month] = true; }); recurringKeys = {}; Object.keys(map).forEach(function (k) { if (Object.keys(map[k]).length >= 2) recurringKeys[k] = true; }); }
 
       function findRule(tx, cleanedKey) { var rules = state.merchantRules || {}, rk = rawMerchantKey(tx); if (rules[rk]) return rules[rk]; var iban = extractCounterIban(tx); if (iban && rules['acc:' + iban]) return rules['acc:' + iban]; var rmOnly = 'rm:' + String((tx && tx.rawMerchant) || '').toLowerCase().replace(/\s+/g, ' ').trim(); if (rules[rmOnly]) return rules[rmOnly]; if (cleanedKey && rules['clean:' + cleanedKey]) return rules['clean:' + cleanedKey]; return null; }
-      function classifyTx(tx) { var allCats = getAllCategories(), base = resolveBaseName(tx), cleanedKey = base.name.toLowerCase(), rk = rawMerchantKey(tx), iban = extractCounterIban(tx); var userRule = findRule(tx, cleanedKey); var potMatch = matchPotByCode(tx); var name = base.name, cat = base.cat, role = (tx.amount > 0 && base.role !== 'negeer') ? 'inkomen' : base.role; if (potMatch && !userRule) { name = 'Sparen: ' + potMatch.pot.name; cat = 'Intern / Sparen'; role = 'negeer'; } if (!base.matched && cat !== 'Overig' && role === 'variabel' && recurringKeys[rk]) role = 'vast'; if (userRule) { if (userRule.name) name = userRule.name; if (userRule.cat) cat = userRule.cat; if (userRule.role) role = userRule.role; } if (tx.customName) name = tx.customName; if (tx.customCat) cat = tx.customCat; if (tx.customRole) role = tx.customRole; return { key: rk, cleanedKey: cleanedKey, iban: iban, name: name, cat: cat, role: role, color: (allCats[cat] || CATEGORIES['Overig']).color }; }
+      function classifyTx(tx) { var allCats = getAllCategories(), base = resolveBaseName(tx), cleanedKey = base.name.toLowerCase(), rk = rawMerchantKey(tx), iban = extractCounterIban(tx); var userRule = findRule(tx, cleanedKey); var potMatch = matchPotByCode(tx); var name = base.name, cat = base.cat, role = (tx.amount > 0 && base.role !== 'negeer') ? 'inkomen' : base.role; if (potMatch && !userRule) { name = 'Sparen: ' + (potMatch.matchedName || (potMatch.pot && potMatch.pot.name) || potMatch.code); cat = 'Intern / Sparen'; role = 'negeer'; } if (!base.matched && cat !== 'Overig' && role === 'variabel' && recurringKeys[rk]) role = 'vast'; if (userRule) { if (userRule.name) name = userRule.name; if (userRule.cat) cat = userRule.cat; if (userRule.role) role = userRule.role; } if (tx.customName) name = tx.customName; if (tx.customCat) cat = tx.customCat; if (tx.customRole) role = tx.customRole; return { key: rk, cleanedKey: cleanedKey, iban: iban, name: name, cat: cat, role: role, color: (allCats[cat] || CATEGORIES['Overig']).color }; }
 
       function getMonths() { return Array.from(new Set(state.txs.map(function (t) { return t.month; }).filter(Boolean))).sort(); }
       function filteredTxs() { return selectedMonth === 'all' ? state.txs : state.txs.filter(function (t) { return t.month === selectedMonth; }); }
