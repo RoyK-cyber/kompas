@@ -168,6 +168,11 @@
     .field input[type=checkbox], .field input[type=range] { padding: 0; background: none; border: 0; }
     input[type=checkbox]:focus-visible, input[type=range]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; box-shadow: none; }
     .field input[aria-invalid="true"], .field select[aria-invalid="true"] { border-color: var(--red); }
+    .bs-duprow { display: grid; grid-template-columns: 24px minmax(0,1fr); gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border); cursor: pointer; }
+    .bs-duprow input { width: 24px; height: 24px; margin: 0; accent-color: var(--accent); }
+    .bs-duprow .bento-sub { display: block; margin-top: 2px; }
+    .bs-dup { display: flex; gap: 16px; }
+    .bs-dup .as-link, .bs-row .field .as-link { font-size: 13px; min-height: 44px; padding: 0; }
     .bs-row .segmented { margin: 10px 0 0; }
 
     /* Kaarten, uitklappers en lijsten */
@@ -554,7 +559,7 @@
 <body>
   <div id="nood" style="position:fixed;inset:0;z-index:99999;background:#111318;color:#f2f2f5;font:17px/1.45 -apple-system,system-ui,sans-serif;overflow:auto;padding:max(28px,env(safe-area-inset-top)) 22px 40px;-webkit-text-size-adjust:100%;">
     <div style="max-width:520px;margin:24px auto 0;">
-      <div style="font-size:24px;font-weight:700;">Kompas <span style="font-size:15px;font-weight:500;opacity:.7;">10.17</span></div>
+      <div style="font-size:24px;font-weight:700;">Kompas <span style="font-size:15px;font-weight:500;opacity:.7;">10.18</span></div>
       <p id="nood-tekst">Kompas wordt geopend...</p>
       <div id="nood-knoppen" hidden>
         <button type="button" id="nood-backup" style="display:block;width:100%;min-height:52px;margin:14px 0 0;border:0;border-radius:26px;background:#0a6cff;color:#fff;font:600 17px -apple-system,system-ui,sans-serif;">Backup bewaren</button>
@@ -568,7 +573,7 @@
   <script>
     // Startscherm. Dit staat los van Kompas zelf en wist of verandert je gegevens niet.
     (function () {
-      var V = '10.17', KEY = 'kompas_2_0_knab_v2', BUSY = 'kompas_start_bezig', OK = 'kompas_start_goed', $ = function (id) { return document.getElementById(id); }, raw = null, bad = false, saved = false, going = false;
+      var V = '10.18', KEY = 'kompas_2_0_knab_v2', BUSY = 'kompas_start_bezig', OK = 'kompas_start_goed', $ = function (id) { return document.getElementById(id); }, raw = null, bad = false, saved = false, going = false;
       function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
       function set(k, v) { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { } }
       function info() { var n = 0; try { n = JSON.parse(raw).txs.length; } catch (e) { } return !raw ? 'Op deze plek zijn geen gegevens van Kompas opgeslagen.' : bad ? 'Opgeslagen: ' + Math.round(raw.length / 1024) + ' kB, niet leesbaar.' : 'Opgeslagen: ' + n + ' boekingen, ' + Math.round(raw.length / 1024) + ' kB.'; }
@@ -609,7 +614,7 @@
   <header class="app-header" id="app-header">
     <div class="brand">
       <span>Kompas</span>
-      <span class="brand-badge"><span class="sync-dot" id="hdr-sync-dot"></span>v10.17</span>
+      <span class="brand-badge"><span class="sync-dot" id="hdr-sync-dot"></span>v10.18</span>
     </div>
     <div class="header-actions">
       <button class="icon-btn" type="button" data-open-sheet="csv" aria-label="Bankbestand inlezen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V5M12 5L8 9M12 5l4 4M5 19h14"/></svg><span>Inlezen</span></button>
@@ -1227,7 +1232,7 @@
       var loadedFiles = [], draftTxs = [], fcSeries = [], recurringKeys = {};
 
       var defaults = {
-        demo: true, bal: null, payMode: 'salaris', payMain: '', payDays: {}, keepMin: 250, paidOk: '', payIn: null, potOut: null, paySrc: {}, payRep: {}, dueSkip: {}, varSkip: {}, varOwn: 0, extraInc: {}, payAmt: {}, roundAns: {}, basis: {}, ruleGone: {}, theme: 'dark', buffer: 12000, bufferManual: false, bufferMonths: 3, bufferPicked: false, partners: true, ownNameInternal: false, budgets: {}, assets: [], adviceDone: {}, checkins: [], notOwn: {}, coachSkip: {}, yearCosts: [], yearNo: {}, edits: [], profiles: {}, recovered: false, chatGone: [], chatCleared: 0, kids: [], notKid: {}, checked: {}, finds: {}, ai: { zoek: false, coach: false, scan: false }, potNumbers: [], mortgageManual: false, mortgage: { loan: 285000, rate: 4.2, years: 30 }, retPct: 3, geminiKey: '', geminiModel: 'gemini-3.5-flash-lite', includeTxInCoach: true,
+        demo: true, bal: null, payMode: 'salaris', payMain: '', payDays: {}, keepMin: 250, paidOk: '', payIn: null, potOut: null, paySrc: {}, payRep: {}, dueSkip: {}, varSkip: {}, varOwn: 0, extraInc: {}, payAmt: {}, roundAns: {}, samen: {}, basis: {}, ruleGone: {}, theme: 'dark', buffer: 12000, bufferManual: false, bufferMonths: 3, bufferPicked: false, partners: true, ownNameInternal: false, budgets: {}, assets: [], adviceDone: {}, checkins: [], notOwn: {}, coachSkip: {}, yearCosts: [], yearNo: {}, edits: [], profiles: {}, recovered: false, chatGone: [], chatCleared: 0, kids: [], notKid: {}, checked: {}, finds: {}, ai: { zoek: false, coach: false, scan: false }, potNumbers: [], mortgageManual: false, mortgage: { loan: 285000, rate: 4.2, years: 30 }, retPct: 3, geminiKey: '', geminiModel: 'gemini-3.5-flash-lite', includeTxInCoach: true,
         coachPrefs: { contextLevel: 'extended', periodMode: 'selected', style: 'analysis', includeScenario: true, situationNote: '' },
         coachHistory: [],
         ownAccounts: [],
@@ -1260,7 +1265,8 @@
       // ===== Kompas 4: rekenkern =====
       var SALARY_RX = /\b(salaris|loon|loonbetaling|nettoloon|salarisbetaling|vakantiegeld|vakantietoeslag|eindejaarsuitkering|dertiende maand|13e maand|pensioen|aow|uwv|uitkering)\b/i;
       var BENEFIT_RX = /\b(\w*toeslag(en)?|svb|kinderbijslag|kindgebonden)\b/i;
-      var classCache = new Map(), spentBy = {}, txLimit = 150;
+      var sameM = null, classCache = new Map(); classCache.clear = function () { sameM = null; Map.prototype.clear.call(classCache); };
+      var spentBy = {}, txLimit = 150;
 
       function pad2(n) { return (n < 10 ? '0' : '') + n; }
       function isoDate(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
@@ -1342,7 +1348,67 @@
       }
       // Een nieuwe categorie zet ook het type goed. Een post die elke maand terugkomt, blijft vast.
       function roleFor(cat, old) { var def = (getAllCategories()[cat] || {}).defRole || 'variabel'; return old === 'inkomen' && def !== 'negeer' ? 'inkomen' : def === 'variabel' && old === 'vast' && !/^(Boodschappen|Winkelen|Horeca & Uit eten|Contant & Geldopnames|Cadeaus & Feestdagen|Creditcard)$/.test(cat) ? 'vast' : def; }
+      // Een vaste last die onder twee namen binnenkomt, is een last. Dan krijgt elke boeking dezelfde naam, zodat hij nergens dubbel telt.
       function classifyTx(tx) {
+        var c = classify0(tx); if (c.role !== 'vast') return c; if (c.same !== undefined && c.sameOf === sameM) return c.same || c;
+        var a = sameNow().map[dueKey(c.name, c.cat)]; c.same = a ? Object.assign({}, c, { name: a.name, cat: a.cat, same: undefined, color: (getAllCategories()[a.cat] || CATEGORIES['Overig']).color }) : null; c.sameOf = sameM; return c.same || c;
+      }
+      // Woorden die niets over het bedrijf zeggen.
+      var SAME_NOT = /^(stichting|vereniging|gemeente|nederland|nederlandse|holland|bank|verzekering|verzekeringen|verzekeraar|zorgverzekeraar|zorgverzekering|zorgpremie|premie|hypotheek|hypotheken|energie|lease|leaseauto|auto|leasing|private|abonnement|incasso|termijn|betaling|maand|groep|group|services|service|dienst|online|internet|mobiel|wonen|water|onbekend|sparen|huur|belasting|belastingdienst|contributie|sport|kinderopvang|school|lening|krediet)$/;
+      function sameWords(t) { return String(t || '').toLowerCase().split(/[^a-z0-9à-ÿ]+/).filter(function (w) { return w.length > 3 && !/\d/.test(w) && !SAME_NOT.test(w); }); }
+      function sameNow() {
+        if (sameM && sameM.txs === state.txs && sameM.sam === state.samen) return sameM; var M = sameM = { txs: state.txs, sam: state.samen, map: {}, from: {}, data: {}, ask: [] }; if (state.demo || !state.txs.length) return M;
+        var sam = state.samen || {}, ans = state.roundAns || {}, lo = isoDate(addMonths(parseIso(lastTxDate()) || today(), -14)), D = M.data, twice = new Set(twiceIn());
+        state.txs.forEach(function (t) { if (!(t.amount < 0) || t.date < lo || twice.has(t)) return; var c = classify0(t); if (c.role !== 'vast' || c.kid) return; var k = dueKey(c.name, c.cat), o = D[k] = D[k] || { k: k, name: c.name, cat: c.cat, d: [], am: [], ib: {}, w: {}, nr: {}, n: 0, last: '' }; o.n++; noteNrs(t).forEach(function (q) { o.nr[q] = (o.nr[q] || 0) + 1; }); if (o.d.indexOf(t.date) < 0) o.d.push(t.date); o.am.push(-t.amount); if (t.date > o.last) o.last = t.date; if (c.iban && !isPsp(t.rawMerchant)) o.ib[c.iban] = true; sameWords(c.name).slice(0, 1).concat(isOwnOrPsp(t.rawMerchant) ? [] : sameWords(t.rawMerchant).slice(0, 1)).forEach(function (w) { o.w[w] = true; }); });
+        Object.values(D).forEach(function (o) { o.mid = median(o.am); });
+        // Eerst wat jij samenvoegde.
+        var goes = function (k) { for (var i = 0; i < 6 && sam[k] && sam[k].to && sam[k].to !== k; i++) k = sam[k].to; return k; }, put = function (o, t) { M.map[o.k] = { k: t.k, name: t.name, cat: t.cat }; (M.from[t.k] = M.from[t.k] || []).push({ k: o.k, name: o.name }); }, C = {};
+        Object.values(D).forEach(function (o) { var g = goes(o.k), b = D[g] || { k: g, name: '', cat: '' }; if (g !== o.k && !b.name) { var via = sam[o.k]; Object.keys(sam).forEach(function (q) { if (sam[q] && sam[q].to === g) via = sam[q]; }); b.name = via.name; b.cat = via.cat; } (C[g] = C[g] || { top: b, l: [], hand: false }).l.push(o); if (g !== o.k) C[g].hand = true; });
+        // Daarna wat duidelijk dezelfde last is: zelfde bedrijf of bedrag, en samen precies een keer per maand.
+        var L = Object.values(C).filter(function (c) { return !c.l.some(function (o) { return /^(stop|jaar)/.test(ans['f:' + o.k] || ''); }); }), hit = true;
+        while (hit) {
+          hit = false; for (var i = 0; i < L.length && !hit; i++) for (var j = i + 1; j < L.length && !hit; j++) { if (!sameLast(L[i].l, L[j].l, sam)) continue; var a = L[i], b = L[j]; if (a.l.some(function (o) { return b.l.some(function (q) { return otherNr(o, q); }); }) && !a.l.some(function (o) { return b.l.some(function (q) { return sameNr(o, q); }); })) { var pr = samePair(a.top.k, b.top.k); if (M.ask.indexOf(pr) < 0) M.ask.push(pr); continue; } var n = a.l.concat(b.l), lastOf2 = function (l) { return l.map(function (o) { return o.last; }).sort().pop(); }; L[i] = { top: lastOf2(a.l) >= lastOf2(b.l) ? a.top : b.top, l: n }; delete C[a.top.k]; delete C[b.top.k]; C[L[i].top.k] = L[i]; L.splice(j, 1); hit = true; }
+        }
+        Object.values(C).forEach(function (c) { c.l.forEach(function (o) { if (o.k !== c.top.k) put(o, c.top); }); }); return M;
+      }
+      // Contract- of polisnummers uit de omschrijving. Een nummer dat elke keer anders is, zoals een factuurnummer, telt niet.
+      function noteNrs(t) { var o = {}; String(t.rawNote || '').toLowerCase().split(/[^a-z0-9]+/).forEach(function (w) { if ((w.match(/\d/g) || []).length >= 5 && !/zzz/.test(w) && !/^[a-z]{2}\d{2}[a-z]{4}\d/.test(w) && !/^20\d{4}(\d\d)?$/.test(w)) o[w] = true; }); return Object.keys(o); }
+      function fixNrs(o) { return Object.keys(o.nr).filter(function (q) { return o.n > 1 && o.nr[q] >= o.n * 0.8; }); }
+      function sameNr(a, b) { return fixNrs(a).some(function (q) { return b.nr[q]; }) || fixNrs(b).some(function (q) { return a.nr[q]; }); }
+      function otherNr(a, b) { return !sameNr(a, b) && !!(fixNrs(a).length && Object.keys(b.nr).length || fixNrs(b).length && Object.keys(a.nr).length); }
+      function samePair(a, b) { return [a, b].sort().join(' > '); }
+      function sameFirm(a, b) { return sameNr(a, b) || Object.keys(a.ib).some(function (x) { return b.ib[x]; }) || Object.keys(a.w).some(function (x) { return Object.keys(b.w).some(function (y) { return x === y || x.length > 4 && y.length > 4 && (x.indexOf(y) === 0 || y.indexOf(x) === 0); }); }); }
+      function sameLast(A, B, sam) {
+        if (A.some(function (a) { return B.some(function (b) { return sam[samePair(a.k, b.k)]; }); })) return false;
+        var am = function (l) { return median([].concat.apply([], l.map(function (o) { return o.am; }))); }, x = am(A), y = am(B), off = Math.abs(x - y) / Math.max(x, y), firm = A.some(function (a) { return B.some(function (b) { return sameFirm(a, b); }); }); if (off > (firm ? 0.35 : 0.005) || !firm && (!A.some(function (a) { return B.some(function (b) { return a.cat === b.cat; }); }) || x < 20)) return false;
+        var d = [].concat.apply([], A.concat(B).map(function (o) { return o.d; })).sort(), g = d.slice(1).map(function (v, i) { return daysBetween(parseIso(d[i]), parseIso(v)); }); var ib = off < 0.02 && A.some(function (a) { return B.some(function (b) { return Object.keys(a.ib).some(function (q) { return b.ib[q]; }); }); }); if (d.length < (ib ? 3 : 4) || !g.every(function (v) { return v >= 20 && v <= 70; })) return false; var m = median(g); return m >= 25 && m <= 35;
+      }
+      // Dezelfde afschrijving uit twee verschillende bestanden, met een net andere tekst. Bij het inlezen zie ik die niet als dubbel.
+      function twiceIn() {
+        var by = {}, out = [], from = ((state.samen || {}).inlees || {}).d || '', st = function (t) { return (String(t.id).match(/^csv_(\d+)_/) || [])[1] || ''; };
+        state.txs.forEach(function (t) { if (!(t.amount < 0) || t.date <= from || !st(t)) return; var k = t.date + '|' + (+t.amount).toFixed(2); (by[k] = by[k] || []).push(t); });
+        Object.keys(by).forEach(function (k) {
+          if (by[k].length < 2) return; var keep = []; by[k].sort(function (a, b) { return +st(a) - +st(b); }).forEach(function (t) {
+            var c = classify0(t), i = extractCounterIban(t), w = sameWords(t.rawMerchant)[0], hit = -1; if (c.role === 'vast' && !c.kid) keep.some(function (q, n) { if (q.used || st(q.t) === st(t) || q.t.rawOwn && t.rawOwn && q.t.rawOwn !== t.rawOwn || !(i && i === extractCounterIban(q.t) || w && w === sameWords(q.t.rawMerchant)[0])) return false; hit = n; return true; });
+            if (hit > -1) { keep[hit].used = true; out.push(t); } else keep.push({ t: t });
+          });
+        }); return out;
+      }
+      // Alles wat dubbel lijkt, bij elkaar. Jij kiest wat samen gaat.
+      function dupList() {
+        return keepOnce('duplist', function () {
+          var N = sameNow(), D = N.data, f = bsFix(), fix = f.all.concat(f.news).filter(function (x) { return D[x.k]; }), out = [], sam = state.samen || {}, root = {}, find = function (k) { while (root[k]) k = root[k]; return k; }, per = function (x) { return x.name + ', ' + (x.v === 'j' ? fmt(x.amt * 12) + ' per jaar' : fmt(x.amt) + ' per maand'); };
+          var tw = twiceIn(); if (tw.length) { var nm = {}; tw.forEach(function (t) { nm[classify0(t).name] = true; }); out.push({ id: 'inlees', kind: 'inlees', on: true, ttl: tw.length === 1 ? '1 afschrijving staat er twee keer in' : tw.length + ' afschrijvingen staan er twee keer in', a: Object.keys(nm).slice(0, 6).join(', '), sub: 'Zelfde dag, zelfde bedrag, uit twee bankbestanden. Ik haal de tweede weg.', txs: tw }); }
+          fix.forEach(function (x, i) { fix.slice(i + 1).forEach(function (y) {
+            var a = D[x.k], b = D[y.k], id = samePair(x.k, y.k); if (sam[id] || !sameFirm(a, b)) return; var other = otherNr(a, b), ma = {}, both = {}, all = {}; a.d.forEach(function (d) { ma[d.slice(0, 7)] = all[d.slice(0, 7)] = true; }); b.d.forEach(function (d) { var m = d.slice(0, 7); all[m] = true; if (ma[m]) both[m] = true; }); var n = Object.keys(both).length, off = Math.abs(x.amt - y.amt) / Math.max(x.amt, y.amt);
+            if (n > 1 && other || x.v !== 'm' && y.v !== 'm' && off > 0.1 || n < 2 && a.mid && b.mid && Math.abs(a.mid - b.mid) > Math.max(a.mid, b.mid) * 0.6) return; var few = x.v !== 'm' && y.v !== 'm' && Math.min(a.n, b.n) < 3, on = !other && !few && (n === 0 || n === 1 && Object.keys(all).length > 3); if (find(x.k) === find(y.k)) return; if (on) root[find(x.k)] = find(y.k);
+            out.push({ id: id, kind: 'twee', on: on, x: x, y: y, ttl: x.name + ' en ' + y.name, a: per(x) + '. ' + per(y) + '.', sub: other ? 'Het contractnummer in de omschrijving is anders. Vervangt de ene de andere, zet dan een vinkje.' : n > 1 ? 'In ' + n + ' maanden allebei afgeschreven. Dat kunnen twee contracten zijn.' : few ? 'Allebei maar een paar keer per jaar. Dat kunnen twee contracten zijn.' : 'Ze wisselen elkaar af. Het is dus waarschijnlijk dezelfde last.' });
+          }); });
+          state.contracts.forEach(function (c) { if (c.from !== 'elders') return; var g = conTwin(c); if (g) out.push({ id: 'con|' + c.id, kind: 'contract', on: sameContract(c, g.name, g.cat, g.monthly), c: c, g: g, ttl: c.name + ' en ' + g.name, a: 'Contract ' + fmt(Math.abs(+c.amount || 0)) + ' per maand. Afschrijving ' + fmt(g.lastAmount) + '.', sub: 'Bij Contracten staat dat je dit van een andere rekening betaalt, maar ik zie ook een afschrijving.' }); });
+          return out;
+        });
+      }
+      function classify0(tx) {
         if (classCache.has(tx)) return classCache.get(tx);
         var base = resolveBaseName(tx), amt = +tx.amount || 0, rk = rawMerchantKey(tx), cleanedKey = base.name.toLowerCase();
         var rawText = (tx.rawMerchant || '') + ' ' + (tx.rawNote || '');
@@ -2207,7 +2273,7 @@ var mo = null; if (mo) add('eigenpot', 'oranje', 'Is ' + mo.name + ' jullie eige
       }
       function conLink(c) {
         if (c.link === 'apart' || c.link === 'loon') return { mode: c.link };
-        var g = null; if (/^tx:/.test(c.link || '')) { var idx = conGroups(); g = idx.map[c.link.slice(3).toLowerCase()] || idx.keys[c.linkKey]; }
+        var g = null; if (/^tx:/.test(c.link || '')) { var idx = conGroups(); g = idx.map[c.link.slice(3).toLowerCase()] || idx.keys[c.linkKey]; if (!g) { var S = sameNow(), nm = c.link.slice(3).toLowerCase(), q = Object.keys(S.map).filter(function (k) { return k.split('|').slice(0, -1).join('|') === nm; })[0]; if (q) g = idx.map[S.map[q].name.toLowerCase()]; } }
         g = g || conAuto(c); return g ? { mode: 'tx', g: g } : { mode: 'open' };
       }
       function conPay(c) { return +c.payAmount || Math.abs(+c.amount || 0) * (+c.per || 1); }
@@ -2753,7 +2819,7 @@ var mo = null; if (mo) add('eigenpot', 'oranje', 'Is ' + mo.name + ' jullie eige
         ['coachPrefs', 'profile', 'baseline', 'scenario'].forEach(function (k) { st[k] = Object.assign(d[k], p[k] && typeof p[k] === 'object' ? p[k] : {}); });
         ['txs', 'pots', 'contracts', 'coachHistory', 'ownAccounts', 'assets', 'checkins', 'yearCosts', 'edits', 'kids'].forEach(function (k) { st[k] = Array.isArray(p[k]) ? p[k] : []; });
         ['pots', 'contracts', 'assets', 'checkins', 'yearCosts', 'edits', 'kids'].forEach(function (k) { st[k] = st[k].filter(function (x) { return x && typeof x === 'object'; }); });
-        ['merchantRules', 'customCategories', 'budgets', 'adviceDone', 'coachSkip', 'yearNo', 'profiles', 'notKid', 'checked', 'finds', 'payDays', 'paySrc', 'payRep', 'dueSkip', 'varSkip', 'extraInc', 'payAmt', 'roundAns', 'basis', 'ruleGone'].forEach(function (k) { st[k] = p[k] && typeof p[k] === 'object' && !Array.isArray(p[k]) ? p[k] : {}; });
+        ['merchantRules', 'customCategories', 'budgets', 'adviceDone', 'coachSkip', 'yearNo', 'profiles', 'notKid', 'checked', 'finds', 'payDays', 'paySrc', 'payRep', 'dueSkip', 'varSkip', 'extraInc', 'payAmt', 'roundAns', 'samen', 'basis', 'ruleGone'].forEach(function (k) { st[k] = p[k] && typeof p[k] === 'object' && !Array.isArray(p[k]) ? p[k] : {}; });
         if (!st.scenario.overrides || typeof st.scenario.overrides !== 'object') st.scenario.overrides = {};
         st.ownNames = Array.isArray(p.ownNames) ? p.ownNames : []; st.askPots = Array.isArray(p.potNumbers) ? p.askPots === true : Boolean(st.txs.length); st.potNumbers = Array.isArray(p.potNumbers) ? p.potNumbers : [];
         st.demo = p.demo === true; var bl = p.bal; st.bal = bl && bl.src === 'zelf' && Number.isFinite(+bl.amt) && parseIso(bl.date) ? { src: 'zelf', amt: +bl.amt, date: bl.date } : bl && bl.src === 'bank' && bl.accts && typeof bl.accts === 'object' ? { src: 'bank', accts: bl.accts } : null;
@@ -2770,7 +2836,7 @@ var mo = null; if (mo) add('eigenpot', 'oranje', 'Is ' + mo.name + ' jullie eige
       }
       // ===== 10.2 Je keuzes apart bewaren =====
       // Bij elke wijziging bewaar ik een kopie van alleen de keuzes, los van de rest. Raken ze ergens kwijt, dan staan ze daar nog.
-      var KEEP_KEY = 'kompas_keuzes_v1', KEEP_MAPS = ['checked', 'customCategories', 'notKid', 'notOwn', 'paySrc', 'payRep', 'payDays', 'dueSkip', 'varSkip', 'extraInc', 'payAmt', 'roundAns', 'basis'];
+      var KEEP_KEY = 'kompas_keuzes_v1', KEEP_MAPS = ['checked', 'customCategories', 'notKid', 'notOwn', 'paySrc', 'payRep', 'payDays', 'dueSkip', 'varSkip', 'extraInc', 'payAmt', 'roundAns', 'samen', 'basis'];
       function ruleBye(keys) { state.ruleGone = Object.assign({}, state.ruleGone); keys.forEach(function (k) { state.ruleGone[k] = Date.now(); }); }
       function keepOf(st) {
         var k = { rules: st.merchantRules || {}, kids: st.kids || [], gone: st.ruleGone || {} }, seen = {}; KEEP_MAPS.forEach(function (m) { k[m] = st[m] || {}; });
@@ -4690,7 +4756,7 @@ var mo = null; if (mo) add('eigenpot', 'oranje', 'Is ' + mo.name + ' jullie eige
       // Hoeveel er per stap nog open staat. Na je bevestiging telt alleen wat er nieuw bij kwam.
       function bsLeft(id) {
         if (id === 'rek') { var a = bsAccts(); return a.open.length + a.may.length + (state.askPots && !state.basis.rek ? 1 : 0); } if (id === 'ink') { var p = bsPays(); return p.open.length + p.news.length; }
-        if (id === 'vast') { var f = bsFix(); return f.open.length + f.news.length + twinSets().length; } return bsSaldo();
+        if (id === 'vast') { var f = bsFix(); return f.open.length + f.news.length + twinSets().length + dupList().length; } return bsSaldo();
       }
       function bsDone(id) { return id === 'saldo' ? !bsSaldo() : Boolean(state.basis[id]) || !bsLeft(id); }
       function basisOk() { return keepOnce('bsok', function () { return state.demo || !state.txs.length || BS.every(function (s) { return bsDone(s[0]); }); }); }
@@ -4705,7 +4771,46 @@ var mo = null; if (mo) add('eigenpot', 'oranje', 'Is ' + mo.name + ' jullie eige
       function bsBtn(a, l, id, prim) { return '<button class="pill-btn ' + (prim ? 'pill-primary' : 'pill-ghost') + '" type="button" data-bs="' + a + '" data-id="' + esc(id) + '">' + esc(l) + '</button>'; }
       function bsFold(key, l, n, body) { return n ? '<details class="more" data-more="' + key + '"' + (openMore[key] ? ' open' : '') + ' style="margin-top:14px;"><summary>' + esc(l + ' (' + n + ')') + '</summary>' + body + '</details>' : ''; }
       function bsSel(x) { return '<div class="segmented" role="group" aria-label="' + esc('Hoe vaak betaal je ' + x.name + '?') + '">' + [['m', 'Maand', 'elke maand'], ['j', 'Jaar', 'een paar keer per jaar'], ['s', 'Gestopt', 'gestopt']].map(function (o) { var on = o[0] === x.v; return '<button class="seg-btn' + (on ? ' active' : '') + '" type="button" data-bs-fix="' + esc(x.k) + '" data-v="' + o[0] + '" aria-pressed="' + on + '" aria-label="' + esc(x.name + ', ' + o[2]) + '">' + o[1] + '</button>'; }).join('') + '</div>'; }
-      function bsFixRow(x) { return bsRow(x.name, x.v === 'j' ? x.amt * 12 : x.amt, (x.v === 'j' ? 'per jaar' : x.v === 's' ? 'per maand, telt niet meer mee' : 'per maand') + (x.last ? ', laatst op ' + shortDate(x.last) : ''), bsSel(x)); }
+      function bsFixRow(x) { return bsRow(x.name, x.v === 'j' ? x.amt * 12 : x.amt, (x.v === 'j' ? 'per jaar' : x.v === 's' ? 'per maand, telt niet meer mee' : 'per maand') + (x.last ? ', laatst op ' + shortDate(x.last) : '') + (x.k && sameNow().from[x.k] ? '. Ook betaald als ' + names(sameNow().from[x.k]) : ''), bsSel(x) + (x.v === 's' ? '' : bsDup(x))); }
+      // Staat iets er dubbel in, dan voeg je twee regels samen. Uit elkaar halen kan ook.
+      var dupFor = '';
+      function bsDup(x) {
+        var from = sameNow().from[x.k]; if (dupFor !== x.k) return '<div class="bs-dup"><button class="as-link" type="button" data-dup="open" data-k="' + esc(x.k) + '" aria-label="' + esc(x.name + ' staat er dubbel in') + '">Staat er dubbel in</button>' + (from ? '<button class="as-link" type="button" data-dup="los" data-k="' + esc(x.k) + '">Haal uit elkaar</button>' : '') + '</div>';
+        return '<div class="field" style="margin:10px 0 0;"><label for="bs-dup">Welke regel is dezelfde last?</label><select id="bs-dup" data-dup-with="' + esc(x.k) + '"><option value="">Kies de andere regel</option>' + bsFix().all.concat(bsFix().news).filter(function (y) { return y.k !== x.k; }).sort(function (a, b) { return a.name.localeCompare(b.name, 'nl'); }).map(function (y) { return '<option value="' + esc(y.k) + '">' + esc(y.name + ', ' + fmt(y.v === 'j' ? y.amt * 12 : y.amt) + (y.v === 'j' ? ' per jaar' : '')) + '</option>'; }).join('') + '</select><button class="as-link" type="button" data-dup="dicht" data-k="">Annuleer</button></div>';
+      }
+      function dupSum() { var B = balance(); return Math.round((B.fixed + B.yearly) * 100) / 100; }
+      function dupPut(n, x, y) {
+        var top = function (k) { for (var i = 0; i < 9 && n[k] && n[k].to; i++) k = n[k].to; return k; }, to = x.last >= y.last ? x : y, old = to === x ? y : x, tk = top(to.k), ok = top(old.k); if (tk === ok) return;
+        var t = n[to.k] && n[to.k].to ? n[to.k] : { to: to.k, name: to.name, cat: to.cat }; [ok, old.k].concat((sameNow().from[old.k] || []).map(function (o) { return o.k; })).forEach(function (q) { if (q !== t.to) n[q] = { to: t.to, name: t.name, cat: t.cat }; });
+      }
+      // Alles in een keer toepassen, en in een keer ongedaan te maken.
+      function dupDo(L, on) {
+        var v0 = dupSum(), was = [state.txs, state.edits, JSON.stringify(state.contracts), state.samen, state.basis], n = Object.assign({}, state.samen), cnt = 0, redo = function () { classCache.clear(); balCache = null; conIdx = null; memo = null; save(); safeRender(); if (document.getElementById('sheet-basis').classList.contains('open')) bsShow(); renderPay(); };
+        L.forEach(function (o) {
+          var yes = on(o); if (yes) cnt++;
+          if (o.kind === 'twee') { if (yes) { delete n[o.id]; dupPut(n, o.x, o.y); } else n[o.id] = { no: true }; }
+          if (o.kind === 'inlees') { if (yes) { var out = new Set(o.txs); state.txs = state.txs.filter(function (t) { return !out.has(t); }); state.edits = state.edits.concat(o.txs.map(function (t) { return Object.assign(editOf(t), { del: true }); })); } else n.inlees = { no: true, d: lastTxDate() }; }
+          if (o.kind === 'contract') { var c = state.contracts.filter(function (q) { return q.id === o.c.id; })[0]; if (yes) { c.link = 'tx:' + o.g.name; c.linkKey = o.g.key; c.from = ''; } else c.notTwin = (c.notTwin || []).concat([o.g.name]); }
+        });
+        state.samen = n; dupFor = ''; dupTick = {}; redo(); var v1 = dupSum(), box = document.getElementById('sheet-basis');
+        toast(!cnt ? 'Bewaard als aparte lasten' : Math.abs(v0 - v1) < 0.01 ? 'Samengevoegd. Het totaal blijft gelijk.' : 'Samengevoegd. Vaste lasten: van ' + fmt(v0) + ' naar ' + fmt(v1), function () { state.txs = was[0]; state.edits = was[1]; state.contracts = JSON.parse(was[2]); state.samen = was[3]; state.basis = was[4]; redo(); });
+      }
+      var dupTick = {};
+      function dupOn(o) { return o.id in dupTick ? dupTick[o.id] : o.on; }
+      function dupBox() {
+        var L = dupList(), from = sameNow().from, ks = Object.keys(from), out = ''; if (ks.length) out += '<div class="status-box ok">' + esc('Dit herkende ik als dezelfde last en telt een keer: ' + ks.map(function (k) { return sameNow().data[k] ? sameNow().data[k].name + ' (ook ' + names(from[k]) + ')' : names(from[k]); }).join('; ') + '. Klopt dat niet, kies dan bij die regel Haal uit elkaar.') + '</div>'; if (!L.length) return out;
+        return out + '<div class="ci-title" style="margin-top:14px;">Deze lijken dubbel</div><div class="ci-say">Zet een vinkje bij wat dezelfde last is. Zonder vinkje blijven het er twee.</div><div class="bs-dups">' + L.map(function (o, i) { return '<label class="bs-duprow" for="bs-d-' + i + '"><input type="checkbox" id="bs-d-' + i + '" data-dup-id="' + esc(o.id) + '"' + (dupOn(o) ? ' checked' : '') + ' /><span><b>' + esc(o.ttl) + '</b><span class="bento-sub">' + esc(o.a) + '</span><span class="bento-sub">' + esc(o.sub) + '</span></span></label>'; }).join('') + '</div>';
+      }
+      function dupGo(L) { var n = L.filter(dupOn).length; return n ? 'Voeg aangevinkte samen (' + n + ')' : 'Dit zijn aparte lasten'; }
+      document.addEventListener('change', function (e) {
+        var el = e.target; if (!el.dataset) return; if (el.dataset.dupId) { dupTick[el.dataset.dupId] = el.checked; var b = document.querySelector('[data-dup="klaar"]'); if (b) b.textContent = dupGo(dupList()); return; }
+        if (!el.dataset.dupWith || !el.value) return; var v = el.value, w = el.dataset.dupWith, f = bsFix(), A = f.all.concat(f.news), g = function (k) { return A.filter(function (x) { return x.k === k; })[0]; }; el.blur(); if (g(w) && g(v)) dupDo([{ id: samePair(w, v), kind: 'twee', x: g(w), y: g(v) }], function () { return true; });
+      });
+      document.addEventListener('click', function (e) {
+        var x = e.target.closest && e.target.closest('[data-dup]'); if (!x) return; var a = x.dataset.dup, k = x.dataset.k; if (a === 'open' || a === 'dicht') { dupFor = k; bsShow(); var f = document.getElementById('bs-dup'); if (f) f.focus({ preventScroll: true }); return; }
+        if (a === 'klaar') { dupDo(dupList(), dupOn); var bd = document.getElementById('basis-body'), sh = bd.closest('.sheet'); if (sh) sh.scrollTop = 0; bd.scrollTop = 0; return; }
+        if (a === 'los') { var was = bsWas(), n = Object.assign({}, state.samen), all = [k].concat((sameNow().from[k] || []).map(function (o) { return o.k; })); all.forEach(function (p, i) { if (n[p] && n[p].to) n[p] = { no: true }; all.slice(i + 1).forEach(function (q) { n[samePair(p, q)] = { no: true }; }); }); state.samen = n; classCache.clear(); bsSave('Uit elkaar gehaald', was); }
+      });
       // Buiten het tekenen om reken ik elk onderdeel ook maar een keer uit.
       function bsShow() { var own = !memo; if (own) memo = { st: state, txs: state.txs, v: {} }; try { bsShow0(); } finally { if (own) memo = null; } }
       function bsShow0() {
@@ -4732,21 +4837,21 @@ var mo = null; if (mo) add('eigenpot', 'oranje', 'Is ' + mo.name + ' jullie eige
           out += ttl('Extra per jaar') + Xprev.map(function (x, n) { return '<div class="status-box let">' + esc('In ' + x.sub.split(', ').pop() + ' kreeg je ' + fmt(x.one) + ' extra van ' + x.sub.split(', ').slice(0, -1).join(', ') + ', je vorige werkgever. Dat tel ik niet mee. Krijg je zoiets ook van ' + x.now + '? Vul dan in hoeveel.') + '<div class="field" style="margin-top:8px;"><label for="bs-prev-' + n + '">' + esc(x.name + ' van ' + x.now + ', netto (€)') + '</label><input id="bs-prev-' + n + '" type="text" inputmode="decimal" data-extra-amt="' + esc(x.id) + '" /></div><div class="ci-btns"><button class="pill-btn pill-ghost" type="button" data-extra-off="' + esc(x.id) + '">Nee</button></div></div>'; }).join('') + (Xon.map(function (x, n) { var q = x.id.slice(0, 2) === 'q:', id = 'bs-ex-' + n; return bsRow(x.name, x.amt, x.sub + (q ? '. Dit is het bedrag per jaar' : ''), '<div class="field"><label for="' + id + '">' + (q ? 'Klopt dit niet? Netto per kwartaal (€)' : 'Klopt dit niet? Netto bedrag (€)') + '</label><input id="' + id + '" type="text" inputmode="decimal" data-extra-amt="' + esc(x.id) + '" placeholder="' + esc('Nu ' + fmt(x.one)) + '" value="' + (x.own || x.mine ? fmtInput(x.one) : '') + '" />' + (x.own ? '<div class="bento-sub">Maak het leeg, dan reken ik het weer zelf uit.</div>' : '') + '</div><div class="ci-btns"><button class="pill-btn pill-ghost" type="button" data-extra-off="' + esc(x.id) + '">Telt niet mee</button></div>'); }).join('') || say('Ik tel nu geen vakantiegeld of 13e maand mee.')) + '<div class="ci-btns"><button class="pill-btn pill-ghost" type="button" data-set="set-pay">Salaris of vakantiegeld toevoegen</button></div>';
           out += bsFold('bs-uit', 'Telt niet mee', Xoff.length + stops.length, stops.map(function (k) { var o = who.filter(function (y) { return y.key === k; })[0]; return bsRow(o ? o.name : 'Eerder inkomen', null, '', '<div class="ci-btns"><button class="pill-btn pill-ghost" type="button" data-pay-new="" data-key="' + esc(k) + '" data-old="">Weer meetellen</button></div>'); }).join('') + Xoff.map(function (x) { return bsRow(x.name, x.amt, x.sub, '<div class="ci-btns"><button class="pill-btn pill-ghost" type="button" data-extra-on="' + esc(x.id) + '">Weer meetellen</button></div>'); }).join(''));
         } else if (id === 'vast') {
-          var F = bsFix(); out += '<div class="ci-title">Zijn dit je vaste lasten?</div>' + say('Kijk per regel of hij elke maand komt, een paar keer per jaar, of gestopt is. Wat klopt kun je zo laten.') + twinBox();
+          var F = bsFix(); out += '<div class="ci-title">Zijn dit je vaste lasten?</div>' + say('Kijk per regel of hij elke maand komt, een paar keer per jaar, of gestopt is. Wat klopt kun je zo laten.') + twinBox() + dupBox();
           out += F.news.map(function (x) { return '<div class="status-box let">' + esc('Betaal je ' + x.name + ' nog? De laatste keer was ' + shortDate(x.last) + ', ' + fmt(x.amt) + '. ' + (x.mine ? 'Het telt nu nog mee.' : 'Ik tel het nu niet mee.')) + '<div class="ci-btns" style="margin-top:8px;">' + bsBtn('fixstop', 'Nee, gestopt', x.k) + bsBtn('fixgo', 'Ja, loopt door', x.k) + '</div></div>'; }).join('');
           var mo = F.open.filter(function (x) { return x.v === 'm'; }), ja = F.open.filter(function (x) { return x.v === 'j'; }); if (mo.length) out += ttl('Elke maand, samen ' + fmt(sum(mo, function (x) { return x.amt; }))) + mo.map(bsFixRow).join(''); if (ja.length) out += ttl('Een paar keer per jaar') + ja.map(bsFixRow).join('');
-          if (!F.open.length && !F.news.length) out += '<div class="status-box ok">Alles is hier al bevestigd.</div>';
+          if (!F.open.length && !F.news.length && !dupList().length) out += '<div class="status-box ok">Alles is hier al bevestigd.</div>';
           out += bsFold('bs-vast', 'Al bevestigd', F.ok.length, F.ok.map(bsFixRow).join('')) + bsFold('bs-stop', 'Gestopt', F.stop.length, F.stop.map(bsFixRow).join('')) + '<div class="bento-sub" style="margin-top:12px;">Mist er iets? Zoek de boeking op bij Transacties en zet hem op Vast.</div>';
         } else {
           var b = balNow(); out += '<div class="ci-title">Wat staat er op je rekening?</div>' + bsRow('Lopende rekening', b.has ? b.amt : null, b.has ? 'op ' + niceDate(parseIso(b.date)) + (b.known ? '' : ', ' + b.age + ' dagen oud') : 'nog niet ingevuld', '<div class="ci-btns"><button class="pill-btn ' + (b.has ? 'pill-ghost' : 'pill-primary') + '" type="button" data-open-sheet="saldo">' + (b.has ? 'Saldo bijwerken' : 'Saldo invullen') + '</button></div>');
           out += hasSavings() ? ((state.pots || []).length ? state.pots.map(function (p) { return bsRow(p.name, +p.current || 0, 'spaarpotje', '<div class="ci-btns"><button class="pill-btn pill-ghost" type="button" data-edit-pot="' + esc(p.id) + '">Pas aan</button></div>'); }).join('') : bsRow('Spaargeld', getEffectiveBuffer(), '')) : '<div class="field" style="margin-top:14px;"><label for="sq-amt">Hoeveel spaargeld heb je nu? (€)</label><div style="display:flex;gap:8px;"><input id="sq-amt" type="text" inputmode="decimal" placeholder="Bijv. 2.500, of 0" style="flex:1;" /><button class="pill-btn pill-primary" type="button" data-action="sq-save">Bewaar</button></div></div>';
         }
-        var left = bsLeft(id), last = i === 3; out += '<div class="bs-foot">' + (last && bsSaldo() ? '<div class="bento-sub">Vul dit nog in, dan is je basis klaar.</div>' : '<button class="pill-btn pill-primary" type="button" data-bs="ok" data-id="' + id + '">' + (last ? 'Klaar' : left && id !== 'saldo' ? 'De rest klopt zo, verder' : 'Verder') + '</button>') + '</div>';
+        var left = bsLeft(id), last = i === 3; out += '<div class="bs-foot">' + (last && bsSaldo() ? '<div class="bento-sub">Vul dit nog in, dan is je basis klaar.</div>' : id === 'vast' && dupList().length ? '<button class="pill-btn pill-primary" type="button" data-dup="klaar">' + esc(dupGo(dupList())) + '</button>' : '<button class="pill-btn pill-primary" type="button" data-bs="ok" data-id="' + id + '">' + (last ? 'Klaar' : left && id !== 'saldo' ? 'De rest klopt zo, verder' : 'Verder') + '</button>') + '</div>';
         el.innerHTML = out;
       }
       function bsOpen(step) { bsStep = step || bsNext() || 'rek'; bsShow(); var s = document.getElementById('sheet-basis'); s.classList.add('open'); s.querySelector('.sheet').scrollTop = 0; }
-      function bsSave(msg, was) { save(); safeRender(); if (document.getElementById('sheet-basis').classList.contains('open')) bsShow(); renderPay(); toast(msg, function () { var z = JSON.parse(was); state.basis = z[0]; state.checked = z[1]; state.roundAns = z[2]; state.dueSkip = z[3]; state.notOwn = z[4]; state.payAmt = z[5]; save(); safeRender(); if (document.getElementById('sheet-basis').classList.contains('open')) bsShow(); renderPay(); }); }
-      function bsWas() { return JSON.stringify([state.basis, state.checked || {}, state.roundAns, state.dueSkip, state.notOwn || {}, state.payAmt]); }
+      function bsSave(msg, was) { save(); safeRender(); if (document.getElementById('sheet-basis').classList.contains('open')) bsShow(); renderPay(); toast(msg, function () { var z = JSON.parse(was); state.basis = z[0]; state.checked = z[1]; state.roundAns = z[2]; state.dueSkip = z[3]; state.notOwn = z[4]; state.payAmt = z[5]; state.samen = z[6]; save(); safeRender(); if (document.getElementById('sheet-basis').classList.contains('open')) bsShow(); renderPay(); }); }
+      function bsWas() { return JSON.stringify([state.basis, state.checked || {}, state.roundAns, state.dueSkip, state.notOwn || {}, state.payAmt, state.samen || {}]); }
       function bsPut(m, k, v) { var o = {}; o[m] = Object.assign({}, state.basis[m]); if (v === null) delete o[m][k]; else o[m][k] = v; state.basis = Object.assign({}, state.basis, o); }
       function bsSetFix(k, v) {
         var x = bsFix(), r = x.all.concat(x.stop, x.news).filter(function (y) { return y.k === k; })[0]; if (!r) return; state.roundAns = Object.assign({}, state.roundAns); state.dueSkip = Object.assign({}, state.dueSkip); delete state.dueSkip[k];
