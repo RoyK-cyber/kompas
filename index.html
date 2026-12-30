@@ -523,7 +523,7 @@
 <body>
   <div id="nood" style="position:fixed;inset:0;z-index:99999;background:#111318;color:#f2f2f5;font:17px/1.45 -apple-system,system-ui,sans-serif;overflow:auto;padding:max(28px,env(safe-area-inset-top)) 22px 40px;-webkit-text-size-adjust:100%;">
     <div style="max-width:520px;margin:24px auto 0;">
-      <div style="font-size:24px;font-weight:700;">Kompas <span style="font-size:15px;font-weight:500;opacity:.7;">10.11</span></div>
+      <div style="font-size:24px;font-weight:700;">Kompas <span style="font-size:15px;font-weight:500;opacity:.7;">10.12</span></div>
       <p id="nood-tekst">Kompas wordt geopend...</p>
       <div id="nood-knoppen" hidden>
         <button type="button" id="nood-backup" style="display:block;width:100%;min-height:52px;margin:14px 0 0;border:0;border-radius:26px;background:#0a6cff;color:#fff;font:600 17px -apple-system,system-ui,sans-serif;">Backup bewaren</button>
@@ -537,7 +537,7 @@
   <script>
     // Startscherm. Dit staat los van Kompas zelf en wist of verandert je gegevens niet.
     (function () {
-      var V = '10.11', KEY = 'kompas_2_0_knab_v2', BUSY = 'kompas_start_bezig', OK = 'kompas_start_goed', $ = function (id) { return document.getElementById(id); }, raw = null, bad = false, saved = false, going = false;
+      var V = '10.12', KEY = 'kompas_2_0_knab_v2', BUSY = 'kompas_start_bezig', OK = 'kompas_start_goed', $ = function (id) { return document.getElementById(id); }, raw = null, bad = false, saved = false, going = false;
       function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
       function set(k, v) { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { } }
       function info() { var n = 0; try { n = JSON.parse(raw).txs.length; } catch (e) { } return !raw ? 'Op deze plek zijn geen gegevens van Kompas opgeslagen.' : bad ? 'Opgeslagen: ' + Math.round(raw.length / 1024) + ' kB, niet leesbaar.' : 'Opgeslagen: ' + n + ' boekingen, ' + Math.round(raw.length / 1024) + ' kB.'; }
@@ -566,7 +566,7 @@
         if (!$('kompas-app') || !$('cloud-src')) return show('Kompas is niet helemaal geladen. Sluit de app en open hem opnieuw als je goed internet hebt.');
         if (bad) return show('Ik kan de opgeslagen gegevens niet lezen. Ik open Kompas niet, zodat er niets wordt overschreven. Bewaar eerst een backup.');
         if (raw && get(BUSY)) return show('De vorige keer kwam Kompas niet goed op gang. Je gegevens staan er nog. Bewaar eerst een backup en open Kompas daarna.');
-        if (raw && !get(OK)) return show('Deze versie lost het vastlopen op. Bewaar eerst een backup en open Kompas daarna.');
+        if (raw && !get(OK)) return show('Bewaar eerst een backup en open Kompas daarna.');
         start();
       });
     })();
@@ -578,7 +578,7 @@
   <header class="app-header header-on-dark" id="app-header">
     <div class="brand">
       <span>Kompas</span>
-      <span class="brand-badge"><span class="sync-dot" id="hdr-sync-dot"></span>v10.11</span>
+      <span class="brand-badge"><span class="sync-dot" id="hdr-sync-dot"></span>v10.12</span>
     </div>
     <div class="header-actions">
       <button class="icon-btn hdr-triage" type="button" data-open-sheet="triage">Overig opruimen</button>
@@ -1476,7 +1476,7 @@
       // Vulde je in dat een overboeking al van je saldo af was, dan haal ik hem er niet nog een keer af als hij later met een iets latere datum in het bestand staat.
       function potBooked() {
         var x = state.potOut, b = state.bal; if (!x || !b || b.src !== 'zelf' || x.at !== b.date) return null; var hi = isoDate(plusDays(parseIso(b.date), 5));
-        return state.txs.filter(function (t) { return t.date > b.date && t.date <= hi && Math.abs(+t.amount + x.amt) < 0.01 && classifyTx(t).cat === 'Intern / Sparen'; }).sort(function (a, c) { return a.date < c.date ? -1 : 1; })[0] || null;
+        return state.txs.filter(function (t) { return t.date > b.date && t.date <= hi && (Math.abs(+t.amount + x.amt) < 0.01 || Math.abs(+t.amount + x.amt - (+x.base || 0)) < 0.01) && classifyTx(t).cat === 'Intern / Sparen'; }).sort(function (a, c) { return a.date < c.date ? -1 : 1; })[0] || null;
       }
       function balNow() {
         var b = state.bal, out = { known: false, has: false }, last = ''; if (!b || state.demo) return out; var skipT = potBooked(), amt = 0, plus = 0, min = 0, sv = saveAccts();
@@ -4097,20 +4097,27 @@ var mo = !state.demo && (avg.free < 0 || room < 0) ? maybeOwn() : null; if (mo) 
       }
       // Wat er sinds je laatste salaris al gebeurde. Geld dat naar je potjes ging zit niet meer in je saldo.
       // Een overboeking naar je potjes die nog niet in het bankbestand staat vul je zelf in. Komt hij later in het bestand, dan telt alleen die.
+      // Je vult het totaal in dat je overboekte. Wat daarvan al in het bankbestand staat, tel ik niet nog een keer.
       function savedSince(s) {
-        var x = state.potOut, file = 0; if (s.noPay || !s.start) return { file: 0, own: 0, all: 0 }; state.txs.forEach(function (t) { if (t.date >= s.start && t.date <= isoDate(plusDays(parseIso(s.bal.date), 5))) file += potFlow(t); }); file = Math.round(file * 100) / 100;
-        var own = x && x.start === s.start ? Math.max(0, Math.round((x.amt - Math.max(0, file - x.base)) * 100) / 100) : 0; return { file: file, own: own, all: Math.round((file + own) * 100) / 100 };
+        var x = state.potOut, rows = [], r2 = function (v) { return Math.round(v * 100) / 100; }; if (s.noPay || !s.start) return { file: 0, own: 0, all: 0, rows: rows }; var hi = isoDate(plusDays(parseIso(s.bal.date), 5));
+        state.txs.forEach(function (t) { if (t.date < s.start || t.date > hi) return; var f = potFlow(t); if (f) rows.push({ t: t, amt: f }); }); rows.sort(function (a, b) { return a.t.date < b.t.date ? 1 : a.t.date > b.t.date ? -1 : Math.abs(b.amt) - Math.abs(a.amt); });
+        var file = r2(sum(rows, function (r) { return r.amt; })), mine = x && x.start === s.start ? +x.amt || 0 : 0, then = r2(sum(rows.filter(function (r) { return !mine || r.t.date <= (x.at || s.bal.date); }), function (r) { return r.amt; })), own = mine ? Math.max(0, r2(mine - file)) : 0;
+        return { file: file, own: own, mine: mine, over: mine && then - mine > 0.01 ? r2(then - mine) : 0, all: mine && then - mine > 0.01 ? r2(mine + file - then) : r2(file + own), rows: rows };
       }
+      function potRows(sv) {
+        return sv.rows.slice(0, 20).map(function (r) { var c = classifyTx(r.t), raw = String(r.t.rawMerchant || '').trim(), n = matchPotByCode(r.t) ? c.name : raw || c.name; return '<div class="list-row" style="padding:9px 0;"><div>' + esc(n) + '<div class="bento-sub">' + esc(shortDate(r.t.date) + '. ' + (c.why ? c.why + '.' : '')) + ' <button class="as-link" type="button" data-pot-tx="' + esc(r.t.id) + '">Dit is geen spaarpotje</button></div></div><span class="tx-amt tabular">' + fmt(-r.amt) + '</span></div>'; }).join('') + (sv.rows.length > 20 ? foldLine('Nog ' + (sv.rows.length - 20) + ' andere', '', -sum(sv.rows.slice(20), function (r) { return r.amt; })) : '') + (sv.own ? foldLine('Nog niet in je bankbestand', 'jij gaf in totaal ' + fmt(sv.mine) + ' aan', -sv.own) : '');
+      }
+      document.addEventListener('click', function (e) { var x = e.target.closest && e.target.closest('[data-pot-tx]'); if (x) openDetail(x.dataset.potTx); });
       function potAsk(s) {
-        var v = savedSince(s); if (s.noPay || !s.start || s.after >= 0 && !v.own) return ''; return '<div class="field" style="margin:14px 0 0;"><label for="pot-out">Boekte je sinds je salaris geld naar je spaarpotjes dat nog niet in je bankbestand staat? (€)</label><input id="pot-out" type="text" inputmode="decimal" placeholder="Bijvoorbeeld 500" value="' + (v.own ? fmtInput(v.own) : '') + '" /><div class="bento-sub">Alleen invullen als het al van je saldo af is. Het verandert het bedrag niet, het laat zien waar het geld bleef.</div></div>';
+        var v = savedSince(s); if (s.noPay || !s.start || s.after >= 0 && !v.mine) return ''; return '<div class="field" style="margin:14px 0 0;"><label for="pot-out">Hoeveel boekte je sinds je salaris in totaal naar je spaarpotjes? (€)</label><input id="pot-out" type="text" inputmode="decimal" placeholder="Bijvoorbeeld 500" value="' + (v.mine ? fmtInput(v.mine) : '') + '" /><div class="bento-sub">In je bankbestand zie ik ' + fmt(v.file) + '. Klopt dat, dan hoef je niets in te vullen. Ontbreekt er een overboeking, vul dan het totaal in dat al van je saldo af is.</div></div>';
       }
       document.addEventListener('change', function (e) {
         var el = e.target; if (el.id !== 'pot-out') return; var s = safeToSpend(), was = state.potOut, raw = el.value.trim(), v = raw ? parseAmount(raw) : 0; if (raw && !(v > 0)) return fieldErr('pot-out', 'Vul het bedrag in dat je overboekte, bijvoorbeeld 500'); el.blur(); state.potOut = v ? { amt: v, start: s.start, base: savedSince(s).file, at: state.bal && state.bal.date || '' } : null; save(); safeRender(); toast(v ? 'Bewaard, dit geld staat in je spaarpotjes' : 'Gewist', function () { state.potOut = was; save(); safeRender(); });
       });
       function sinceFold(s) {
         if (s.noPay || !s.start || s.start > lastTxDate()) return ''; var o = { inn: 0, vast: 0, los: 0, pot: 0 }, big = {}; state.txs.forEach(function (t) { if (t.date < s.start || t.date > s.bal.date) return; var c = classifyTx(t); if (c.role === 'negeer') { o.pot -= potFlow(t); return; } if (c.role === 'inkomen') o.inn += +t.amount; else if (c.role === 'vast') o.vast += +t.amount; else { o.los += +t.amount; big[c.name] = (big[c.name] || 0) + +t.amount; } });
-        var top = Object.keys(big).sort(function (a, b) { return big[a] - big[b]; }).slice(0, 5).filter(function (n) { return big[n] < 0; }), r2 = function (v) { return Math.round(v * 100) / 100; }, sv = savedSince(s), net = r2(r2(o.inn) + r2(o.vast) + r2(o.los) + r2(o.pot) - sv.own);
-        return fold('f-since', 'Wat er sinds je salaris al gebeurde', shortDate(s.start) + ' tot en met ' + shortDate(s.bal.date < lastTxDate() ? s.bal.date : lastTxDate()) + ', zit al in je saldo', net, foldLine('Binnengekomen', '', o.inn) + foldLine('Vaste lasten', 'al betaald', o.vast) + foldLine('Gewone uitgaven', top.length ? 'het meest aan ' + names(top) : '', o.los) + foldLine(o.pot > 0 ? 'Uit je spaarpotjes' : 'Naar je spaarpotjes', o.pot < 0 ? 'dit geld heb je nog, het staat alleen niet meer op deze rekening' : '', o.pot) + (sv.own ? foldLine('Naar je spaarpotjes, zelf ingevuld', 'staat nog niet in je bankbestand, is al wel van je saldo af', -sv.own) : '') + foldLine('Samen', '', net, true)) + (s.after < 0 && sv.all > 1 ? '<div class="status-box"><b>' + esc('Al opzij gezet: ' + fmt(sv.all)) + '</b><br>' + esc(sv.all >= -s.after ? 'Dat geld staat in je spaarpotjes. Zonder die overboeking had je hier ' + fmt(sv.all + s.after) + ' over. Heb je het toch nodig, boek dan ' + fmt(-s.after) + ' terug.' : 'Dat geld staat in je spaarpotjes. Zonder die overboeking miste je hier nog ' + fmt(-s.after - sv.all) + '.') + '</div>' : '') + potAsk(s);
+        var top = Object.keys(big).sort(function (a, b) { return big[a] - big[b]; }).slice(0, 5).filter(function (n) { return big[n] < 0; }), r2 = function (v) { return Math.round(v * 100) / 100; }, sv = savedSince(s), net = r2(r2(o.inn) + r2(o.vast) + r2(o.los) - r2(sv.file + sv.own));
+        return fold('f-since', 'Wat er sinds je salaris al gebeurde', shortDate(s.start) + ' tot en met ' + shortDate(s.bal.date < lastTxDate() ? s.bal.date : lastTxDate()) + ', zit al in je saldo', net, foldLine('Binnengekomen', '', o.inn) + foldLine('Vaste lasten', 'al betaald', o.vast) + foldLine('Gewone uitgaven', top.length ? 'het meest aan ' + names(top) : '', o.los) + (sv.rows.length || sv.own ? fold('f-since-pot', sv.file + sv.own < 0 ? 'Uit je spaarpotjes' : 'Naar je spaarpotjes', 'tik om te zien welke boekingen dit zijn', -r2(sv.file + sv.own), potRows(sv)) : foldLine('Naar je spaarpotjes', '', 0)) + foldLine('Samen', '', net, true)) + (sv.over ? '<div class="status-box let">' + esc('In je bankbestand zie ik ' + fmt(sv.file) + ' naar spaarpotjes gaan, maar jij gaf ' + fmt(sv.mine) + ' aan. Klap Naar je spaarpotjes open en kijk welke boekingen daar niet horen, samen ' + fmt(sv.over) + '.') + '</div>' : '') + (s.after < 0 && sv.all > 1 ? '<div class="status-box"><b>' + esc('Al opzij gezet: ' + fmt(sv.all)) + '</b><br>' + esc(sv.all >= -s.after ? 'Dat geld staat in je spaarpotjes. Zonder die overboeking had je hier ' + fmt(sv.all + s.after) + ' over. Heb je het toch nodig, boek dan ' + fmt(-s.after) + ' terug.' : 'Dat geld staat in je spaarpotjes. Zonder die overboeking miste je hier nog ' + fmt(-s.after - sv.all) + '.') + '</div>' : '') + potAsk(s);
       }
       // Bij te weinig geld: posten waarvan ik niet zeker weet of ze weer komen.
       function dueAsks(s) {
