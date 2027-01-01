@@ -563,7 +563,7 @@
 <body>
   <div id="nood" style="position:fixed;inset:0;z-index:99999;background:#111318;color:#f2f2f5;font:17px/1.45 -apple-system,system-ui,sans-serif;overflow:auto;padding:max(28px,env(safe-area-inset-top)) 22px 40px;-webkit-text-size-adjust:100%;">
     <div style="max-width:520px;margin:24px auto 0;">
-      <div style="font-size:24px;font-weight:700;">Kompas <span style="font-size:15px;font-weight:500;opacity:.7;">10.31</span></div>
+      <div style="font-size:24px;font-weight:700;">Kompas <span style="font-size:15px;font-weight:500;opacity:.7;">10.32</span></div>
       <p id="nood-tekst">Kompas wordt geopend...</p>
       <div id="nood-knoppen" hidden>
         <button type="button" id="nood-backup" style="display:block;width:100%;min-height:52px;margin:14px 0 0;border:0;border-radius:26px;background:#0a6cff;color:#fff;font:600 17px -apple-system,system-ui,sans-serif;">Backup bewaren</button>
@@ -577,7 +577,7 @@
   <script>
     // Startscherm. Dit staat los van Kompas zelf en wist of verandert je gegevens niet.
     (function () {
-      var V = '10.31', KEY = 'kompas_2_0_knab_v2', BUSY = 'kompas_start_bezig', OK = 'kompas_start_goed', $ = function (id) { return document.getElementById(id); }, raw = null, bad = false, saved = false, going = false;
+      var V = '10.32', KEY = 'kompas_2_0_knab_v2', BUSY = 'kompas_start_bezig', OK = 'kompas_start_goed', $ = function (id) { return document.getElementById(id); }, raw = null, bad = false, saved = false, going = false;
       function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
       function set(k, v) { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { } }
       function info() { var n = 0; try { n = JSON.parse(raw).txs.length; } catch (e) { } return !raw ? 'Op deze plek zijn geen gegevens van Kompas opgeslagen.' : bad ? 'Opgeslagen: ' + Math.round(raw.length / 1024) + ' kB, niet leesbaar.' : 'Opgeslagen: ' + n + ' boekingen, ' + Math.round(raw.length / 1024) + ' kB.'; }
@@ -618,7 +618,7 @@
   <header class="app-header" id="app-header">
     <div class="brand">
       <span>Kompas</span>
-      <span class="brand-badge"><span class="sync-dot" id="hdr-sync-dot"></span>v10.31</span>
+      <span class="brand-badge"><span class="sync-dot" id="hdr-sync-dot"></span>v10.32</span>
     </div>
     <div class="header-actions">
       <button class="icon-btn" type="button" data-open-sheet="csv" aria-label="Bankbestand inlezen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V5M12 5L8 9M12 5l4 4M5 19h14"/></svg><span>Inlezen</span></button>
@@ -1850,16 +1850,45 @@
       }
       function dueList(asOf, until, slowKey) {
         var start = state.txs.reduce(function (a, t) { return t.date < a ? t.date : a; }, '9999');
-        var end = isoDate(asOf), last = lastTxDate() < end ? lastTxDate() : end, lo = isoDate(plusDays(addMonths(parseIso(last), -1), -6)), hi = isoDate(until), out = [], paidOk = state.paidOk === end, near = state.txs.filter(function (t) { return t.date > isoDate(plusDays(parseIso(last), -20)) && t.date <= end; }).map(function (t) { var z = classifyTx(t); return { k: z.key, n: dueKey(z.name, z.cat), d: parseIso(t.date), a: t.amount }; });
-        state.txs.forEach(function (t) {
-          if (t.date < lo || t.date > end || !(t.amount < 0)) return; var c = classifyTx(t); if (c.role !== 'vast' || paidPot(t, c) || slowKey[c.name.toLowerCase() + '|' + c.cat]) return;
-          var d0 = parseIso(t.date), k = 1, due = addMonths(d0, 1), due0 = due, maybe = false; while (isoDate(due) <= end && isoDate(due) >= last && k < 13) { if (!paidOk && daysBetween(due, asOf) <= 5) { maybe = true; break; } due = addMonths(d0, ++k); }
-          if (isoDate(due) >= hi || isoDate(due) <= end && daysBetween(due, asOf) > 5) return;
-          var paid = -1; near.some(function (n, i) { var seen = isoDate(due0) <= last, solo = near.filter(function (z) { return z.k === c.key || z.n === dueKey(c.name, c.cat); }).length === 1; if ((n.k === c.key || n.n === dueKey(c.name, c.cat)) && Math.abs(n.a - t.amount) <= Math.abs(t.amount) * (seen ? 0.6 : 0.15) && Math.abs(daysBetween(due0, n.d)) <= (seen || solo ? 10 : 6) && daysBetween(parseIso(t.date), n.d) > 14 && n.d > parseIso(t.date)) { paid = i; return true; } return false; }); if (paid > -1) { near.splice(paid, 1); return; }
-          var key = dueKey(c.name, c.cat), once = dueOnce(t, c, start), odd = dueOdd(t, c, start); if (odd.off) once = true; if ((state.roundAns || {})['f:' + key] === 'maand') once = false; if ((state.roundAns || {})['f:' + key] === 'jaar') { once = true; odd = { off: true, why: 'komt per jaar, zoals jij aangaf' }; } out.push({ name: c.name, key: key, once: once, why: odd.why, single: odd.single ? t.date : '', amt: -t.amount, date: isoDate(due) <= end ? isoDate(plusDays(asOf, 1)) : isoDate(due), maybe: maybe }); for (var j = k + 1; j < k + 4 && isoDate(addMonths(d0, j)) < hi; j++) out.push({ name: c.name, key: key, once: once, amt: -t.amount, date: isoDate(addMonths(d0, j)), maybe: false });
+        var end = isoDate(asOf), last = lastTxDate() < end ? lastTxDate() : end, hi = isoDate(until), out = [], paidOk = state.paidOk === end, ans = state.roundAns || {}, F = fixedNow();
+        function monthAt(base, add, day) { var y = base.getFullYear(), m = base.getMonth() + add, max = new Date(y, m + 1, 0).getDate(); return new Date(y, m, Math.min(day, max)); }
+        F.month.forEach(function (x) {
+          if (!x.k) return; if (slowKey[x.k] && ans['f:' + x.k] !== 'maand') return;
+          var list = spendBy(x.k).filter(function (t) { var c = classifyTx(t); return t.date <= end && c.role === 'vast' && !paidPot(t, c); }).sort(function (a, b) { return a.date < b.date ? -1 : 1; });
+          if (!list.length) { if (x.own > 0) out.push({ name: x.name, key: x.k, once: false, single: '', amt: x.own, date: isoDate(plusDays(asOf, 1)), maybe: false }); return; }
+          // Wekelijks, tweewekelijks of vierwekelijks ritme: stap vooruit met het echte ritme.
+          var byD = {}; list.forEach(function (t) { byD[t.date] = (byD[t.date] || 0) - t.amount; });
+          var dd = Object.keys(byD).sort().slice(-14), gg = dd.slice(1).map(function (d, i) { return daysBetween(parseIso(dd[i]), parseIso(d)); }), gm = gg.length ? Math.round(median(gg)) : 0, nearBeat = gg.length >= 4 && (gm === 7 || gm === 14 || gm === 28) && gg.filter(function (v) { return Math.abs(v - gm) <= 1; }).length >= gg.length * 0.75;
+          if (nearBeat) {
+            var db0 = parseIso(dd[dd.length - 1]), amtB = x.own > 0 ? Math.round(x.own * (gm === 28 ? 12 / 13 : gm / (365.25 / 12)) * 100) / 100 : byD[dd[dd.length - 1]], kb = 1, dueB = plusDays(db0, gm);
+            while (isoDate(dueB) < hi && kb < 30) {
+              var dsB = isoDate(dueB);
+              if (dsB <= end) { if (dsB >= last && !paidOk && daysBetween(dueB, asOf) <= 5) out.push({ name: x.name, key: x.k, once: false, single: '', amt: amtB, date: isoDate(plusDays(asOf, 1)), maybe: true }); }
+              else out.push({ name: x.name, key: x.k, once: false, single: '', amt: amtB, date: dsB, maybe: false });
+              dueB = plusDays(db0, gm * (++kb));
+            }
+            return;
+          }
+          // Maandlasten: volg actieve reeksen (bijv. 2 aparte afschrijvingen onder dezelfde naam) met actueel bedrag uit Je basis.
+          var endRef = lastOf(list), R = x.own > 0 ? [] : termRuns(list), live = R.filter(function (q) { return q.l.length > 1 && daysBetween(q.d, endRef) <= 46; });
+          live = live.filter(function (q) { return !live.some(function (o) { return o !== q && o.d > q.d && daysBetween(q.d, o.d) >= 15 && parseIso(o.l[0].date) >= plusDays(q.d, -12); }); });
+          if (!live.length) live = [{ l: list, d: parseIso(list[list.length - 1].date), a: x.amt }];
+          live.forEach(function (q) {
+            var d0 = q.d, amt = live.length === 1 || x.own > 0 ? x.amt : q.a, prefDay = Math.round(median(q.l.slice(-4).map(function (t) { return +t.date.slice(8); }))) || d0.getDate();
+            var k = 1, due = monthAt(d0, 1, prefDay); if (daysBetween(d0, due) < 18) { k = 2; due = monthAt(d0, 2, prefDay); }
+            while (isoDate(due) <= end && k < 15) { if (isoDate(due) >= last && !paidOk && daysBetween(due, asOf) <= 5) break; due = monthAt(d0, ++k, prefDay); }
+            var maybe = isoDate(due) <= end && isoDate(due) >= last && !paidOk && daysBetween(due, asOf) <= 5;
+            if (isoDate(due) >= hi || (isoDate(due) <= end && !maybe)) return;
+            var single = x.n === 1 && daysBetween(parseIso(start), d0) > 120 ? isoDate(d0) : '';
+            out.push({ name: x.name, key: x.k, once: false, single: single, amt: amt, date: maybe ? isoDate(plusDays(asOf, 1)) : isoDate(due), maybe: maybe });
+            for (var j = k + 1; j < k + 4; j++) {
+              var nxt = monthAt(d0, j, prefDay); if (isoDate(nxt) >= hi) break;
+              if (maybe && daysBetween(asOf, nxt) < 20) continue;
+              out.push({ name: x.name, key: x.k, once: false, single: '', amt: amt, date: isoDate(nxt), maybe: false });
+            }
+          });
         });
-        // Vulde je zelf een maandbedrag in, dan verwacht ik dat bedrag een keer per maand.
-        var got = {}; return out.filter(function (x) { var w = String((state.roundAns || {})['f:' + x.key] || '').split('|'); if (w[0] !== 'bedrag') return true; if (w[2] === 'j') { x.once = true; x.why = 'komt per jaar, zoals jij aangaf'; return true; } var z = x.key + x.date.slice(0, 7); if (got[z]) return false; got[z] = true; x.amt = +w[1]; x.once = false; return true; });
+        return out;
       }
       // Loopt het saldo per dag na tot het volgende salaris. Inkomen dat nog moet komen telt niet mee in wat vrij is.
       // Staat het salaris dat er elke dag kan zijn nog niet in het bankbestand, dan kan het al wel in een zelf ingevuld saldo zitten. Dat vraag ik, en tot die tijd houd ik de lasten van de maand erna apart.
@@ -1895,9 +1924,10 @@
           var pay = nextPay(asOf), best = pay.best; until = best ? best.next : null; if (until && until <= now) return null; noPay = !best; if (noPay) until = plusDays(now, 30); else if (ahead) until = addMonths(until, 1); start = isoDate(best ? best.prev : plusDays(asOf, -30));
         }
         var pt = ahead || noPay ? null : paidTill(b, avg); if (pt && daysBetween(until, pt) > 7) { until = pt; sureUntil = true; }
-        var hi = isoDate(until), slow = getRecurring().filter(function (x) { return x.role === 'vast' && x.step > 1; }), slowKey = {}; slow.forEach(function (x) { slowKey[x.name.toLowerCase() + '|' + x.cat] = true; });
+        var Fnow = fixedNow(), ansF = state.roundAns || {}, goneK = {}; Fnow.gone.forEach(function (x) { goneK[x.k] = true; });
+        var hi = isoDate(until), slow = getRecurring().filter(function (x) { var k = dueKey(x.name, x.cat), a = String(ansF['f:' + k] || ''); return x.role === 'vast' && x.step > 1 && !goneK[k] && a !== 'maand' && !/^stop/.test(a); }), slowKey = {}; slow.forEach(function (x) { slowKey[dueKey(x.name, x.cat)] = true; });
         var first = state.txs.map(function (t) { return t.date; }).sort()[0] || '9999', items = first > isoDate(addMonths(asOf, -1)) ? [{ name: 'Vaste lasten, geschat', amt: Math.max(0, avg.fixed - conExtra()), date: isoDate(plusDays(asOf, 1)) }] : dueList(asOf, until, slowKey);
-        slow.forEach(function (x) { if (!x.next) return; var d = x.next, p = addMonths(d, -x.step); if (p > asOf) d = p; if (d > asOf && d < until) items.push({ name: x.name, key: dueKey(x.name, x.cat), amt: x.amount, date: isoDate(d) }); });
+        slow.forEach(function (x) { if (!x.next) return; var k = dueKey(x.name, x.cat), d = x.next, p = addMonths(d, -x.step); if (p > asOf) d = p; var paid = spendBy(k).some(function (t) { return Math.abs(daysBetween(parseIso(t.date), d)) <= 20 && t.date <= isoDate(asOf); }); if (!paid && d > asOf && d < until) items.push({ name: x.name, key: k, amt: x.amount, date: isoDate(d) }); });
         items = items.concat(conDue(asOf, until)); items = items.filter(function (x) { return x.amt > 0; }).sort(function (a, c) { return a.date < c.date ? -1 : a.date > c.date ? 1 : c.amt - a.amt; });
         // Staat een naam er vaker in, dan krijgt elke post een eigen knop.
         var cnt = {}, nth = {}; items.forEach(function (x) { if (x.key) cnt[x.key] = (cnt[x.key] || 0) + 1; }); items.forEach(function (x) { if (!x.key) return; x.base = x.key; if (cnt[x.base] > 1) { x.twice = cnt[x.base]; x.months = Object.keys(items.reduce(function (a, y) { if (y.base === x.base || y.key === x.base) a[y.date.slice(0, 7)] = 1; return a; }, {})).length; var z = x.base + '|' + Math.round(x.amt); nth[z] = (nth[z] || 0) + 1; x.key = z + (nth[z] > 1 ? '#' + nth[z] : ''); } });
@@ -3086,6 +3116,7 @@ var mo = null; if (mo) add('eigenpot', 'oranje', 'Is ' + mo.name + ' jullie eige
         var avg = avgMetrics(), s = safeToSpend(), buf = getEffectiveBuffer(), target = bufferTarget(avg), A = q.amount, L = [], free = goalRoom(avg), out = function (level, title) { if (!basisOk()) { L.push('Je basis is nog niet bevestigd, dus dit antwoord is voorlopig.'); if (level === 'rood') level = 'oranje'; } if (goal && !q.need && level === 'groen' && !fromPot) { level = 'oranje'; title = 'Het kan, maar denk eerst aan iets anders'; L.unshift(goal.id === 'spaar' ? 'Ik weet niet hoeveel spaargeld je hebt. Is dat weinig, spaar dan eerst.' : 'Mijn advies: ' + goal.text + '.'); } return { level: level, title: title, lines: L, q: q, free: free, save: q.monthly || q.need || free < 5 || (goal && /schuld|start|tekort/.test(goal.id)) ? 0 : Math.min(A, Math.floor(free / 5) * 5) }; };
         var dear = costlyDebts()[0], goal = firstGoal(avg), fromPot = false; if (goal && goal.id === 'buffer') { goal = null; if (!q.monthly && !q.need && buf < target) L.push('Je buffer is nog niet op het doel van ' + fmt(target) + '. Kan dit wachten, vul die dan eerst aan.'); }
         if (q.monthly) {
+          if (balance(avg).say === 'aanpassen') { L.push('Dit kost ' + fmt(A * 12) + ' per jaar.'); L.push('Je inkomen is net veranderd. Vul eerst bij Kom je rond? in wat je voortaan variabel wilt uitgeven, dan kan ik goed zeggen of dit past.'); return out('oranje', 'Vul eerst je nieuwe maandbudget in'); }
           var after = free - A; L.push('Dit kost ' + fmt(A * 12) + ' per jaar.'); L.push('Na je vaste lasten, normale uitgaven en inleg in potjes houd je nu gemiddeld ' + fmt(free) + ' per maand over. Dat wordt ' + fmt(after) + '.');
           if (after < 0) return out('rood', 'Nee, dit past niet in je maand');
           if (buf < target && avg.free > 0) L.push('Je buffer is nog niet vol. Je hebt straks minder over om hem aan te vullen.');
@@ -3713,6 +3744,7 @@ var mo = null; if (mo) add('eigenpot', 'oranje', 'Is ' + mo.name + ' jullie eige
       function redDebt() { return costlyDebts().filter(function (c) { return c.type === 'Krediet' && /rood/i.test(c.name); })[0]; }
       // Een potje voor kosten die al in je uitgaven zitten gaat er niet nog een keer af. En wie voor zijn vakantie spaart, betaalt die uit dat potje.
       function goalRoom(avg, keepBuffer) {
+        if (balance(avg).say === 'aanpassen') return 0;
         var pots = potExtra(), full = getFullMonths().slice(-12), out = state.demo || !full.length ? 0 : moveOf(full).out / Math.max(1, spanOf(full));
         return Math.min(roomNow(avg) - pots, balance(avg).year - Math.max(0, pots - out)) + (keepBuffer ? sum(state.pots || [], function (p) { return p.includeBuffer === false || p.yearPot ? 0 : +p.monthly || 0; }) : 0);
       }
@@ -4491,7 +4523,7 @@ var mo = null; if (mo) add('eigenpot', 'oranje', 'Is ' + mo.name + ' jullie eige
         var last = U.full.slice(-3), body = '<div class="bento-sub" style="padding-top:4px;">' + esc((own ? 'Je vulde zelf ' + fmt(U.month) + ' per maand in.' : 'Ik ga uit van ' + fmt(U.month) + ' in een gewone maand.') + ' Voor ' + days2(Math.round(n)) + ' reken ik ' + fmt(s.normal) + '.' + (last.length ? ' Zonder grote losse uitgaven gaf je uit: ' + last.map(function (m) { return niceMonth(m) + ' ' + fmt(U.tot[m]); }).join(', ') + '.' : '')) + '</div>'
           + '<div class="field" style="margin:12px 0;"><label for="var-own">Klopt dit niet? Vul zelf in wat je per maand uitgeeft (€)</label><input id="var-own" type="text" inputmode="decimal" placeholder="' + esc('Nu ' + fmt(U.auto)) + '" value="' + (own ? fmtInput(U.month) : '') + '" /><div class="bento-sub">Zonder vaste lasten. Laat leeg om mij te laten rekenen.</div></div>';
         if (!own) body += L.map(function (c, i) {
-          var l = c.list.map(function (u) { return { u: u, amt: cents(u.sum / U.n * f) }; }).sort(function (a, b) { return b.amt - a.amt; }), rest = l.slice(12), top = l.slice(0, 12); top[0].amt = cents(top[0].amt + c.amt - sum(l, function (y) { return y.amt; }));
+          var l = c.list.map(function (u) { return { u: u, amt: cents(u.avg * f) }; }).sort(function (a, b) { return b.amt - a.amt; }), rest = l.slice(12), top = l.slice(0, 12); top[0].amt = cents(top[0].amt + c.amt - sum(l, function (y) { return y.amt; }));
           return fold('f-var-' + c.name, c.name, '', c.amt, top.map(function (y) { return line(y.u.name, y.u.n + ' keer in ' + (U.n > 1 ? U.n + ' maanden' : 'een maand') + ', samen ' + fmt(y.u.sum), y.amt, tog(y.u, false)); }).join('') + (rest.length ? line('Nog ' + rest.length + ' andere', 'kleinere bedragen', sum(rest, function (y) { return y.amt; }), '') : ''));
         }).join('') + (cap ? foldLine('Dure maanden eraf', U.dear.map(function (m) { return niceMonth(m) + ' was ' + fmt(U.tot[m] - U.mid) + ' duurder dan normaal'; }).join(', ') + '. Bijvoorbeeld door een vakantie. Zo\'n maand telt mee als een gewone maand', cap) : '') + (s.lumps || []).map(function (x) { return foldLine(x.name, x.inn ? 'wordt een keer per maand afgeschreven, rond ' + shortDate(x.date) : 'wordt rond ' + shortDate(x.date) + ' afgeschreven, na je volgende salaris. Telt nu dus niet mee', x.inn ? cents(x.amt) : 0); }).join('') + (diff && !(L.length && Math.abs(diff) < 0.5) ? foldLine('Verschil', 'lager dan nul reken ik niet', diff) : '') + foldLine('Samen', '', s.normal, true)
           + (off.length ? '<div class="bento-label" style="margin-top:14px;">Tel ik niet mee</div><div class="bento-sub">' + esc('Grote losse uitgaven zie ik als eenmalig. Hier staat wat je er in totaal aan uitgaf.') + '</div>' + off.slice(0, 15).map(function (u) { return line(u.name, u.once ? (u.n === 1 ? 'op ' + shortDate(u.last) : u.n + ' keer, laatst op ' + shortDate(u.last)) : 'door jou uitgezet', u.sum, tog(u, true)); }).join('') + (off.length > 15 ? '<div class="bento-sub">' + esc('En nog ' + (off.length - 15) + ' andere.') + '</div>' : '') : '');
@@ -4510,7 +4542,7 @@ var mo = null; if (mo) add('eigenpot', 'oranje', 'Is ' + mo.name + ' jullie eige
       }
       // De som naast wat er in een gewone maand af gaat, zodat een dubbele post opvalt.
       function dueCheck(s) {
-        var avg = avgMetrics(), usual = Math.max(0, avg.fixed - yearlyCost(avg) - conExtra() + sum(conHere(), function (c) { return Math.abs(+c.amount || 0); })), d = Math.round(daysBetween(parseIso(s.bal.date), s.until)); if (usual < 1) return '';
+        var usual = Math.max(0, balance().fixed - conExtra() + sum(conHere(), function (c) { return Math.abs(+c.amount || 0); })), d = Math.round(daysBetween(parseIso(s.bal.date), s.until)); if (usual < 1) return '';
         var t = 'Dit gaat over ' + days2(d) + ', van ' + niceDate(parseIso(s.bal.date)) + ' tot ' + niceDate(s.until) + '. Samen ' + fmt(s.fixed) + '. In een gewone maand gaat er ongeveer ' + fmt(usual) + ' aan vaste lasten af.', more = s.fixed > Math.max(usual * 1.15, usual + 50);
         return '<div class="status-box' + (more ? ' let' : '') + '">' + esc(t + (more ? ' Het is nu dus ' + fmt(s.fixed - usual) + ' meer dan normaal.' + (d > 33 ? ' Dat komt deels doordat ik verder dan een maand vooruit kijk.' : '') + ' Staat er iets dubbel of komt iets niet meer, zet het dan hierboven uit.' : '')) + '</div>';
       }
