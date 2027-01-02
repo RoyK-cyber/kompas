@@ -563,7 +563,7 @@
 <body>
   <div id="nood" style="position:fixed;inset:0;z-index:99999;background:#111318;color:#f2f2f5;font:17px/1.45 -apple-system,system-ui,sans-serif;overflow:auto;padding:max(28px,env(safe-area-inset-top)) 22px 40px;-webkit-text-size-adjust:100%;">
     <div style="max-width:520px;margin:24px auto 0;">
-      <div style="font-size:24px;font-weight:700;">Kompas <span style="font-size:15px;font-weight:500;opacity:.7;">10.34</span></div>
+      <div style="font-size:24px;font-weight:700;">Kompas <span style="font-size:15px;font-weight:500;opacity:.7;">10.35</span></div>
       <p id="nood-tekst">Kompas wordt geopend...</p>
       <div id="nood-knoppen" hidden>
         <button type="button" id="nood-backup" style="display:block;width:100%;min-height:52px;margin:14px 0 0;border:0;border-radius:26px;background:#0a6cff;color:#fff;font:600 17px -apple-system,system-ui,sans-serif;">Backup bewaren</button>
@@ -577,7 +577,7 @@
   <script>
     // Startscherm. Dit staat los van Kompas zelf en wist of verandert je gegevens niet.
     (function () {
-      var V = '10.34', KEY = 'kompas_2_0_knab_v2', BUSY = 'kompas_start_bezig', OK = 'kompas_start_goed', $ = function (id) { return document.getElementById(id); }, raw = null, bad = false, saved = false, going = false;
+      var V = '10.35', KEY = 'kompas_2_0_knab_v2', BUSY = 'kompas_start_bezig', OK = 'kompas_start_goed', $ = function (id) { return document.getElementById(id); }, raw = null, bad = false, saved = false, going = false;
       function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
       function set(k, v) { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { } }
       function info() { var n = 0; try { n = JSON.parse(raw).txs.length; } catch (e) { } return !raw ? 'Op deze plek zijn geen gegevens van Kompas opgeslagen.' : bad ? 'Opgeslagen: ' + Math.round(raw.length / 1024) + ' kB, niet leesbaar.' : 'Opgeslagen: ' + n + ' boekingen, ' + Math.round(raw.length / 1024) + ' kB.'; }
@@ -618,7 +618,7 @@
   <header class="app-header" id="app-header">
     <div class="brand">
       <span>Kompas</span>
-      <span class="brand-badge"><span class="sync-dot" id="hdr-sync-dot"></span>v10.34</span>
+      <span class="brand-badge"><span class="sync-dot" id="hdr-sync-dot"></span>v10.35</span>
     </div>
     <div class="header-actions">
       <button class="icon-btn" type="button" data-open-sheet="csv" aria-label="Bankbestand inlezen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V5M12 5L8 9M12 5l4 4M5 19h14"/></svg><span>Inlezen</span></button>
@@ -1870,16 +1870,20 @@
             }
             return;
           }
-          // Maandlasten: volg actieve reeksen (ook bij een recente tariefsprong > 50%) met actueel bedrag uit Je basis.
+          // Maandlasten: volg actieve reeksen (ook bij een grote tariefwijziging) met actueel bedrag uit Je basis.
           var endRef = lastOf(list), R = x.own > 0 ? [] : termRuns(list), runR = R.filter(function (q) { return q.l.length > 1; }), looseR = R.filter(function (q) { return q.l.length < 2; });
-          looseR.forEach(function (lx) { var o = runR.filter(function (q) { var g = daysBetween(q.d, lx.d); return g >= 20 && g <= 45 && lx.a <= q.a * 4 && lx.a >= q.a / 4; })[0]; if (o) { o.l.push(lx.l[0]); o.a = lx.a; o.d = lx.d; } });
+          looseR.forEach(function (lx) { var o = runR.filter(function (q) { var g = daysBetween(q.d, lx.d); return g >= 20 && g <= 45; }).sort(function (a, b) { return Math.abs(daysBetween(a.d, lx.d) - 30) - Math.abs(daysBetween(b.d, lx.d) - 30); })[0]; if (o) { o.l.push(lx.l[0]); o.a = lx.a; o.d = lx.d; } });
           var live = runR.filter(function (q) { return daysBetween(q.d, endRef) <= 46; });
           live = live.filter(function (q) { return !live.some(function (o) { return o !== q && o.d > q.d && daysBetween(q.d, o.d) >= 15 && parseIso(o.l[0].date) >= plusDays(q.d, -12); }); });
           if (!live.length) live = [{ l: list, d: parseIso(list[list.length - 1].date), a: x.amt }];
           live.forEach(function (q) {
             var d0 = q.d, amt = live.length === 1 || x.own > 0 ? x.amt : q.a, prefDay = circDay(q.l.slice(-4).map(function (t) { return +t.date.slice(8); }), d0.getDate());
             var k = 0, due = monthAt(d0, 0, prefDay); while (daysBetween(d0, due) < 18 && k < 3) due = monthAt(d0, ++k, prefDay);
-            while (isoDate(due) <= end && k < 15) { if (!paidOk && daysBetween(due, asOf) <= 5) break; due = monthAt(d0, ++k, prefDay); }
+            while (isoDate(due) <= end && k < 15) {
+              var already = list.some(function (t) { var td = parseIso(t.date); return td > d0 && Math.abs(daysBetween(td, due)) <= 10; });
+              if (!already && !paidOk && daysBetween(due, asOf) <= 5) break;
+              due = monthAt(d0, ++k, prefDay);
+            }
             var maybe = isoDate(due) <= end && !paidOk && daysBetween(due, asOf) <= 5;
             if (isoDate(due) >= hi || (isoDate(due) <= end && !maybe)) return;
             var single = x.n === 1 && daysBetween(parseIso(start), d0) > 120 ? isoDate(d0) : '';
@@ -1940,7 +1944,11 @@
         for (var i = 1; i <= n; i++) { var day = isoDate(plusDays(asOf, i)), hit = function (l) { return sum(l.filter(function (x) { return x.date === day; }), function (x) { return x.amt; }); }, o1 = day < hi ? hit(items) : 0, m1 = day < hi ? hit(items.filter(function (x) { return x.maybe; })) : 0, p1 = day < hi ? hit(pend) : 0; run -= rate + o1 + (day < hi ? hit(lumpIn) : 0); bills -= o1 - m1; free2 += m1; if (run + free2 < sure) sure = run + free2; if (run < low.v - 0.004) low = { v: run, d: day }; if (bills < lowBill) lowBill = bills; run += p1; bills += p1; path.push({ d: day, v: run }); }
         var done = 0; state.txs.forEach(function (t) { if (t.date >= start && t.date <= b.date ) done += potFlow(t); }); done += savedSince({ noPay: noPay, start: start, bal: b }, b.date).own;
         var want = potSaving() > 0 ? potSaving() : usualSaved(), save_ = Math.max(0, want - Math.max(0, done)), days = Math.max(1, daysBetween(now, until)), left = b.amt - fixed - save_ - keep, room = b.amt - fixed - normal - keep;
-        var potSum = Math.max(0, totalPots()), need = Math.max(0, -sure, -b.amt); return { real: true, skipped: skipped, after: room + inc, sureUntil: sureUntil, pots: potSum, need: need, needBills: Math.max(0, -lowBill), covered: potSum > 0 && need <= potSum, fine: roomNow(avg) >= 0 || Boolean(shortUnsure(avg)), bal: b, until: until, noPay: noPay, inc: inc, pend: pend, doubt: doubt, items: items, path: path, lowest: low, sure: sure, keep: keep, room: room, fixed: fixed, save: save_, spent: 0, left: left, days: days, perDay: left / days, normal: normal, rate: rate, lumps: lumps, start: start, done: done, low: left - normal, stale: b.age > 7, varies: false };
+        var paidItems = [];
+        state.txs.forEach(function (t) { if (!(t.amount < 0) || t.date < start || t.date > b.date) return; var c = classifyTx(t); if (c.role !== 'vast' || paidPot(t, c)) return; paidItems.push({ name: c.name, amt: -t.amount, date: t.date }); });
+        paidItems.sort(function (a, c) { return a.date < c.date ? -1 : a.date > c.date ? 1 : c.amt - a.amt; });
+        var paidFixed = sum(paidItems, function (x) { return x.amt; });
+        var potSum = Math.max(0, totalPots()), need = Math.max(0, -sure, -b.amt); return { real: true, skipped: skipped, paidItems: paidItems, paidFixed: paidFixed, after: room + inc, sureUntil: sureUntil, pots: potSum, need: need, needBills: Math.max(0, -lowBill), covered: potSum > 0 && need <= potSum, fine: roomNow(avg) >= 0 || Boolean(shortUnsure(avg)), bal: b, until: until, noPay: noPay, inc: inc, pend: pend, doubt: doubt, items: items, path: path, lowest: low, sure: sure, keep: keep, room: room, fixed: fixed, save: save_, spent: 0, left: left, days: days, perDay: left / days, normal: normal, rate: rate, lumps: lumps, start: start, done: done, low: left - normal, stale: b.age > 7, varies: false };
       }
       function balWhen(s) { return !s.until ? 'deze maand' : s.noPay ? 'de komende 30 dagen' : 'tot ' + niceDate(s.until); }
       function balLine(b) { return b.has ? 'Saldo lopende rekening: ' + fmt(b.amt) + ' op ' + niceDate(parseIso(b.date)) + (b.known ? '' : '. Dat is ' + b.age + ' dagen oud') : 'Het saldo van je lopende rekening weet ik niet'; }
@@ -4514,7 +4522,11 @@ var mo = null; if (mo) add('eigenpot', 'oranje', 'Is ' + mo.name + ' jullie eige
       }
       function notIn(n) { return n ? n + (n === 1 ? ' post telt niet mee' : ' posten tellen niet mee') : ''; }
       function dueBox(s) {
-        return fold('free', 'Vaste lasten die nog komen', shortDate(s.bal.date) + ' tot ' + shortDate(isoDate(s.until)), -s.fixed, (s.items.map(function (x) { return dueRow(x, false); }).join('') + (s.items.length ? foldLine('Samen', '', s.fixed, true) : '') || '<div class="bento-sub">Geen vaste lasten meer ' + esc(balWhen(s)) + '.</div>') + dueCheck(s) + (s.skipped.length ? '<div class="bento-label" style="margin-top:14px;">Tel ik niet mee</div>' + s.skipped.map(function (x) { return dueRow(x, true); }).join('') : ''), notIn(s.skipped.length));
+        var paid = s.paidItems || [], paidTot = s.paidFixed || 0;
+        var sub = paid.length ? shortDate(s.start) + ' tot ' + shortDate(isoDate(s.until)) + ' · ' + fmt(paidTot) + ' al betaald, ' + fmt(s.fixed) + ' komt nog' : shortDate(s.bal.date) + ' tot ' + shortDate(isoDate(s.until));
+        var duePart = (paid.length ? '<div class="bento-label" style="margin-top:6px;">Nog te betalen (' + esc(shortDate(s.bal.date) + ' tot ' + shortDate(isoDate(s.until))) + ')</div>' : '') + (s.items.map(function (x) { return dueRow(x, false); }).join('') + (s.items.length ? foldLine('Nog te betalen', '', s.fixed, true) : '') || '<div class="bento-sub">Geen vaste lasten meer ' + esc(balWhen(s)) + '.</div>');
+        var paidPart = paid.length ? '<div class="bento-label" style="margin-top:16px;">Al betaald deze periode (' + esc(shortDate(s.start) + ' t/m ' + shortDate(s.bal.date)) + ')</div><div class="bento-sub" style="margin-bottom:4px;">Al van je saldo af, dus ik trek deze niet nog een keer af.</div>' + paid.map(function (x) { return '<div class="list-row" style="padding:9px 0;opacity:.82;"><div>' + esc(x.name) + '<div class="bento-sub">betaald op ' + esc(shortDate(x.date)) + '</div></div><span class="tx-amt tabular">' + fmt(x.amt) + '</span></div>'; }).join('') + foldLine('Al betaald', '', paidTot, true) + foldLine('Samen deze periode', '', paidTot + s.fixed, true) : '';
+        return fold('free', paid.length ? 'Vaste lasten deze periode' : 'Vaste lasten die nog komen', sub, -s.fixed, duePart + paidPart + dueCheck(s) + (s.skipped.length ? '<div class="bento-label" style="margin-top:14px;">Tel ik niet mee</div>' + s.skipped.map(function (x) { return dueRow(x, true); }).join('') : ''), notIn(s.skipped.length));
       }
       function varFold(s) {
         var U = usualVar(), n = Math.max(1, daysBetween(parseIso(s.bal.date), s.until)), f = n / 30.44, lum = {}, cents = function (v) { return Math.round(v * 100) / 100; }, tog = function (u, off) { return '<button class="as-link" type="button" data-var="' + esc(u.key) + '" data-off="' + (off ? '0' : '1') + '">' + (off ? 'Wel meetellen' : 'Niet meetellen') + '</button>'; };
@@ -4545,9 +4557,9 @@ var mo = null; if (mo) add('eigenpot', 'oranje', 'Is ' + mo.name + ' jullie eige
       }
       // De som naast wat er in een gewone maand af gaat, zodat een dubbele post opvalt.
       function dueCheck(s) {
-        var usual = Math.max(0, balance().fixed - conExtra() + sum(conHere(), function (c) { return Math.abs(+c.amount || 0); })), d = Math.round(daysBetween(parseIso(s.bal.date), s.until)); if (usual < 1) return '';
-        var t = 'Dit gaat over ' + days2(d) + ', van ' + niceDate(parseIso(s.bal.date)) + ' tot ' + niceDate(s.until) + '. Samen ' + fmt(s.fixed) + '. In een gewone maand gaat er ongeveer ' + fmt(usual) + ' aan vaste lasten af.', more = s.fixed > Math.max(usual * 1.15, usual + 50);
-        return '<div class="status-box' + (more ? ' let' : '') + '">' + esc(t + (more ? ' Het is nu dus ' + fmt(s.fixed - usual) + ' meer dan normaal.' + (d > 33 ? ' Dat komt deels doordat ik verder dan een maand vooruit kijk.' : '') + ' Staat er iets dubbel of komt iets niet meer, zet het dan hierboven uit.' : '')) + '</div>';
+        var usual = Math.max(0, balance().fixed - conExtra() + sum(conHere(), function (c) { return Math.abs(+c.amount || 0); })), paidTot = s.paidFixed || 0, tot = paidTot + s.fixed, fromD = paidTot > 0 && s.start ? parseIso(s.start) : parseIso(s.bal.date), d = Math.round(daysBetween(fromD, s.until)); if (usual < 1) return '';
+        var t = paidTot > 0 ? 'Over de hele periode van ' + niceDate(fromD) + ' tot ' + niceDate(s.until) + ' is dit samen ' + fmt(tot) + ' (' + fmt(paidTot) + ' al betaald, ' + fmt(s.fixed) + ' komt nog). In een gewone maand gaat er ongeveer ' + fmt(usual) + ' aan vaste lasten af.' : 'Dit gaat over ' + days2(d) + ', van ' + niceDate(fromD) + ' tot ' + niceDate(s.until) + '. Samen ' + fmt(s.fixed) + '. In een gewone maand gaat er ongeveer ' + fmt(usual) + ' aan vaste lasten af.', more = tot > Math.max(usual * 1.15, usual + 50);
+        return '<div class="status-box' + (more ? ' let' : '') + '">' + esc(t + (more ? ' Het is nu dus ' + fmt(tot - usual) + ' meer dan normaal.' + (d > 33 ? ' Dat komt deels doordat ik verder dan een maand vooruit kijk.' : '') + ' Staat er iets dubbel of komt iets niet meer, zet het dan hierboven uit.' : '')) + '</div>';
       }
       function dueRow(x, off) {
         return '<div class="list-row" style="padding:9px 0;"><div>' + esc(x.name) + '<div class="bento-sub">' + (x.maybe ? 'misschien al betaald' : 'rond ' + esc(shortDate(x.date))) + (x.once ? ', ' + (x.why || 'pas een keer gezien') : '') + (x.con ? ', uit je contracten' : '') + (x.twice ? ', deze naam staat er ' + x.twice + ' keer in' + (x.months > 1 ? ', want ik reken over ' + x.months + ' maanden' : '') : '') + (x.key ? '. <button class="as-link" type="button" data-due="' + esc(x.key) + '" data-off="' + (off ? '0' : '1') + '">' + (off ? 'Wel meetellen' : 'Niet meetellen') + '</button>' : '') + '</div></div><span class="tx-amt tabular">' + fmt(x.amt) + '</span></div>';
