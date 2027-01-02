@@ -563,7 +563,7 @@
 <body>
   <div id="nood" style="position:fixed;inset:0;z-index:99999;background:#111318;color:#f2f2f5;font:17px/1.45 -apple-system,system-ui,sans-serif;overflow:auto;padding:max(28px,env(safe-area-inset-top)) 22px 40px;-webkit-text-size-adjust:100%;">
     <div style="max-width:520px;margin:24px auto 0;">
-      <div style="font-size:24px;font-weight:700;">Kompas <span style="font-size:15px;font-weight:500;opacity:.7;">10.32</span></div>
+      <div style="font-size:24px;font-weight:700;">Kompas <span style="font-size:15px;font-weight:500;opacity:.7;">10.33</span></div>
       <p id="nood-tekst">Kompas wordt geopend...</p>
       <div id="nood-knoppen" hidden>
         <button type="button" id="nood-backup" style="display:block;width:100%;min-height:52px;margin:14px 0 0;border:0;border-radius:26px;background:#0a6cff;color:#fff;font:600 17px -apple-system,system-ui,sans-serif;">Backup bewaren</button>
@@ -577,7 +577,7 @@
   <script>
     // Startscherm. Dit staat los van Kompas zelf en wist of verandert je gegevens niet.
     (function () {
-      var V = '10.32', KEY = 'kompas_2_0_knab_v2', BUSY = 'kompas_start_bezig', OK = 'kompas_start_goed', $ = function (id) { return document.getElementById(id); }, raw = null, bad = false, saved = false, going = false;
+      var V = '10.33', KEY = 'kompas_2_0_knab_v2', BUSY = 'kompas_start_bezig', OK = 'kompas_start_goed', $ = function (id) { return document.getElementById(id); }, raw = null, bad = false, saved = false, going = false;
       function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
       function set(k, v) { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { } }
       function info() { var n = 0; try { n = JSON.parse(raw).txs.length; } catch (e) { } return !raw ? 'Op deze plek zijn geen gegevens van Kompas opgeslagen.' : bad ? 'Opgeslagen: ' + Math.round(raw.length / 1024) + ' kB, niet leesbaar.' : 'Opgeslagen: ' + n + ' boekingen, ' + Math.round(raw.length / 1024) + ' kB.'; }
@@ -618,7 +618,7 @@
   <header class="app-header" id="app-header">
     <div class="brand">
       <span>Kompas</span>
-      <span class="brand-badge"><span class="sync-dot" id="hdr-sync-dot"></span>v10.32</span>
+      <span class="brand-badge"><span class="sync-dot" id="hdr-sync-dot"></span>v10.33</span>
     </div>
     <div class="header-actions">
       <button class="icon-btn" type="button" data-open-sheet="csv" aria-label="Bankbestand inlezen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V5M12 5L8 9M12 5l4 4M5 19h14"/></svg><span>Inlezen</span></button>
@@ -1863,7 +1863,7 @@
             var db0 = parseIso(dd[dd.length - 1]), amtB = x.own > 0 ? Math.round(x.own * (gm === 28 ? 12 / 13 : gm / (365.25 / 12)) * 100) / 100 : byD[dd[dd.length - 1]], kb = 1, dueB = plusDays(db0, gm);
             while (isoDate(dueB) < hi && kb < 30) {
               var dsB = isoDate(dueB);
-              if (dsB <= end) { if (dsB >= last && !paidOk && daysBetween(dueB, asOf) <= 5) out.push({ name: x.name, key: x.k, once: false, single: '', amt: amtB, date: isoDate(plusDays(asOf, 1)), maybe: true }); }
+              if (dsB <= end) { if (!paidOk && daysBetween(dueB, asOf) <= 5) out.push({ name: x.name, key: x.k, once: false, single: '', amt: amtB, date: isoDate(plusDays(asOf, 1)), maybe: true }); }
               else out.push({ name: x.name, key: x.k, once: false, single: '', amt: amtB, date: dsB, maybe: false });
               dueB = plusDays(db0, gm * (++kb));
             }
@@ -1876,8 +1876,8 @@
           live.forEach(function (q) {
             var d0 = q.d, amt = live.length === 1 || x.own > 0 ? x.amt : q.a, prefDay = Math.round(median(q.l.slice(-4).map(function (t) { return +t.date.slice(8); }))) || d0.getDate();
             var k = 1, due = monthAt(d0, 1, prefDay); if (daysBetween(d0, due) < 18) { k = 2; due = monthAt(d0, 2, prefDay); }
-            while (isoDate(due) <= end && k < 15) { if (isoDate(due) >= last && !paidOk && daysBetween(due, asOf) <= 5) break; due = monthAt(d0, ++k, prefDay); }
-            var maybe = isoDate(due) <= end && isoDate(due) >= last && !paidOk && daysBetween(due, asOf) <= 5;
+            while (isoDate(due) <= end && k < 15) { if (!paidOk && daysBetween(due, asOf) <= 5) break; due = monthAt(d0, ++k, prefDay); }
+            var maybe = isoDate(due) <= end && !paidOk && daysBetween(due, asOf) <= 5;
             if (isoDate(due) >= hi || (isoDate(due) <= end && !maybe)) return;
             var single = x.n === 1 && daysBetween(parseIso(start), d0) > 120 ? isoDate(d0) : '';
             out.push({ name: x.name, key: x.k, once: false, single: single, amt: amt, date: maybe ? isoDate(plusDays(asOf, 1)) : isoDate(due), maybe: maybe });
@@ -3562,7 +3562,7 @@ var mo = null; if (mo) add('eigenpot', 'oranje', 'Is ' + mo.name + ' jullie eige
       function fixedNow() {
         var full = getFullMonths().slice(-12), n = Math.max(1, spanOf(full)), cur = currentMonthKey(), by = {}, month = [], year = [], once = [], gone = [], step = {}, ans = state.roundAns || {}, had = {}; getRecurring().forEach(function (r) { if (r.step > 1) step[dueKey(r.name, r.cat)] = r; }); var potted = {}; state.txs.forEach(function (t) { var c = classifyTx(t); if (paidPot(t, c)) potted[dueKey(c.name, c.cat)] = true; });
         var add = function (t, now) { var c = classifyTx(t); if (c.role !== 'vast' || paidPot(t, c)) return; var k = dueKey(c.name, c.cat), g = by[k] = by[k] || { name: c.name, cat: c.cat, tot: {}, cnt: {}, all: [], cur: 0 }; if (now) { if (t.amount < 0) { g.cur++; g.all.push(t); } return; } if (t.amount > 0) { (g.back = g.back || []).push(t); return; } g.tot[t.month] = (g.tot[t.month] || 0) - t.amount; if (t.amount < 0) { g.cnt[t.month] = (g.cnt[t.month] || 0) + 1; g.all.push(t); } };
-        txsIn(full).forEach(function (t) { add(t, false); }); if (full.indexOf(cur) < 0) state.txs.forEach(function (t) { if (t.month === cur) add(t, true); });
+        txsIn(full).forEach(function (t) { add(t, false); }); var lastFull = full[full.length - 1] || ''; state.txs.forEach(function (t) { if (t.month > lastFull) add(t, true); });
         // Kwam precies hetzelfde bedrag binnen twee maanden terug, dan is die betaling teruggedraaid en vallen ze tegen elkaar weg. Ander geld dat terugkomt, zoals van een eindafrekening, gaat over het hele jaar van je lasten af.
         Object.keys(by).forEach(function (k) {
           var g = by[k]; g.ref = 0; (g.back || []).sort(function (x, y) { return x.date < y.date ? -1 : 1; }).forEach(function (b) {
