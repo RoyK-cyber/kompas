@@ -563,7 +563,7 @@
 <body>
   <div id="nood" style="position:fixed;inset:0;z-index:99999;background:#111318;color:#f2f2f5;font:17px/1.45 -apple-system,system-ui,sans-serif;overflow:auto;padding:max(28px,env(safe-area-inset-top)) 22px 40px;-webkit-text-size-adjust:100%;">
     <div style="max-width:520px;margin:24px auto 0;">
-      <div style="font-size:24px;font-weight:700;">Kompas <span style="font-size:15px;font-weight:500;opacity:.7;">10.33</span></div>
+      <div style="font-size:24px;font-weight:700;">Kompas <span style="font-size:15px;font-weight:500;opacity:.7;">10.34</span></div>
       <p id="nood-tekst">Kompas wordt geopend...</p>
       <div id="nood-knoppen" hidden>
         <button type="button" id="nood-backup" style="display:block;width:100%;min-height:52px;margin:14px 0 0;border:0;border-radius:26px;background:#0a6cff;color:#fff;font:600 17px -apple-system,system-ui,sans-serif;">Backup bewaren</button>
@@ -577,7 +577,7 @@
   <script>
     // Startscherm. Dit staat los van Kompas zelf en wist of verandert je gegevens niet.
     (function () {
-      var V = '10.33', KEY = 'kompas_2_0_knab_v2', BUSY = 'kompas_start_bezig', OK = 'kompas_start_goed', $ = function (id) { return document.getElementById(id); }, raw = null, bad = false, saved = false, going = false;
+      var V = '10.34', KEY = 'kompas_2_0_knab_v2', BUSY = 'kompas_start_bezig', OK = 'kompas_start_goed', $ = function (id) { return document.getElementById(id); }, raw = null, bad = false, saved = false, going = false;
       function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
       function set(k, v) { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { } }
       function info() { var n = 0; try { n = JSON.parse(raw).txs.length; } catch (e) { } return !raw ? 'Op deze plek zijn geen gegevens van Kompas opgeslagen.' : bad ? 'Opgeslagen: ' + Math.round(raw.length / 1024) + ' kB, niet leesbaar.' : 'Opgeslagen: ' + n + ' boekingen, ' + Math.round(raw.length / 1024) + ' kB.'; }
@@ -618,7 +618,7 @@
   <header class="app-header" id="app-header">
     <div class="brand">
       <span>Kompas</span>
-      <span class="brand-badge"><span class="sync-dot" id="hdr-sync-dot"></span>v10.33</span>
+      <span class="brand-badge"><span class="sync-dot" id="hdr-sync-dot"></span>v10.34</span>
     </div>
     <div class="header-actions">
       <button class="icon-btn" type="button" data-open-sheet="csv" aria-label="Bankbestand inlezen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V5M12 5L8 9M12 5l4 4M5 19h14"/></svg><span>Inlezen</span></button>
@@ -1302,7 +1302,7 @@
 
       function computeRecurring() {
         if (memo && memo.st === state && memo.txs === state.txs && memo.done) return;
-        classCache.clear(); ruleIdx = null; conIdx = null; ownFlow = null; spentBy = {}; recurringKeys = {}; monthlyKeys = {}; payCache = null; flowCache = null; varCache = null; balCache = null; lastCache = null;
+        classCache.clear(); ruleIdx = null; conIdx = null; ownFlow = null; spentBy = {}; recurringKeys = {}; monthlyKeys = {}; payCache = null; flowCache = null; varCache = null; balCache = null; lastCache = null; spendCache = null;
         var map = {};
         (state.txs || []).forEach(function (t) {
           if (!(t.amount < 0)) return;
@@ -1852,8 +1852,9 @@
         var start = state.txs.reduce(function (a, t) { return t.date < a ? t.date : a; }, '9999');
         var end = isoDate(asOf), last = lastTxDate() < end ? lastTxDate() : end, hi = isoDate(until), out = [], paidOk = state.paidOk === end, ans = state.roundAns || {}, F = fixedNow();
         function monthAt(base, add, day) { var y = base.getFullYear(), m = base.getMonth() + add, max = new Date(y, m + 1, 0).getDate(); return new Date(y, m, Math.min(day, max)); }
+        function circDay(days, fb) { var best = fb, score = 1e9; for (var d = 1; d <= 31; d++) { var v = sum(days, function (x) { var df = Math.abs(x - d); return Math.min(df, 31 - df); }); if (v < score || v === score && days.indexOf(d) > -1) { score = v; best = d; } } return best; }
         F.month.forEach(function (x) {
-          if (!x.k) return; if (slowKey[x.k] && ans['f:' + x.k] !== 'maand') return;
+          if (!x.k) return;
           var list = spendBy(x.k).filter(function (t) { var c = classifyTx(t); return t.date <= end && c.role === 'vast' && !paidPot(t, c); }).sort(function (a, b) { return a.date < b.date ? -1 : 1; });
           if (!list.length) { if (x.own > 0) out.push({ name: x.name, key: x.k, once: false, single: '', amt: x.own, date: isoDate(plusDays(asOf, 1)), maybe: false }); return; }
           // Wekelijks, tweewekelijks of vierwekelijks ritme: stap vooruit met het echte ritme.
@@ -1869,13 +1870,15 @@
             }
             return;
           }
-          // Maandlasten: volg actieve reeksen (bijv. 2 aparte afschrijvingen onder dezelfde naam) met actueel bedrag uit Je basis.
-          var endRef = lastOf(list), R = x.own > 0 ? [] : termRuns(list), live = R.filter(function (q) { return q.l.length > 1 && daysBetween(q.d, endRef) <= 46; });
+          // Maandlasten: volg actieve reeksen (ook bij een recente tariefsprong > 50%) met actueel bedrag uit Je basis.
+          var endRef = lastOf(list), R = x.own > 0 ? [] : termRuns(list), runR = R.filter(function (q) { return q.l.length > 1; }), looseR = R.filter(function (q) { return q.l.length < 2; });
+          looseR.forEach(function (lx) { var o = runR.filter(function (q) { var g = daysBetween(q.d, lx.d); return g >= 20 && g <= 45 && lx.a <= q.a * 4 && lx.a >= q.a / 4; })[0]; if (o) { o.l.push(lx.l[0]); o.a = lx.a; o.d = lx.d; } });
+          var live = runR.filter(function (q) { return daysBetween(q.d, endRef) <= 46; });
           live = live.filter(function (q) { return !live.some(function (o) { return o !== q && o.d > q.d && daysBetween(q.d, o.d) >= 15 && parseIso(o.l[0].date) >= plusDays(q.d, -12); }); });
           if (!live.length) live = [{ l: list, d: parseIso(list[list.length - 1].date), a: x.amt }];
           live.forEach(function (q) {
-            var d0 = q.d, amt = live.length === 1 || x.own > 0 ? x.amt : q.a, prefDay = Math.round(median(q.l.slice(-4).map(function (t) { return +t.date.slice(8); }))) || d0.getDate();
-            var k = 1, due = monthAt(d0, 1, prefDay); if (daysBetween(d0, due) < 18) { k = 2; due = monthAt(d0, 2, prefDay); }
+            var d0 = q.d, amt = live.length === 1 || x.own > 0 ? x.amt : q.a, prefDay = circDay(q.l.slice(-4).map(function (t) { return +t.date.slice(8); }), d0.getDate());
+            var k = 0, due = monthAt(d0, 0, prefDay); while (daysBetween(d0, due) < 18 && k < 3) due = monthAt(d0, ++k, prefDay);
             while (isoDate(due) <= end && k < 15) { if (!paidOk && daysBetween(due, asOf) <= 5) break; due = monthAt(d0, ++k, prefDay); }
             var maybe = isoDate(due) <= end && !paidOk && daysBetween(due, asOf) <= 5;
             if (isoDate(due) >= hi || (isoDate(due) <= end && !maybe)) return;
@@ -1924,8 +1927,8 @@
           var pay = nextPay(asOf), best = pay.best; until = best ? best.next : null; if (until && until <= now) return null; noPay = !best; if (noPay) until = plusDays(now, 30); else if (ahead) until = addMonths(until, 1); start = isoDate(best ? best.prev : plusDays(asOf, -30));
         }
         var pt = ahead || noPay ? null : paidTill(b, avg); if (pt && daysBetween(until, pt) > 7) { until = pt; sureUntil = true; }
-        var Fnow = fixedNow(), ansF = state.roundAns || {}, goneK = {}; Fnow.gone.forEach(function (x) { goneK[x.k] = true; });
-        var hi = isoDate(until), slow = getRecurring().filter(function (x) { var k = dueKey(x.name, x.cat), a = String(ansF['f:' + k] || ''); return x.role === 'vast' && x.step > 1 && !goneK[k] && a !== 'maand' && !/^stop/.test(a); }), slowKey = {}; slow.forEach(function (x) { slowKey[dueKey(x.name, x.cat)] = true; });
+        var Fnow = fixedNow(), ansF = state.roundAns || {}, goneK = {}, monthK = {}; Fnow.gone.forEach(function (x) { goneK[x.k] = true; }); Fnow.month.forEach(function (x) { if (x.k) monthK[x.k] = true; });
+        var hi = isoDate(until), slow = getRecurring().filter(function (x) { var k = dueKey(x.name, x.cat), a = String(ansF['f:' + k] || ''); return x.role === 'vast' && x.step > 1 && !goneK[k] && !monthK[k] && a !== 'maand' && !/^stop/.test(a); }), slowKey = {}; slow.forEach(function (x) { slowKey[dueKey(x.name, x.cat)] = true; });
         var first = state.txs.map(function (t) { return t.date; }).sort()[0] || '9999', items = first > isoDate(addMonths(asOf, -1)) ? [{ name: 'Vaste lasten, geschat', amt: Math.max(0, avg.fixed - conExtra()), date: isoDate(plusDays(asOf, 1)) }] : dueList(asOf, until, slowKey);
         slow.forEach(function (x) { if (!x.next) return; var k = dueKey(x.name, x.cat), d = x.next, p = addMonths(d, -x.step); if (p > asOf) d = p; var paid = spendBy(k).some(function (t) { return Math.abs(daysBetween(parseIso(t.date), d)) <= 20 && t.date <= isoDate(asOf); }); if (!paid && d > asOf && d < until) items.push({ name: x.name, key: k, amt: x.amount, date: isoDate(d) }); });
         items = items.concat(conDue(asOf, until)); items = items.filter(function (x) { return x.amt > 0; }).sort(function (a, c) { return a.date < c.date ? -1 : a.date > c.date ? 1 : c.amt - a.amt; });
